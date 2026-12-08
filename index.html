@@ -415,7 +415,7 @@ const featOf=c=>c.feat||FEAT[IMG[c.img]?c.img:keyOf(c)]||'';
 const slides=document.getElementById('slides'),dots=document.getElementById('dots');
 let SL=[];
 function drawBanner(){
- SL=C.filter(c=>c.ban);if(!SL.length)SL=C.slice(0,3);
+ SL=['fd','am','pm','ev'].map(g=>C.find(c=>c.g===g)).filter(Boolean);if(!SL.length)SL=C.slice(0,3);
  slides.innerHTML=SL.map((c,n)=>{const H=n?'h2':'h1';const t=esc(c.bt).replace(/ (?=[^ ]*$)/,'<br>');return `<article class="slide" aria-label="${n+1} / ${SL.length}"><div class="wrap"><div><span class="eyb">김해 국비지원 컴퓨터학원 · 동원컴퓨터학원</span><span class="kind" style="background:${G[c.g].c}">${G[c.g].n} · ${esc(c.tag)}</span><${H}>${t}</${H}><p class="s">${esc(c.bs||featOf(c))}</p><table class="spec"><tr><th>개강일</th><td>${ymd(c.s)} ${W[c.s.getDay()]}요일</td></tr><tr class="pd"><th>교육기간</th><td>${ymd(c.s)} ~ ${ymd(c.e)}</td></tr><tr><th>수업시간</th><td>${esc(c.days)} ${esc(c.time)}</td></tr><tr><th>지원</th><td>${esc(c.fee)}</td></tr></table><div class="hcta"><button class="btn y" type="button" data-open="${c.i}">과정 자세히 보기</button><a class="btn w" href="#consult">무료 상담 신청</a></div></div><div class="ph" data-open="${c.i}" style="cursor:pointer" title="과정 자세히 보기"><img src="${esc(imgOf(c,1200))}" alt="${esc(c.name)} 수업 이미지" loading="${n?'lazy':'eager'}"></div></div></article>`}).join('');
  dots.innerHTML=SL.map((_,i)=>`<button class="dot" aria-label="${i+1}번째 안내"></button>`).join('');
  slides.scrollLeft=0;mark();
