@@ -469,7 +469,7 @@ function render(data){load(data);drawBanner();draw();drawSched();drawNotice()}
 /* 처음엔 저장된 값으로 바로 그리고, 시트에서 최신 내용을 받아 다시 그림 */
 let first=SNAP;try{const c=JSON.parse(localStorage.getItem('dw_data')||'null');if(c&&c.courses)first=c}catch(e){}
 render(first);route();
-if(SCRIPT_URL){fetch(SCRIPT_URL).then(r=>r.json()).then(d=>{if(d&&d.courses){render(d);try{localStorage.setItem('dw_data',JSON.stringify(d))}catch(e){}}}).catch(()=>{})}
+if(SCRIPT_URL){fetch(SCRIPT_URL).then(r=>r.json()).then(d=>{if(d&&d.courses){render(d);if(dlg.open)route();try{localStorage.setItem('dw_data',JSON.stringify(d))}catch(e){}}}).catch(()=>{})}
 
 /* 상담 */
 const ST=['실업자(구직 중)','직장인(재직 중)','학생','기타'],FD=['ERP','회계·세무','컴활','ITQ','CAD','AI','잘 모르겠어요'];
