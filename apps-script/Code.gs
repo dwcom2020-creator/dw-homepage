@@ -161,3 +161,16 @@ function updateCourses1208() {
     Object.keys(u).forEach(k => { if (col(k) > 0) sh.getRange(i + 2, col(k)).setNumberFormat('@').setValue(u[k]); });
   });
 }
+
+/* ERP 국기과정 자격증 수정 (2026-12-08) */
+function fixErpCert() {
+  const sh = book_().getSheetByName(SHEET_COURSE);
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const col = h => head.indexOf(h) + 1;
+  const names = sh.getRange(2, col('과정명'), sh.getLastRow() - 1, 1).getValues();
+  names.forEach((r, i) => {
+    if (String(r[0]).indexOf('ERP물류') < 0) return;
+    sh.getRange(i + 2, col('자격증')).setValue('ERP정보관리사 물류 2급 | ERP정보관리사 회계 2급 | 전산회계 1급 | 전산세무 2급 | 컴퓨터활용능력 1·2급(선택) | AI활용 사무');
+    sh.getRange(i + 2, col('내용')).setValue('ERP 물류 실무: 구매·재고·영업 관리 | ERP 회계 실무와 전산회계 1급 | 전산세무 2급: 부가가치세·원천징수 | 컴퓨터활용능력 1·2급 엑셀 실무 (선택) | AI활용 사무: 생성형 AI로 문서·보고서 작성, 엑셀 데이터 정리·분석 | 이력서·면접 등 취업 상담');
+  });
+}
