@@ -364,7 +364,7 @@ function load(data){
 
 /* 배너 */
 const PX=(id,w)=>`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
-const IMG={erp:'31199539',acc:'33175669',itq:'30727752',xls1:'7948060',xls2:'7857560',apt:'27976252',cad:'15764116',ai:'577210'};
+const IMG={erp:'9159041',acc:'33175669',itq:'30727752',xls1:'265087',xls2:'7857560',apt:'27976252',cad:'15764116',ai:'577210'};
 const FEAT={erp:'ERP정보관리사 · 전산회계 · 컴활',acc:'전산회계 1급 · 전산세무 2급',itq:'ITQ 한글 · ITQ 엑셀',xls1:'컴활 1급 필기 · 실기',xls2:'컴활 2급 필기 · 실기',apt:'관리소 ERP 운영사 2급',cad:'CAT 2급 · 2D 도면 실무',ai:'AI 활용 · 엑셀 데이터 관리'};
 const keyOf=c=>{const n=c.name+' '+c.f;if(/관리소|아파트/.test(n))return'apt';if(/물류|국가기간/.test(n+c.tag))return'erp';if(/AI/i.test(n))return'ai';if(/캐드|CAD|도면/i.test(n))return'cad';if(/회계|세무/.test(n))return'acc';if(/ITQ/i.test(n))return'itq';if(/1급/.test(n)&&/컴퓨터활용|컴활/.test(n))return'xls1';return'xls2'};
 const imgOf=(c,w)=>{if(/^https?:\/\//.test(c.img))return c.img;const k=IMG[c.img]?c.img:keyOf(c);return PX(IMG[k],w)};
