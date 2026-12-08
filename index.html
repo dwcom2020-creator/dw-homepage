@@ -11,6 +11,7 @@
 <meta property="og:description" content="내일배움카드로 ERP·회계·컴활·ITQ·캐드·AI 과정. 상담 055-327-6022">
 <meta property="og:type" content="website">
 <meta property="og:url" content="http://go-dw.com/">
+<style>@font-face{font-family:"GmarketSans";src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff");font-weight:700;font-display:swap}</style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* VOICE 동네 직업학교 게시판처럼 담백하고 정확하게 — 꾸밈말 없이 사실만
@@ -27,19 +28,20 @@ a{color:inherit}.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:6px;font:inherit;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .btn.p{background:var(--navy);border-color:var(--navy);color:#fff}
 :focus-visible{outline:3px solid #f5b400;outline-offset:2px}
-html{scroll-padding-top:64px;scroll-behavior:smooth}
+html{scroll-padding-top:116px;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b4bd6"/><stop offset="1" stop-color="#14205a"/></linearGradient><symbol id="mk" viewBox="0 0 52 52"><rect width="52" height="52" rx="13" fill="url(#lgG)"/><rect x="10" y="12" width="32" height="22" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M21 40h10M26 34v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M16 29l6-6 4 3 8-8" fill="none" stroke="#f5b400" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="18" r="2.4" fill="#f5b400"/></symbol></defs></svg>
 
 <style>
 .hd{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
 .hd .wrap{display:flex;align-items:center;height:60px;gap:12px}
 .ic{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--ink);cursor:pointer;flex:none;text-decoration:none}
 .ic svg{width:26px;height:26px}
-.logo{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:20px;text-decoration:none;color:var(--navy2)}
-.logo b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-size:15px}
+.logo{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;color:var(--navy2)}.logo svg{width:36px;height:36px;flex:none}.logo .nm{font-family:GmarketSans,Pretendard,sans-serif;font-weight:700;font-size:21px;letter-spacing:-.5px;line-height:1.05}.logo .nm small{display:none;font-family:Pretendard,sans-serif;font-weight:500;font-size:11.5px;color:var(--mute);letter-spacing:0;margin-top:3px}@media(min-width:960px){.logo .nm small{display:block}}
+
 .gnb{display:none}
 .drawer{position:fixed;inset:60px 0 0 0;background:var(--bg);z-index:29;padding:8px 16px 24px;overflow-y:auto;display:none}
 .drawer.on{display:block}.drawer a{display:block;padding:15px 4px;border-bottom:1px solid var(--line);font-size:18px;font-weight:600;text-decoration:none}
@@ -47,11 +49,11 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
 </style>
 <header class="hd"><div class="wrap">
   <button class="ic menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <a class="logo" href="#top"><b>동</b>동원컴퓨터학원</a>
-  <nav class="gnb" aria-label="주 메뉴"><a href="#courses">모집과정</a><a href="#support">국비지원 안내</a><a href="#consult">상담신청</a><a href="#reviews">수강후기</a><a href="#map">오시는 길</a></nav>
+  <a class="logo" href="#top" aria-label="동원컴퓨터학원 처음으로"><svg aria-hidden="true"><use href="#mk"/></svg><span class="nm">동원컴퓨터학원<small>김해 국비지원 직업훈련기관</small></span></a>
+  <nav class="gnb" aria-label="주 메뉴"><a href="#schedule">개강일정</a><a href="#courses">모집과정</a><a href="#support">국비지원 안내</a><a href="#consult">상담신청</a><a href="#reviews">수강후기</a><a href="#map">오시는 길</a></nav>
   <a class="ic" href="tel:0553276022" aria-label="전화 걸기 055-327-6022"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
 </div></header>
-<nav class="drawer" id="drawer" aria-label="전체 메뉴"><a href="#courses">모집과정</a><a href="#support">국비지원 안내</a><a href="#consult">상담신청</a><a href="#reviews">수강후기</a><a href="#map">오시는 길</a><a href="https://www.work24.go.kr" target="_blank" rel="noopener">고용24 수강신청 ↗</a></nav>
+<nav class="drawer" id="drawer" aria-label="전체 메뉴"><a href="#schedule">개강 일정표</a><a href="#courses">모집과정</a><a href="#support">국비지원 안내</a><a href="#consult">상담신청</a><a href="#reviews">수강후기</a><a href="#map">오시는 길</a><a class="w24s" href="https://www.work24.go.kr" target="_blank" rel="noopener">고용24 수강신청 ↗</a></nav>
 
 <style>
 .hero{position:relative;color:#fff;background:#0b1438;overflow:hidden}
@@ -86,18 +88,30 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
 
 <style>
 .quick{border-bottom:1px solid var(--line)}
-.quick .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.quick a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 4px;text-decoration:none;font-weight:600;font-size:15px;text-align:center;line-height:1.3}
-.quick span.i{width:56px;height:56px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;color:var(--navy2)}
+.quick .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.quick a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 2px;text-decoration:none;font-weight:600;font-size:15px;text-align:center;line-height:1.3}
+.quick span.i{width:clamp(46px,12vw,56px);height:clamp(46px,12vw,56px);border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;color:var(--navy2)}
 .quick svg{width:30px;height:30px}
 .telbar{background:var(--navy);color:#fff}.telbar .wrap{display:flex;justify-content:center;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:14px}
 .telbar b{font-size:24px;letter-spacing:.5px}.telbar a{text-decoration:none}.telbar small{color:#c9d3f5;font-size:15px}
 </style>
 <nav class="quick" aria-label="바로가기"><div class="wrap">
-  <a href="https://www.work24.go.kr" target="_blank" rel="noopener"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M8 10l3 3 5-5"/></svg></span>수강신청<br>(고용24)</a>
+  <a class="w24s" href="https://www.work24.go.kr" target="_blank" rel="noopener"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M8 10l3 3 5-5"/></svg></span>수강신청<br>(고용24)</a>
+  <a href="#schedule"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>개강<br>일정표</a>
   <a href="#support"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>국비지원<br>안내</a>
-  <a href="#courses"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>개강<br>일정</a>
+  <a href="#reviews"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span>수강<br>후기</a>
   <a href="#map"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span>오시는<br>길</a>
+</div></nav>
+<style>
+.sbar{position:fixed;left:0;right:0;top:60px;z-index:28;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 6px 14px -10px #0004;transform:translateY(-120%);transition:transform .25s;visibility:hidden}
+.sbar.on{transform:none;visibility:visible}
+.sbar .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.sbar .wrap::-webkit-scrollbar{display:none}
+.sbar a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 10px;font-size:14.5px;font-weight:700;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap;min-height:44px}
+.sbar a svg{width:17px;height:17px}
+.sbar a.cur{color:var(--navy2);border-bottom-color:var(--navy2)}
+</style>
+<nav class="sbar" id="sbar" aria-label="구역 바로가기"><div class="wrap">
+  <a href="#schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>일정표</a><a href="#courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M8 10l3 3 5-5"/></svg>모집과정</a><a href="#support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>국비지원</a><a href="#consult"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v11H9l-5 4z"/></svg>상담</a><a href="#reviews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>후기</a><a href="#map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>오시는 길</a>
 </div></nav>
 <div class="telbar"><div class="wrap"><small>상담 전화</small><a href="tel:0553276022"><b>055-327-6022</b></a><small>교재·주차 무료 · 내일배움카드 훈련기관</small></div></div>
 
@@ -127,6 +141,27 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
 @media(max-width:760px){.list{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.hero .bgv{display:none}}
 </style>
+<style>
+#schedule{padding-bottom:8px}
+.stbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+.stbl th{background:var(--navy);color:#fff;font-weight:600;padding:12px 14px;text-align:left;white-space:nowrap}
+.stbl td{padding:13px 14px;border-top:1px solid var(--line);vertical-align:middle}
+.stbl tr.r{cursor:pointer}.stbl tr.r:hover td{background:var(--gray)}
+.stbl .dt{white-space:nowrap;font-weight:800;color:var(--navy2)}.stbl .dt small{font-weight:500;color:var(--mute);margin-left:2px}
+.stbl .ban{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.stbl .nmc b{display:block;font-weight:700}.stbl .nmc span{font-size:13.5px;color:var(--mute)}
+.stbl .go{color:var(--navy2);font-weight:700;white-space:nowrap;font-size:14px}
+.stbl tr.mo td{background:var(--gray);font-weight:800;color:var(--ink);padding:9px 14px;font-size:14px}
+.snote{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute)}
+@media(max-width:700px){.stbl thead{display:none}.stbl tr.r{display:grid;grid-template-columns:68px minmax(0,1fr) auto;grid-template-areas:"d n g" "d t g";column-gap:10px;padding:12px 14px;border-top:1px solid var(--line)}.stbl tr.r td{border:0;padding:0}.stbl td.dt{grid-area:d;align-self:center}.stbl td.nmc{grid-area:n}.stbl td.tm{grid-area:t;font-size:13.5px;color:var(--mute)}.stbl td.bn{display:none}.stbl td.go{grid-area:g;align-self:center}.stbl tr.mo{display:block}.stbl tr.r{box-shadow:inset 4px 0 0 var(--k)}.stbl td.tm::before{content:attr(data-b);color:var(--k);font-weight:700;margin-right:6px}.stbl tr.mo td{display:block}}
+</style>
+<section class="sec" id="schedule"><div class="wrap">
+  <h2>개강 일정표</h2>
+  <p class="sub">모집 중인 과정을 개강일 순서로 한눈에 보세요. 줄을 누르면 자세한 안내가 열립니다.</p>
+  <table class="stbl"><thead><tr><th>개강일</th><th>반</th><th>과정명</th><th>요일 · 시간</th><th></th></tr></thead><tbody id="sbody"></tbody></table>
+  <div class="snote"><span>일정은 사정에 따라 바뀔 수 있습니다. 정확한 일정은 상담으로 확인해 주세요.</span><a class="btn p w24s" href="https://www.work24.go.kr" target="_blank" rel="noopener" style="min-height:40px">고용24에서 전체 일정 보기 ↗</a></div>
+</div></section>
+
 <section class="sec" id="courses"><div class="wrap">
   <h2>모집 중인 과정</h2>
   <p class="sub">12·1월 개강 과정입니다. 시간대별로 골라 보세요.</p>
@@ -310,16 +345,19 @@ dialog.dt::backdrop{background:rgba(9,16,48,.6);backdrop-filter:blur(2px)}
 .ft .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
 .float{position:fixed;right:12px;bottom:16px;z-index:25;display:grid;gap:8px}
 .float a{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-size:12px;font-weight:800;box-shadow:0 4px 12px #0003;line-height:1.1;text-align:center}
-.float .k{background:var(--kakao);color:#3a1d1d}.float .t{background:var(--navy);color:#fff}.float .q{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.totop{position:fixed;z-index:25;right:12px;bottom:300px;width:56px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--navy2);font:inherit;font-weight:800;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 4px 12px #0002;opacity:0;pointer-events:none;transition:opacity .2s}.totop small{display:block;font-size:10px}.totop.on{opacity:1;pointer-events:auto}@media(max-width:760px){.totop{bottom:78px;right:10px;width:48px;height:44px}}
+.float .k{background:var(--kakao);color:#3a1d1d}.float .n{background:#03c75a;color:#fff}.float .t{background:var(--navy);color:#fff}.float .q{background:#fff;color:var(--navy);border:1px solid var(--line)}
 .float svg{width:22px;height:22px;display:block;margin:0 auto 2px}
-@media(max-width:760px){.float{left:0;right:0;bottom:0;grid-template-columns:repeat(3,1fr);gap:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.float a{width:auto;height:58px;border-radius:0;box-shadow:none;font-size:14px;border:0}.float svg{width:20px;height:20px}}
+@media(max-width:760px){.float{left:0;right:0;bottom:0;grid-template-columns:repeat(4,1fr);gap:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.float a{width:auto;height:58px;border-radius:0;box-shadow:none;font-size:14px;border:0}.float svg{width:20px;height:20px}}
 </style>
 <footer class="ft"><div class="wrap">
-  <b>동원컴퓨터학원</b><br>경남 김해시 활천로178번길 1, 2층 · 전화 055-327-6022<br>고용노동부 직업능력개발훈련기관 · 김해교육지원청 등록 학원
+  <span style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><svg width="30" height="30" aria-hidden="true"><use href="#mk"/></svg><b style="font-family:GmarketSans,Pretendard;font-size:18px">동원컴퓨터학원</b></span>경남 김해시 활천로178번길 1, 2층 · 전화 055-327-6022<br>고용노동부 직업능력개발훈련기관 · 김해교육지원청 등록 학원
   <div class="links"><a href="https://blog.naver.com/dw-academy" target="_blank" rel="noopener">네이버 블로그</a><a href="https://www.instagram.com/dwcom.a_c" target="_blank" rel="noopener">인스타그램</a><a href="https://map.naver.com/p/entry/place/19372044" target="_blank" rel="noopener">네이버 플레이스</a><a href="http://pf.kakao.com/_XUDlxb/chat" target="_blank" rel="noopener">카카오톡 채널</a></div>
 </div></footer>
+<button class="totop" id="totop" type="button" aria-label="맨 위로">↑<small>TOP</small></button>
 <div class="float" aria-label="빠른 문의">
   <a class="k" href="http://pf.kakao.com/_XUDlxb/chat" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.4c.6.1 1.2.1 1.9.1 5 0 9-3.1 9-6.9S17 4 12 4z"/></svg>카톡</a>
+  <a class="n" id="ntalk" href="https://map.naver.com/p/entry/place/19372044" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 3v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm4.2 3.5v7h2.1v-3.9l2.7 3.9h2.1v-7H13v3.9l-2.7-3.9z"/></svg>톡톡</a>
   <a class="t" href="tel:0553276022"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>전화</a>
   <a class="q" href="#consult"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>상담</a>
 </div>
@@ -327,10 +365,14 @@ dialog.dt::backdrop{background:rgba(9,16,48,.6);backdrop-filter:blur(2px)}
 <script>
 {
 /* ===== 설정: 구글 Apps Script 배포 주소를 넣으면 시트와 연결됩니다 ===== */
+const NAVER_TALK=''; /* 네이버 톡톡 주소를 넣으면 톡톡 버튼이 바로 연결됩니다 */
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbz9MNNq11enmHZfKTFT9pddf6gTx3rCKz3TdfmfZngHKjXn9Tuq7Oq20J7klTuwZMZS/exec';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const W24='https://www.work24.go.kr';
+const W24S=(()=>{const f=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');const g=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const a=new Date(),b=new Date();b.setMonth(b.getMonth()+6);const q=new URLSearchParams({dghtSe:'A',traingMthCd:'A',trng_prd:'A',pageSize:'50',pageRow:'50',totamtSuptYn:'A',keyword:'동원컴퓨터학원',area:'00|전국 전체',orderKey:'2',srchType:'all_type',crseTracseSe:'A|훈련유형 전체',trng_type:'A',pageId:'2',noTrngPay:'Y',pageOrder:'2ASC',orderBy:'ASC',currentTab:'1',keywordType:'1',totTraingTime:'A',i2:'A',programMenuIdentification:'EBG020000510010',pageIndex:'1',chkNoTrngPay:'Y',startDate:f(a),endDate:f(b),startDate_datepicker:g(a),endDate_datepicker:g(b),action:'trnnCrsInfPost.do'});return 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?'+q.toString()})();
+document.querySelectorAll('.w24s').forEach(a=>a.href=W24S);
+if(NAVER_TALK)document.getElementById('ntalk').href=NAVER_TALK;
 const G={am:{n:'오전반',c:'var(--am)'},pm:{n:'오후반',c:'var(--pm)'},ev:{n:'저녁반(야간)',c:'var(--ev)'},fd:{n:'종일반',c:'var(--fd)'}};
 const GK={'오전':'am','오후':'pm','저녁':'ev','야간':'ev','종일':'fd'};
 /* 시트를 못 읽을 때 쓰는 기본값 (시트 '과정'·'공지' 탭과 같은 모양) */
@@ -374,7 +416,7 @@ const slides=document.getElementById('slides'),dots=document.getElementById('dot
 let SL=[];
 function drawBanner(){
  SL=C.filter(c=>c.ban);if(!SL.length)SL=C.slice(0,3);
- slides.innerHTML=SL.map((c,n)=>{const H=n?'h2':'h1';const t=esc(c.bt).replace(/ (?=[^ ]*$)/,'<br>');return `<article class="slide" aria-label="${n+1} / ${SL.length}"><div class="wrap"><div><span class="eyb">김해 국비지원 컴퓨터학원 · 동원컴퓨터학원</span><span class="kind" style="background:${G[c.g].c}">${G[c.g].n} · ${esc(c.tag)}</span><${H}>${t}</${H}><p class="s">${esc(c.bs||featOf(c))}</p><table class="spec"><tr><th>개강일</th><td>${ymd(c.s)} ${W[c.s.getDay()]}요일</td></tr><tr><th>교육기간</th><td>${ymd(c.s)} ~ ${ymd(c.e)}</td></tr><tr><th>수업시간</th><td>${esc(c.days)} ${esc(c.time)}</td></tr><tr><th>지원</th><td>${esc(c.fee)}</td></tr></table><div class="hcta"><a class="btn y" href="#consult">무료 상담 신청</a><a class="btn w" href="#courses">전체 과정 보기</a></div></div><div class="ph"><img src="${esc(imgOf(c,1200))}" alt="${esc(c.name)} 수업 이미지" loading="${n?'lazy':'eager'}"></div></div></article>`}).join('');
+ slides.innerHTML=SL.map((c,n)=>{const H=n?'h2':'h1';const t=esc(c.bt).replace(/ (?=[^ ]*$)/,'<br>');return `<article class="slide" aria-label="${n+1} / ${SL.length}"><div class="wrap"><div><span class="eyb">김해 국비지원 컴퓨터학원 · 동원컴퓨터학원</span><span class="kind" style="background:${G[c.g].c}">${G[c.g].n} · ${esc(c.tag)}</span><${H}>${t}</${H}><p class="s">${esc(c.bs||featOf(c))}</p><table class="spec"><tr><th>개강일</th><td>${ymd(c.s)} ${W[c.s.getDay()]}요일</td></tr><tr><th>교육기간</th><td>${ymd(c.s)} ~ ${ymd(c.e)}</td></tr><tr><th>수업시간</th><td>${esc(c.days)} ${esc(c.time)}</td></tr><tr><th>지원</th><td>${esc(c.fee)}</td></tr></table><div class="hcta"><button class="btn y" type="button" data-open="${c.i}">과정 자세히 보기</button><a class="btn w" href="#consult">무료 상담 신청</a></div></div><div class="ph" data-open="${c.i}" style="cursor:pointer" title="과정 자세히 보기"><img src="${esc(imgOf(c,1200))}" alt="${esc(c.name)} 수업 이미지" loading="${n?'lazy':'eager'}"></div></div></article>`}).join('');
  dots.innerHTML=SL.map((_,i)=>`<button class="dot" aria-label="${i+1}번째 안내"></button>`).join('');
  slides.scrollLeft=0;mark();
  document.querySelector('.ctrl').style.display=SL.length>1?'':'none';
@@ -435,7 +477,9 @@ rvtabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){rvC
 rvgrid.addEventListener('click',e=>{const b=e.target.closest('.more');if(b){const c=b.closest('.rv');c.classList.toggle('open');b.textContent=c.classList.contains('open')?'접기':'더보기'}});
 drawRv();
 function drawNotice(){}
-function render(data){load(data);drawBanner();draw();drawNotice()}
+function drawSched(){let m='';document.getElementById('sbody').innerHTML=C.map(c=>{const mm=`${c.s.getFullYear()}년 ${c.s.getMonth()+1}월`;const head=mm!==m?(m=mm,`<tr class="mo"><td colspan="5">${mm} 개강</td></tr>`):'';return head+`<tr class="r" data-open="${c.i}" tabindex="0" style="--k:${G[c.g].c}"><td class="dt">${c.s.getMonth()+1}.${c.s.getDate()}<small>(${W[c.s.getDay()]})</small></td><td class="bn"><span class="ban" style="background:${G[c.g].c}">${G[c.g].n}</span></td><td class="nmc"><b>${esc(c.name)}</b><span>${ymd(c.s)} ~ ${ymd(c.e)}</span></td><td class="tm" data-b="${G[c.g].n}">${esc(c.days)} ${esc(c.time)}</td><td class="go">자세히 ›</td></tr>`}).join('')||'<tr><td colspan="5">새 개강 일정을 준비하고 있습니다.</td></tr>'}
+document.getElementById('sbody').addEventListener('keydown',e=>{const r=e.target.closest('tr.r');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
+function render(data){load(data);drawBanner();draw();drawSched();drawNotice()}
 
 /* 처음엔 저장된 값으로 바로 그리고, 시트에서 최신 내용을 받아 다시 그림 */
 let first=SNAP;try{const c=JSON.parse(localStorage.getItem('dw_data')||'null');if(c&&c.courses)first=c}catch(e){}
@@ -461,6 +505,11 @@ form.addEventListener('submit',e=>{e.preventDefault();msg.style.display='block';
  }).catch(()=>{msg.textContent='접수 중 문제가 생겼습니다. 055-327-6022로 전화 주시면 바로 상담해 드립니다.'}).finally(()=>{sbtn.disabled=false});
 });
 
+/* 따라오는 메뉴 */
+{const sb=document.getElementById('sbar'),q=document.querySelector('.quick'),tp=document.getElementById('totop');const secs=[...sb.querySelectorAll('a')].map(a=>[a,document.querySelector(a.getAttribute('href'))]);
+const onS=()=>{const y=scrollY;const show=q.getBoundingClientRect().bottom<60;sb.classList.toggle('on',show);tp.classList.toggle('on',y>900);let cur=null;for(const [a,el] of secs){if(el&&el.getBoundingClientRect().top<140)cur=a}secs.forEach(([a])=>a.classList.toggle('cur',a===cur));if(cur&&show){const r=cur.getBoundingClientRect(),w=sb.firstElementChild;if(r.left<0||r.right>innerWidth)w.scrollLeft+=r.left-40}};
+addEventListener('scroll',()=>requestAnimationFrame(onS),{passive:true});onS();
+tp.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
 /* 메뉴 */
 const mb=document.getElementById('menuBtn'),dr=document.getElementById('drawer');
 mb.onclick=()=>{const on=dr.classList.toggle('on');mb.setAttribute('aria-expanded',on)};
