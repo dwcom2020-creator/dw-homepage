@@ -207,7 +207,14 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
 .dist .bars{display:grid;gap:6px}.dist .row{display:grid;grid-template-columns:64px minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:14px}
 .dist .bar{height:10px;border-radius:5px;background:var(--gray);overflow:hidden}.dist .bar i{display:block;height:100%;background:#f5b400;border-radius:5px}
 .dist .row span{white-space:nowrap}.dist .row span:last-child{text-align:right;color:var(--mute);white-space:nowrap}
-.dist .lead3{font-size:14px;color:var(--mute);max-width:240px}.dist .lead3 b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.panels{max-width:900px;margin:0 auto 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.panels .dist{margin:0;grid-template-columns:1fr;max-width:none}
+.emp{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 20px;display:grid;gap:10px;align-content:start}
+.emp .bars{display:grid;gap:10px}.emp .row2{display:grid;grid-template-columns:104px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px}.emp .row2 span{white-space:nowrap}.emp .row2 span:last-child{text-align:right}
+.emp .bar{height:14px;border-radius:7px;background:var(--gray);overflow:hidden}.emp .bar i{display:block;height:100%;border-radius:7px}
+.emp .gap{margin:2px 0 0;font-size:14px;color:var(--mute)}.emp .gap b{color:#1a8a4a;font-size:18px;margin-right:4px}
+.rvsum .up{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#1a8a4a;margin-top:2px}
+@media(max-width:760px){.panels{grid-template-columns:1fr}}
+.dist .lead3,.emp .lead3{font-size:14px;color:var(--mute);margin:0}.dist .lead3 b,.emp .lead3 b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
 @media(max-width:600px){.dist{grid-template-columns:1fr}.dist .lead3{max-width:none}}
 .src{text-align:center;font-size:13px;color:var(--mute);margin-top:6px}
 @media(max-width:600px){.rvsum{grid-template-columns:1fr 1fr 1fr;gap:6px}.rvsum div{padding:12px 4px}.rvsum span{font-size:12px}}
@@ -218,8 +225,9 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
   <div class="rvsum">
     <div><b>4.8<small style="font-size:.55em;color:var(--mute)"> / 5</small></b><span>평균 별점</span></div>
     <div><b>151<small style="font-size:.55em;color:var(--mute)">건</small></b><span>2026년 과정 수강후기</span></div>
-    <div><b>66.7<small style="font-size:.55em;color:var(--mute)">%</small></b><span>2026년 취업률</span></div>
+    <div><b>66.7<small style="font-size:.55em;color:var(--mute)">%</small></b><span>2026년 취업률</span><em class="up">경남 평균보다 +10.1%p</em></div>
   </div>
+  <div class="panels">
   <div class="dist">
     <p class="lead3"><b>별점 분포 (2026년 과정 151건)</b>좋은 후기만이 아니라 고용24에 등록된 전체 후기의 별점을 그대로 보여 드립니다.</p>
     <div class="bars">
@@ -228,6 +236,15 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
       <div class="row"><span>3점</span><div class="bar"><i style="width:2.6%"></i></div><span>4건</span></div>
       <div class="row"><span>2점 이하</span><div class="bar"><i style="width:2.6%"></i></div><span>4건</span></div>
     </div>
+  </div>
+  <div class="emp">
+    <p class="lead3"><b>2026년 취업률 비교</b>고용24 공시 훈련기관 취업률입니다.</p>
+    <div class="bars">
+      <div class="row2"><span>동원컴퓨터학원</span><div class="bar"><i style="width:66.7%;background:var(--navy2)"></i></div><span><b>66.7%</b></span></div>
+      <div class="row2"><span>경남 지역 평균</span><div class="bar"><i style="width:56.6%;background:#9aa3b8"></i></div><span>56.6%</span></div>
+    </div>
+    <p class="gap"><b>+10.1%p</b> 경남 평균보다 높습니다</p>
+  </div>
   </div>
   <div class="tabs" role="tablist" id="rvtabs"></div>
   <div class="rvgrid" id="rvgrid"></div>
