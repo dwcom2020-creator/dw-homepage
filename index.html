@@ -78,7 +78,8 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
 @media(max-width:760px){.slide .wrap{grid-template-columns:1fr}.ph{display:none}.hero::after{background:linear-gradient(180deg,rgba(9,16,48,.70),rgba(9,16,48,.90))}.slide{min-height:auto}}
 </style>
 <section class="hero" id="top" aria-label="모집 중 과정 안내">
-  <video class="bgv" autoplay muted loop playsinline preload="auto" poster="https://images.pexels.com/videos/8865886/pexels-photo-8865886.jpeg?auto=compress&cs=tinysrgb&w=1600" aria-hidden="true"><source src="https://videos.pexels.com/video-files/8865886/8865886-hd_1280_720_25fps.mp4" type="video/mp4"></video>
+  <video class="bgv" id="bgv" autoplay muted loop playsinline preload="auto" poster="https://images.pexels.com/videos/5483204/pexels-photo-5483204.jpeg?auto=compress&cs=tinysrgb&w=1600" aria-hidden="true"></video>
+  <script>(function(){var v=document.getElementById('bgv');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;v.src=innerWidth<760?'https://videos.pexels.com/video-files/5483204/5483204-sd_960_506_25fps.mp4':'https://videos.pexels.com/video-files/5483204/5483204-hd_1366_720_25fps.mp4';var p=v.play();if(p&&p.catch)p.catch(function(){})})();</script>
   <div class="slides" id="slides"></div>
   <div class="ctrl"><button class="arr" id="prev" aria-label="이전">‹</button><span id="dots" style="display:flex;gap:8px"></span><button class="arr" id="next" aria-label="다음">›</button></div>
 </section>
