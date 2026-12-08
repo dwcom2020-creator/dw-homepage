@@ -230,7 +230,7 @@ dialog.dt{border:0;padding:0;width:min(760px,100%);max-height:min(92vh,900px);bo
 dialog.dt::backdrop{background:rgba(9,16,48,.6);backdrop-filter:blur(2px)}
 .dt .wrapd{display:flex;flex-direction:column;max-height:min(92vh,900px)}
 .dt .hdimg{position:relative;aspect-ratio:16/5;flex:none;background:#1c2c6b}
-.dt .hdimg img{width:100%;height:100%;object-fit:cover;display:block}
+.dt .hdimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .dt .hdimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,16,48,.1),rgba(9,16,48,.92))}
 .dt .hdt{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:16px 22px;color:#fff}
 .dt .hdt .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--k);margin-bottom:6px}
