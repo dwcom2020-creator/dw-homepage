@@ -229,7 +229,7 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
 dialog.dt{border:0;padding:0;width:min(760px,100%);max-height:min(92vh,900px);border-radius:18px;background:var(--bg);color:var(--ink);overflow:hidden}
 dialog.dt::backdrop{background:rgba(9,16,48,.6);backdrop-filter:blur(2px)}
 .dt .wrapd{display:flex;flex-direction:column;max-height:min(92vh,900px)}
-.dt .hdimg{position:relative;aspect-ratio:16/7;flex:none;background:#1c2c6b}
+.dt .hdimg{position:relative;aspect-ratio:16/5;flex:none;background:#1c2c6b}
 .dt .hdimg img{width:100%;height:100%;object-fit:cover;display:block}
 .dt .hdimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,16,48,.1),rgba(9,16,48,.92))}
 .dt .hdt{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:16px 22px;color:#fff}
@@ -250,7 +250,7 @@ dialog.dt::backdrop{background:rgba(9,16,48,.6);backdrop-filter:blur(2px)}
 .dt .nt{font-size:13.5px;color:var(--mute);margin:16px 0 4px}
 .dt .foot{flex:none;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 22px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 .dt .foot .btn{min-height:48px;font-size:15px;padding:0 8px}.dt .foot .y{background:#f5b400;border-color:#f5b400;color:#111}
-@media(max-width:600px){dialog.dt{margin:auto 0 0;max-width:100%;width:100%;border-radius:18px 18px 0 0;max-height:94vh}.dt .wrapd{max-height:94vh}.dt .dinfo{grid-template-columns:1fr}.dt .hdimg{aspect-ratio:16/9}}
+@media(max-width:600px){dialog.dt{margin:auto 0 0;max-width:100%;width:100%;border-radius:18px 18px 0 0;max-height:94vh}.dt .wrapd{max-height:94vh}.dt .dinfo{grid-template-columns:1fr}.dt .hdimg{aspect-ratio:5/2}}
 </style>
 <dialog class="dt" id="dlg" aria-labelledby="dlgT"><div class="wrapd" id="dlgIn"></div></dialog>
 
