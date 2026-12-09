@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>동원컴퓨터학원 - 페이지 이동 안내</title>
+<script>
+(function(){
+  var p=decodeURIComponent(location.pathname+location.search).toLowerCase();
+  var t='';
+  if(/consult|counsel|online|apply|reserv|접수|상담|문의|신청/.test(p))t='#consult';
+  else if(/map|location|way|오시는|찾아오|위치|약도/.test(p))t='#map';
+  else if(/review|후기/.test(p))t='#reviews';
+  else if(/support|국비|지원|내일배움/.test(p))t='#support';
+  else if(/sched|year|annual|연간|일정|notice|board|bbs|공지/.test(p))t='#schedule';
+  else if(/course|curri|lect|class|recruit|edu|과정|모집|강좌|교육/.test(p))t='#courses';
+  var q=(location.search.match(/[?&](fbclid|utm_[a-z]+|gclid|n_[a-z_]+)=[^&]*/g)||[]).map(function(x){return x.slice(1)}).join('&');
+  location.replace('/'+(q?'?'+q:'')+(t||location.hash||''));
+})();
+</script>
+</head><body style="font-family:sans-serif;text-align:center;padding:60px 20px">
+<p>페이지 주소가 바뀌었습니다. 새 홈페이지로 이동합니다.</p>
+<p><a href="/">동원컴퓨터학원 홈페이지로 가기</a></p>
+</body></html>
