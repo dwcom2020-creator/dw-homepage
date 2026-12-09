@@ -342,6 +342,22 @@ dialog.dt::backdrop{background:rgba(9,16,48,.6);backdrop-filter:blur(2px)}
 .dt .nt{font-size:13.5px;color:var(--mute);margin:16px 0 4px}
 .dt .foot{flex:none;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 22px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 .dt .foot .btn{min-height:48px;font-size:15px;padding:0 8px}.dt .foot .y{background:#f5b400;border-color:#f5b400;color:#111}
+.dt .wrapd{position:relative}
+.dt .hook{margin:-2px 0 14px}.dt .hook .hk{margin:0 0 10px;font-size:clamp(18px,2.6vw,21px);font-weight:800;line-height:1.4;color:var(--ink);letter-spacing:-.3px}
+.dt .bdg{display:flex;flex-wrap:wrap;gap:6px}.dt .bdg b{font-size:13.5px;padding:5px 11px;border-radius:999px;font-weight:800}
+.dt .bdg .b1{background:#f5b400;color:#111}.dt .bdg .b2{background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k)}.dt .bdg .b3{background:#e8f6ee;color:#0d7a3d}
+.dt .key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 6px}
+.dt .key div{border:1.5px solid color-mix(in srgb,var(--k) 35%,var(--line));border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--k) 5%,var(--bg))}
+.dt .key span{display:block;font-size:12.5px;color:var(--mute);font-weight:600}.dt .key b{display:block;margin-top:2px;font-size:15.5px;line-height:1.35}
+.dt .secs{counter-reset:none}.dt .secs section{padding:4px 0 6px}
+.dt .secs h4::before{display:none}.dt .secs h4 i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--k);color:#fff;font-size:14px;font-weight:800;flex:none}
+.dt .mid{margin:20px 0 6px;padding:16px;border-radius:14px;background:var(--gray);text-align:center}.dt .mid p{margin:0 0 10px;font-weight:700}.dt .mid .btn{width:100%;min-height:48px;background:#f5b400;border-color:#f5b400;color:#111}
+.dt h4.dh{color:var(--mute);font-size:15px}
+.dt .more{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .3s;animation:mv 1.6s ease-in-out infinite}
+.dt .more.off{opacity:0;pointer-events:none}
+@keyframes mv{50%{transform:translate(-50%,4px)}}
+@media(prefers-reduced-motion:reduce){.dt .more{animation:none}}
+@media(max-width:600px){.dt .key{grid-template-columns:1fr 1fr}.dt .key div:last-child{grid-column:1/-1}.dt .more{bottom:calc(80px + env(safe-area-inset-bottom))}}
 @media(max-width:600px){dialog.dt{margin:auto 0 0;max-width:100%;width:100%;border-radius:18px 18px 0 0;max-height:94vh}.dt .wrapd{max-height:94vh}.dt .dinfo{grid-template-columns:1fr}.dt .hdimg{aspect-ratio:5/2}}
 </style>
 <dialog class="dt" id="dlg" aria-labelledby="dlgT"><div class="wrapd" id="dlgIn"></div></dialog>
@@ -441,20 +457,34 @@ tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b
 const DET={"erp": {"소개": "물류·회계 사무직 취업을 목표로 ERP 프로그램 실무, 전산회계·세무, 컴퓨터활용능력, AI활용 사무실무까지 약 4개월 동안 한 과정에서 준비하는 국가기간·전략산업직종 훈련입니다. 훈련비의 92%를 국비로 지원하고, 출석 기준을 채우면 훈련장려금을 매월 최대 20만원 받습니다(국민취업지원제도 1유형은 매월 최대 60만원 추가).", "대상": "물류·회계 사무직 취업을 준비하는 분 | 경력 단절 후 재취업을 준비하는 분 | 비전공자, 컴퓨터가 처음인 분 | AI를 활용한 사무 능력을 갖추고 싶은 분", "내용": "ERP 물류 실무: 구매·재고·영업 관리 | ERP 회계 실무와 전산회계 1급 | 전산세무 2급: 부가가치세·원천징수 | 컴퓨터활용능력 1·2급 엑셀 실무 (선택) | AI활용 사무: 생성형 AI로 문서·보고서 작성, 엑셀 데이터 정리·분석 | 이력서·면접 등 취업 상담", "자격증": "ERP정보관리사 물류 2급 | ERP정보관리사 회계 2급 | 전산회계 1급 | 전산세무 2급 | 컴퓨터활용능력 1·2급(선택) | AI활용 사무"}, "acc": {"소개": "회계 원리부터 전산회계 프로그램 실무, 부가가치세·원천세 기초까지 단계별로 배워 전산회계 1급과 전산세무 2급을 함께 준비하는 과정입니다.", "대상": "경리·회계·세무 사무직 취업을 준비하는 분 | 회계 기초를 처음부터 다시 다지고 싶은 분 | 사업장 장부를 직접 다뤄야 하는 분", "내용": "회계 원리와 분개 | 전산회계 프로그램(KcLep) 실습 | 결산과 재무제표 | 부가가치세·원천징수 기초 | 기출문제 실전 풀이", "자격증": "전산회계 1급 | 전산세무 2급"}, "itq": {"소개": "사무실에서 가장 많이 쓰는 한글 문서 작성과 엑셀 기초를 실습하며 ITQ 자격을 취득하는 과정입니다.", "대상": "사무직 취업을 준비하는 분 | 문서·엑셀 작업이 서툰 분 | 첫 컴퓨터 자격증이 필요한 분", "내용": "한글: 문서 편집, 표·도형, 문서 꾸미기 | 엑셀: 기본 함수, 차트, 데이터 정리 | ITQ 기출 실전 연습", "자격증": "ITQ 한글 | ITQ 엑셀"}, "xls1": {"소개": "엑셀 고급 기능과 액세스(데이터베이스)를 함께 배워 컴퓨터활용능력 1급 필기와 실기를 한 번에 준비하는 과정입니다.", "대상": "컴활 2급을 넘어 1급에 도전하는 분 | 엑셀을 업무에 깊이 쓰는 분 | 공기업·사무직 가산점이 필요한 분", "내용": "필기: 컴퓨터 일반, 스프레드시트, 데이터베이스 | 엑셀: 고급 함수, 피벗, 매크로 | 액세스: 테이블, 쿼리, 폼, 보고서 | 기출 실전 풀이", "자격증": "컴퓨터활용능력 1급"}, "xls2": {"소개": "한 달 동안 매일 수업으로 컴퓨터활용능력 2급 필기와 실기를 함께 끝내는 집중 과정입니다.", "대상": "사무직 취업을 준비하는 분 | 엑셀을 체계적으로 배우고 싶은 분 | 짧은 기간에 자격증이 필요한 분", "내용": "필기: 컴퓨터 일반, 스프레드시트 일반 | 실기: 엑셀 함수, 차트, 데이터 분석 | 기출 실전 풀이와 시험 대비", "자격증": "컴퓨터활용능력 2급"}, "apt": {"소개": "아파트 관리사무소 경리 업무에 쓰는 ERP 프로그램을 실습하고 관리소 ERP 운영사 2급을 준비하는 과정입니다. 학원에 자체 시험장이 있어 배운 곳에서 시험을 볼 수 있습니다.", "대상": "관리사무소 경리로 취업하려는 분 | 경리 실무 경험을 쌓고 싶은 분 | 짧은 시간에 자격을 갖추고 싶은 분", "내용": "공동주택 관리비 부과와 회계 흐름 | 관리소 ERP 프로그램 실습 | 자격시험 기출 대비", "자격증": "관리소 ERP 운영사 2급"}, "cad": {"소개": "오토캐드로 2D 도면을 그리는 기본기부터 실무 도면 작성까지 배우고 CAT 2급을 준비하는 저녁 과정입니다. 퇴근 후 직장인도 다닐 수 있습니다.", "대상": "설계·생산·현장 사무직 취업을 준비하는 분 | 도면을 읽고 그려야 하는 직장인 | 캐드를 처음 배우는 분", "내용": "오토캐드 화면과 기본 명령어 | 선·원·치수 등 2D 도면 작성 | 실무 도면 따라 그리기 | CAT 2급 실전 대비", "자격증": "CAT 2급"}, "ai": {"소개": "엑셀 데이터 관리 실무에 챗GPT 같은 AI 도구를 더해, 수식 만들기와 자료 정리를 빠르게 하는 방법을 배우는 저녁 과정입니다.", "대상": "엑셀 업무 시간을 줄이고 싶은 직장인 | 총무·사무 업무를 준비하는 분 | AI를 업무에 써 보고 싶은 분", "내용": "엑셀 데이터 정리와 핵심 함수 | 피벗과 차트로 보고서 만들기 | AI로 수식·업무 자동화 | 비품·자료 관리 실무", "자격증": "수료 후 관련 자격 연계 상담"}};
 const lst=v=>String(v||'').split(/\s*[|\n]\s*/).map(x=>x.trim()).filter(Boolean);
 const dlg=document.getElementById('dlg'),dIn=document.getElementById('dlgIn');let pushed=false;
+const HOOK={erp:'ERP·회계·컴활 자격증을 한 과정에서, 사무직 취업까지',acc:'이력서에 회계·세무 자격증 두 줄을 한 번에',itq:'한글·엑셀 ITQ 자격증을 한 달 안에',xls1:'엑셀·액세스까지 컴활 1급 필기+실기 한 번에',xls2:'사무직 기본 자격증, 컴활 2급 필기부터 실기까지',apt:'아파트 관리사무소 취업에 필요한 ERP 자격증',cad:'퇴근 후 저녁반으로 도면설계 자격증 CAT 2급',ai:'실무 엑셀에 AI 활용까지, 단기 과정'};
 function openC(i){const c=C[i];if(!c)return;const k=IMG[c.img]?c.img:keyOf(c),d=DET[k]||{};
  const intro=c.intro||d.소개||'',who=lst(c.who||d.대상),learn=lst(c.learn||d.내용),cert=lst(c.cert||d.자격증),link=/^https?:\/\//.test(c.link)?c.link:w24Of(c.name);
- dIn.style.setProperty('--k',G[c.g].c);
+ const amt=(c.fee.match(/^[^(·]*원/)||[''])[0].trim(),sup=amt?c.fee.slice(amt.length).replace(/^\s*\(([^)]*)\)/,'$1').trim():c.fee;
+ const gov=(c.fee.match(/국비\s*\d+%/)||[''])[0],bonus=(c.fee.match(/훈련장려금[^·]*/)||[''])[0].trim(),zero=/^무료/.test(amt);
+ const hook=c.bs||HOOK[k]||featOf(c);
+ const sec=[];
+ if(slugOf(c)==='tax')sec.push(['세무 자격증이 취업에 유리한 이유','<ul class="chk"><li>경리·회계 채용공고에서 자주 보는 우대 자격증</li><li>부가세·원천세 같은 세무 업무 기초까지 배워요</li><li>일반 회사 경리부터 세무·회계 사무소까지 지원할 수 있어요</li></ul>']);
+ if(intro)sec.push(['과정 소개',`<p class="lead2">${esc(intro)}</p>`]);
+ if(who.length)sec.push(['이런 분께 추천해요',`<ul class="chk">${who.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`]);
+ if(learn.length)sec.push(['배우는 내용',`<ol>${learn.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`]);
+ if(cert.length)sec.push(['목표 자격증',`<div class="certs">${cert.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`]);
+ const L=RV.filter(r=>r[0]===k).slice(0,2);
+ if(L.length)sec.push(['수강생 후기',`<div style="display:grid;gap:10px">${L.map(r=>`<blockquote style="margin:0;background:var(--gray);border-radius:10px;padding:12px 14px;font-size:14.5px"><span class="stars">★★★★★</span><br>${esc(r[2].length>180?r[2].slice(0,180)+'…':r[2])}<br><a href="${rvUrl(r[3],r[4])}" target="_blank" rel="noopener" style="font-size:13px;color:var(--navy2);font-weight:700;text-decoration:none">고용24 원문 ↗</a></blockquote>`).join('')}</div>`]);
  dIn.innerHTML=`<div class="hdimg"><img src="${esc(imgOf(c,1200))}" alt=""><button class="x" type="button" aria-label="닫기" data-close>×</button><div class="hdt"><span class="tag">${G[c.g].n} · ${esc(c.tag)}</span><h3 id="dlgT">${esc(c.name)}</h3></div></div>
- <div class="body"><dl class="dinfo"><div><dt>개강일</dt><dd>${ymd(c.s)} (${W[c.s.getDay()]})</dd></div><div><dt>교육기간</dt><dd>${ymd(c.s)} ~ ${ymd(c.e)}</dd></div><div><dt>수업 요일·시간</dt><dd>${esc(c.days)} ${esc(c.time)}</dd></div><div><dt>총 수업시간</dt><dd>${esc(c.hours||'상담 시 안내')}</dd></div>${(()=>{const amt=(c.fee.match(/^[^(·]*원/)||[''])[0].trim(),sup=amt?c.fee.slice(amt.length).replace(/^\s*\(([^)]*)\)/,'$1').trim():c.fee;return `${c.cost?`<div><dt>총 훈련비</dt><dd>${esc(c.cost)}</dd></div>`:''}${amt?`<div${c.cost?'':' class="w"'}><dt>본인부담금</dt><dd>${esc(amt)}</dd></div>`:''}<div class="w"><dt>지원 내용</dt><dd>${esc(sup||c.fee)}</dd></div>`})()}</dl>
- ${slugOf(c)==='tax'?`<h4>세무 자격증이 취업에 유리한 이유</h4><ul class="chk"><li>경리·회계 채용공고에서 자주 보는 우대 자격증</li><li>부가세·원천세 같은 세무 업무 기초까지 배워요</li><li>일반 회사 경리부터 세무·회계 사무소까지 지원할 수 있어요</li></ul>`:''}
- ${intro?`<h4>과정 소개</h4><p class="lead2">${esc(intro)}</p>`:''}
- ${who.length?`<h4>이런 분께 추천해요</h4><ul class="chk">${who.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
- ${learn.length?`<h4>배우는 내용</h4><ol>${learn.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`:''}
- ${cert.length?`<h4>목표 자격증</h4><div class="certs">${cert.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
- ${(()=>{const L=RV.filter(r=>r[0]===k||(k==='erp'&&r[0]==='erp')).slice(0,2);return L.length?`<h4>수강생 후기</h4><div style="display:grid;gap:10px">${L.map(r=>`<blockquote style="margin:0;background:var(--gray);border-radius:10px;padding:12px 14px;font-size:14.5px"><span class="stars">★★★★★</span><br>${esc(r[2].length>180?r[2].slice(0,180)+'…':r[2])}<br><a href="${rvUrl(r[3],r[4])}" target="_blank" rel="noopener" style="font-size:13px;color:var(--navy2);font-weight:700;text-decoration:none">고용24 원문 ↗</a></blockquote>`).join('')}</div>`:''})()}
+ <div class="body"><div class="hook"><p class="hk">${esc(hook)}</p><div class="bdg">${zero?'<b class="b1">본인부담 0원부터</b>':''}${gov?`<b class="b2">${esc(gov)} 지원</b>`:''}${bonus?`<b class="b3">${esc(bonus)}</b>`:''}</div></div>
+ <div class="key"><div><span>개강</span><b>${ymd(c.s).slice(3)} (${W[c.s.getDay()]})</b></div><div><span>수업</span><b>${esc(c.days)}<br>${esc(c.time)}</b></div><div><span>본인부담금</span><b>${esc(amt||c.fee)}</b></div></div>
+ <div class="secs">${sec.map((x,n)=>`<section><h4><i>${n+1}</i>${x[0]}</h4>${x[1]}</section>`).join('')}</div>
+ <div class="mid"><p>궁금한 점은 상담으로 편하게 물어보세요</p><a class="btn y" href="#consult" data-f="${esc(c.f)}" data-close>이 과정 상담 신청하기</a></div>
+ <h4 class="dh">상세 정보</h4><dl class="dinfo"><div><dt>교육기간</dt><dd>${ymd(c.s)} ~ ${ymd(c.e)}</dd></div><div><dt>총 수업시간</dt><dd>${esc(c.hours||'상담 시 안내')}</dd></div>${c.cost?`<div><dt>총 훈련비</dt><dd>${esc(c.cost)}</dd></div>`:''}<div${c.cost?'':' class="w"'}><dt>지원 내용</dt><dd>${esc(sup||c.fee)}</dd></div></dl>
  <p class="nt">내일배움카드 국비지원 과정입니다. 국민취업지원제도 1유형·기초생활수급자는 본인부담 없이 수강할 수 있습니다. 정확한 훈련비와 본인부담금은 고용24 또는 상담으로 확인해 주세요.</p></div>
+ <a class="more" href="#" aria-hidden="true" tabindex="-1">아래로 더 보기 ↓</a>
  <div class="foot"><a class="btn y" href="#consult" data-f="${esc(c.f)}" data-close>상담 신청</a><a class="btn p" href="${esc(link)}" target="_blank" rel="noopener">고용24 ↗</a><a class="btn" href="tel:0553276022">전화 문의</a></div>`;
- const vk=c.name+'|'+ymd(c.s);if(!dlg.open||dlg.dataset.vk!==vk){dlg.dataset.vk=vk;trk('track','ViewContent',{content_name:c.name,content_category:G[c.g].n})}if(!dlg.open)dlg.showModal();dIn.querySelector('.body').scrollTop=0;}
+ dIn.style.setProperty('--k',G[c.g].c);
+ const vk=c.name+'|'+ymd(c.s);if(!dlg.open||dlg.dataset.vk!==vk){dlg.dataset.vk=vk;trk('track','ViewContent',{content_name:c.name,content_category:G[c.g].n})}if(!dlg.open)dlg.showModal();
+ const bd=dIn.querySelector('.body'),mo=dIn.querySelector('.more');bd.scrollTop=0;
+ const upd=()=>mo.classList.toggle('off',bd.scrollTop>80||bd.scrollHeight-bd.clientHeight<40);bd.addEventListener('scroll',upd,{passive:true});upd();
+ mo.onclick=e=>{e.preventDefault();bd.scrollBy({top:bd.clientHeight*.7,behavior:'smooth'})};}
 function closeC(){if(dlg.open)dlg.close()}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();const h='course-'+o.dataset.open;if(location.hash!=='#'+h){pushed=true;location.hash=h}else openC(+o.dataset.open)}});
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]')){const f=e.target.closest('[data-f]');e.preventDefault();if(f){for(const x of document.querySelectorAll('input[name=fd]'))x.checked=x.value===f.dataset.f}closeC();if(f)setTimeout(()=>document.getElementById('consult').scrollIntoView({behavior:'smooth'}),120)}});
