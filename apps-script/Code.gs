@@ -174,3 +174,21 @@ function fixErpCert() {
     sh.getRange(i + 2, col('내용')).setValue('ERP 물류 실무: 구매·재고·영업 관리 | ERP 회계 실무와 전산회계 1급 | 전산세무 2급: 부가가치세·원천징수 | 컴퓨터활용능력 1·2급 엑셀 실무 (선택) | AI활용 사무: 생성형 AI로 문서·보고서 작성, 엑셀 데이터 정리·분석 | 이력서·면접 등 취업 상담');
   });
 }
+
+/* 과정별 고용24 상세 링크 넣기 (2026-12-09) */
+function setW24Links() {
+  const B = 'https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?crseTracseSe=C0061&trainstCstmrId=500020055471';
+  const L = {
+    'ERP물류': ['AIG20250000533874', 3], 'ITQ': ['AIG20260000544864', 4], '전산세무': ['AIG20250000521884', 1],
+    '2급 (필기': ['AIG20260000571142', 1], '관리소': ['AIG20250000519929', 4], '1급 (필기': ['AIG20260000571553', 1], '오토캐드': ['AIG20260000572487', 1]
+  };
+  const sh = book_().getSheetByName(SHEET_COURSE);
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const col = h => head.indexOf(h) + 1;
+  const names = sh.getRange(2, col('과정명'), sh.getLastRow() - 1, 1).getValues();
+  names.forEach((r, i) => {
+    const k = Object.keys(L).find(k => String(r[0]).indexOf(k) >= 0);
+    if (!k) return;
+    sh.getRange(i + 2, col('고용24링크')).setValue(B + '&tracseId=' + L[k][0] + '&tracseTme=' + L[k][1]);
+  });
+}
