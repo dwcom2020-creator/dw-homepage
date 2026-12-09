@@ -233,6 +233,8 @@ fbq('init','1826516651718640');fbq('track','PageView');
     <fieldset><legend>현재 상태</legend><div class="opts" id="st"></div></fieldset>
     <fieldset><legend>희망 분야 (여러 개 선택 가능)</legend><div class="opts" id="fd"></div></fieldset>
     <div class="row2"><label class="f">이름<input type="text" id="nm" autocomplete="name"></label><label class="f">연락처<input type="tel" id="ph" autocomplete="tel" placeholder="010-0000-0000"></label></div>
+    <fieldset><legend>연락받을 방법</legend><div class="opts" id="cm"></div></fieldset>
+    <fieldset id="ctw"><legend>연락 가능한 시간대 (여러 개 선택 가능 · 선택 안 해도 됩니다)</legend><div class="opts" id="ct"></div><p class="hint" style="margin:8px 0 0;font-size:14px;color:var(--mute)">※ 위 시간 외에는 문자로 먼저 연락드리고, 통화 가능한 시간을 확인한 뒤 전화드려요.</p></fieldset>
     <label class="f">문의 내용 (선택)<textarea id="mm" rows="3" maxlength="500" style="font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)" placeholder="예) 내일배움카드가 아직 없어요"></textarea></label>
     <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <label class="agree"><input type="checkbox" id="ag"> 상담을 위한 개인정보 수집·이용에 동의합니다.</label>
@@ -530,6 +532,11 @@ if(SCRIPT_URL){fetch(SCRIPT_URL).then(r=>r.json()).then(d=>{if(d&&d.courses){ren
 /* 상담 */
 const ST=['실업자(구직 중)','직장인(재직 중)','학생','기타'],FD=['ERP','회계·세무','컴활','ITQ','CAD','AI','방학특강','잘 모르겠어요'];
 document.getElementById('st').innerHTML=ST.map(s=>`<label><input type="radio" name="st" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('');
+const CM=['전화','문자 또는 카카오톡'],CT=['오전 (9~12시)','점심 (12~14시)','오후 (14~16시)','아무 때나 괜찮아요'];
+document.getElementById('cm').innerHTML=CM.map((s,i)=>`<label><input type="radio" name="cm" value="${esc(s)}"${i?'':' checked'}><span>${esc(s)}</span></label>`).join('');
+document.getElementById('ct').innerHTML=CT.map(s=>`<label><input type="checkbox" name="ct" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('');
+const ctw=document.getElementById('ctw'),cmv=()=>(document.querySelector('input[name=cm]:checked')||{}).value||'전화',ctSync=()=>{ctw.hidden=cmv()!=='전화'};
+document.getElementById('cm').addEventListener('change',ctSync);ctSync();
 document.getElementById('fd').innerHTML=FD.map(s=>`<label><input type="checkbox" name="fd" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('');
 groups.addEventListener('click',e=>{const a=e.target.closest('[data-f]');if(!a)return;for(const x of document.querySelectorAll('input[name=fd]'))x.checked=x.value===a.dataset.f});
 const form=document.getElementById('form'),msg=document.getElementById('msg'),sbtn=form.querySelector('button[type=submit]');
@@ -539,10 +546,10 @@ form.addEventListener('submit',e=>{e.preventDefault();msg.style.display='block';
  if(!/^[0-9\-\s]{9,15}$/.test(phone)){msg.textContent='연락처를 숫자로 입력해 주세요. 예) 010-1234-5678';return}
  if(!document.getElementById('ag').checked){msg.textContent='개인정보 수집·이용에 동의해 주세요.';return}
  if(!SCRIPT_URL){msg.textContent='아직 접수 연결 전입니다. 055-327-6022로 전화 주시면 바로 상담해 드립니다.';return}
- const data={name,phone,status:(form.querySelector('input[name=st]:checked')||{}).value||'',fields:[...form.querySelectorAll('input[name=fd]:checked')].map(x=>x.value).join(', '),msg:(document.getElementById('mm')||{}).value||'',hp:document.getElementById('hp').value};
+ const data={name,phone,status:(form.querySelector('input[name=st]:checked')||{}).value||'',fields:[...form.querySelectorAll('input[name=fd]:checked')].map(x=>x.value).join(', '),msg:(document.getElementById('mm')||{}).value||'',contact:cmv(),times:cmv()==='전화'?([...form.querySelectorAll('input[name=ct]:checked')].map(x=>x.value).join(', ')||'선택 안 함 (문자로 먼저 확인)'):'-',hp:document.getElementById('hp').value};
  sbtn.disabled=true;msg.textContent='접수하고 있습니다…';
  fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(data)}).then(r=>r.json()).then(r=>{
-  if(r&&r.ok){trk('track','Lead',{content_name:data.fields||'미선택'});form.reset();msg.textContent=`${name}님, 상담 신청이 접수되었습니다. 곧 연락드리겠습니다.`}else throw 0
+  if(r&&r.ok){trk('track','Lead',{content_name:data.fields||'미선택'});form.reset();ctSync();msg.textContent=`${name}님, 상담 신청이 접수되었습니다. 곧 연락드리겠습니다.`}else throw 0
  }).catch(()=>{msg.textContent='접수 중 문제가 생겼습니다. 055-327-6022로 전화 주시면 바로 상담해 드립니다.'}).finally(()=>{sbtn.disabled=false});
 });
 
