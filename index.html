@@ -371,6 +371,8 @@ const SCRIPT_URL='https://script.google.com/macros/s/AKfycbz9MNNq11enmHZfKTFT9pd
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const W24='https://www.work24.go.kr';
 const W24S=(()=>{const f=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');const g=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const a=new Date(),b=new Date();b.setMonth(b.getMonth()+6);const q=new URLSearchParams({dghtSe:'A',traingMthCd:'A',trng_prd:'A',pageSize:'50',pageRow:'50',totamtSuptYn:'A',keyword:'동원컴퓨터학원',area:'00|전국 전체',orderKey:'2',srchType:'all_type',crseTracseSe:'A|훈련유형 전체',trng_type:'A',pageId:'2',noTrngPay:'Y',pageOrder:'2ASC',orderBy:'ASC',currentTab:'1',keywordType:'1',totTraingTime:'A',i2:'A',programMenuIdentification:'EBG020000510010',pageIndex:'1',chkNoTrngPay:'Y',startDate:f(a),endDate:f(b),startDate_datepicker:g(a),endDate_datepicker:g(b),action:'trnnCrsInfPost.do'});return 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?'+q.toString()})();
+const W24L={'ERP물류':['AIG20250000533874',3],'ITQ':['AIG20260000544864',4],'전산세무':['AIG20250000521884',1],'2급 (필기':['AIG20260000571142',1],'관리소':['AIG20250000519929',4],'1급 (필기':['AIG20260000571553',1],'오토캐드':['AIG20260000572487',1]};
+function w24Of(n){const k=Object.keys(W24L).find(k=>String(n).includes(k));return k?'https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?crseTracseSe=C0061&trainstCstmrId=500020055471&tracseId='+W24L[k][0]+'&tracseTme='+W24L[k][1]:W24S}
 document.querySelectorAll('.w24s').forEach(a=>a.href=W24S);
 if(NAVER_TALK)document.getElementById('ntalk').href=NAVER_TALK;
 const G={am:{n:'오전반',c:'var(--am)'},pm:{n:'오후반',c:'var(--pm)'},ev:{n:'저녁반(야간)',c:'var(--ev)'},fd:{n:'종일반',c:'var(--fd)'}};
@@ -431,7 +433,7 @@ const DET={"erp": {"소개": "물류·회계 사무직 취업을 목표로 ERP �
 const lst=v=>String(v||'').split(/\s*[|\n]\s*/).map(x=>x.trim()).filter(Boolean);
 const dlg=document.getElementById('dlg'),dIn=document.getElementById('dlgIn');let pushed=false;
 function openC(i){const c=C[i];if(!c)return;const k=IMG[c.img]?c.img:keyOf(c),d=DET[k]||{};
- const intro=c.intro||d.소개||'',who=lst(c.who||d.대상),learn=lst(c.learn||d.내용),cert=lst(c.cert||d.자격증),link=/^https?:\/\//.test(c.link)?c.link:W24;
+ const intro=c.intro||d.소개||'',who=lst(c.who||d.대상),learn=lst(c.learn||d.내용),cert=lst(c.cert||d.자격증),link=/^https?:\/\//.test(c.link)?c.link:w24Of(c.name);
  dIn.style.setProperty('--k',G[c.g].c);
  dIn.innerHTML=`<div class="hdimg"><img src="${esc(imgOf(c,1200))}" alt=""><button class="x" type="button" aria-label="닫기" data-close>×</button><div class="hdt"><span class="tag">${G[c.g].n} · ${esc(c.tag)}</span><h3 id="dlgT">${esc(c.name)}</h3></div></div>
  <div class="body"><dl class="dinfo"><div><dt>개강일</dt><dd>${ymd(c.s)} (${W[c.s.getDay()]})</dd></div><div><dt>교육기간</dt><dd>${ymd(c.s)} ~ ${ymd(c.e)}</dd></div><div><dt>수업 요일·시간</dt><dd>${esc(c.days)} ${esc(c.time)}</dd></div><div><dt>총 수업시간</dt><dd>${esc(c.hours||'상담 시 안내')}</dd></div>${(()=>{const amt=(c.fee.match(/^[^(·]*원/)||[''])[0].trim(),sup=amt?c.fee.slice(amt.length).replace(/^\s*\(([^)]*)\)/,'$1').trim():c.fee;return `${c.cost?`<div><dt>총 훈련비</dt><dd>${esc(c.cost)}</dd></div>`:''}${amt?`<div${c.cost?'':' class="w"'}><dt>본인부담금</dt><dd>${esc(amt)}</dd></div>`:''}<div class="w"><dt>지원 내용</dt><dd>${esc(sup||c.fee)}</dd></div>`})()}</dl>
