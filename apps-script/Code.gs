@@ -205,3 +205,6 @@ function addSlugs() {
   const out = names.map((r, i) => { if (String(cur[i][0]).trim()) return [cur[i][0]]; const h = R.find(x => String(r[0]).indexOf(x[0]) >= 0); return [h ? h[1] : '']; });
   sh.getRange(2, cs, n, 1).setValues(out);
 }
+
+/* 2026 겨울방학 특강 줄 추가 (2026-12-09) — 실제 실행본은 Apps Script 편집기에 있음 */
+// addWinterSpecial(): 과정 탭 맨 아래에 반='방학특강', 개강일 2026-12-21, slug 'winter' 줄을 한 번만 추가
