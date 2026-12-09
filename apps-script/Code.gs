@@ -192,3 +192,16 @@ function setW24Links() {
     sh.getRange(i + 2, col('고용24링크')).setValue(B + '&tracseId=' + L[k][0] + '&tracseTme=' + L[k][1]);
   });
 }
+
+/* 광고용 고정 주소(slug) 칸 추가·채우기 (2026-12-09) */
+function addSlugs() {
+  const sh = book_().getSheetByName(SHEET_COURSE);
+  let head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  if (head.indexOf('slug') < 0) { sh.getRange(1, head.length + 1).setValue('slug'); head.push('slug'); }
+  const cs = head.indexOf('slug') + 1, cn = head.indexOf('과정명') + 1;
+  const R = [['관리소','mgmt'],['물류','erp'],['세무','tax'],['ITQ','itq'],['캐드','cad'],['1급 (필기','comp1'],['컴퓨터활용능력 1급','comp1'],['2급 (필기','comp2'],['컴퓨터활용능력 2급','comp2'],['AI활용 엑셀','aiexcel']];
+  const n = sh.getLastRow() - 1; if (n < 1) return;
+  const names = sh.getRange(2, cn, n, 1).getValues(), cur = sh.getRange(2, cs, n, 1).getValues();
+  const out = names.map((r, i) => { if (String(cur[i][0]).trim()) return [cur[i][0]]; const h = R.find(x => String(r[0]).indexOf(x[0]) >= 0); return [h ? h[1] : '']; });
+  sh.getRange(2, cs, n, 1).setValues(out);
+}
