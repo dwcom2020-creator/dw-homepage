@@ -43,14 +43,15 @@ function doPost(e) {
     const ss = book_();
     const sh = ss.getSheetByName(SHEET_CONSULT) || ss.insertSheet(SHEET_CONSULT);
     if (sh.getLastRow() === 0) sh.appendRow(['접수일시', '이름', '연락처', '현재상태', '희망분야', '문의내용', '처리상태', '메모']);
-    const row = [new Date(), name, phone, clean_(d.status, 30), clean_(d.fields, 100), clean_(d.msg, 500), '미처리', ''];
+    if (sh.getRange(1, 9).getValue() !== '연락방법') sh.getRange(1, 9, 1, 2).setValues([['연락방법', '가능시간']]);
+    const row = [new Date(), name, phone, clean_(d.status, 30), clean_(d.fields, 100), clean_(d.msg, 500), '미처리', '', clean_(d.contact || '전화', 30), clean_(d.times || '', 100)];
     sh.appendRow(row);
 
     const to = NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
     const body =
       '홈페이지로 상담신청이 들어왔습니다.\n\n' +
       '이름: ' + name + '\n연락처: ' + phone + '\n현재상태: ' + row[3] +
-      '\n희망분야: ' + row[4] + '\n문의내용: ' + (row[5] || '-') +
+      '\n희망분야: ' + row[4] + '\n연락방법: ' + row[8] + '\n가능시간: ' + (row[9] || '-') + '\n문의내용: ' + (row[5] || '-') +
       '\n\n전체 목록: ' + ss.getUrl();
     MailApp.sendEmail(to, '[홈페이지 상담신청] ' + name + ' / ' + phone, body);
     return json_({ ok: true });
