@@ -209,3 +209,20 @@ function addSlugs() {
 
 /* 2026 겨울방학 특강 줄 추가 (2026-12-09) — 실제 실행본은 Apps Script 편집기에 있음 */
 // addWinterSpecial(): 과정 탭 맨 아래에 반='방학특강', 개강일 2026-12-21, slug 'winter' 줄을 한 번만 추가
+
+/* 상담신청 '처리상태' 선택 목록 + 색깔 (2026-12-10) */
+function setupStatusDropdown() {
+  const ss = book_();
+  const sh = ss.getSheetByName(SHEET_CONSULT) || ss.insertSheet(SHEET_CONSULT);
+  if (sh.getLastRow() === 0) sh.appendRow(['접수일시', '이름', '연락처', '현재상태', '희망분야', '문의내용', '처리상태', '메모', '연락방법', '가능시간']);
+  if (sh.getRange(1, 9).getValue() !== '연락방법') sh.getRange(1, 9, 1, 2).setValues([['연락방법', '가능시간']]);
+  const L = ['미처리', '연락완료', '부재중', '등록', '보류', '취소'];
+  const rng = sh.getRange(2, 7, 1999, 1);
+  rng.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(L, true).setAllowInvalid(true).build());
+  const C = { '미처리': ['#fde2e1', '#b42318'], '부재중': ['#fff4cc', '#8a5a00'], '연락완료': ['#e0ecff', '#1d4ed8'], '등록': ['#dcfce7', '#15803d'], '보류': ['#eeeeee', '#555555'], '취소': ['#f3f4f6', '#9ca3af'] };
+  const keep = sh.getConditionalFormatRules().filter(r => !r.getRanges().some(x => x.getColumn() === 7));
+  const add = L.map(k => SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(k).setBackground(C[k][0]).setFontColor(C[k][1]).setBold(k === '미처리').setRanges([rng]).build());
+  sh.setConditionalFormatRules(keep.concat(add));
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, 1, 10).setFontWeight('bold');
+}
