@@ -522,7 +522,11 @@ drawRv();
 function drawNotice(){}
 function drawSched(){let m='';document.getElementById('sbody').innerHTML=C.map(c=>{const mm=`${c.s.getFullYear()}년 ${c.s.getMonth()+1}월`;const head=mm!==m?(m=mm,`<tr class="mo"><td colspan="5">${mm} 개강</td></tr>`):'';return head+`<tr class="r" data-open="${c.i}" tabindex="0" style="--k:${G[c.g].c}"><td class="dt">${c.s.getMonth()+1}.${c.s.getDate()}<small>(${W[c.s.getDay()]})</small></td><td class="bn"><span class="ban" style="background:${G[c.g].c}">${G[c.g].n}</span></td><td class="nmc"><b>${esc(c.name)}${c.g==='sp'?'<span class="nogov">국비 미지원</span>':''}</b><span>${per(c)}</span></td><td class="tm" data-b="${G[c.g].n}">${esc(c.days)} ${esc(c.time)}</td><td class="go">자세히 ›</td></tr>`}).join('')||'<tr><td colspan="5">새 개강 일정을 준비하고 있습니다.</td></tr>'}
 document.getElementById('sbody').addEventListener('keydown',e=>{const r=e.target.closest('tr.r');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
-function render(data){load(data);drawBanner();draw();drawSched();drawNotice()}
+/* 주소의 #섹션으로 다시 맞추기 (인앱 브라우저 대비, 사용자가 직접 움직이면 중단) */
+let userMoved=false;['wheel','touchstart','touchmove','pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{userMoved=true},{passive:true,capture:true}));
+function secJump(){if(userMoved)return;const h=decodeURIComponent(location.hash.slice(1));if(!h||isCH())return;const el=document.getElementById(h);if(el&&el.matches('section.sec,section.hero'))el.scrollIntoView({behavior:'auto',block:'start'})}
+addEventListener('load',()=>{secJump();setTimeout(secJump,600)});
+function render(data){load(data);drawBanner();draw();drawSched();drawNotice();secJump()}
 
 /* 처음엔 저장된 값으로 바로 그리고, 시트에서 최신 내용을 받아 다시 그림 */
 let first=SNAP;try{const c=JSON.parse(localStorage.getItem('dw_data')||'null');if(c&&c.courses)first=c}catch(e){}
