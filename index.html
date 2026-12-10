@@ -35,11 +35,12 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 <!-- Google 태그 (구글 애널리틱스) -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NHPKTN67"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QQTLS7T26T"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  gtag('config', 'G-QQTLS7T26T');
 </script>
 <!-- Meta Pixel (동원컴퓨터 1826516651718640) -->
 <script>
@@ -440,6 +441,7 @@ const keyOf=c=>{const n=c.name+' '+c.f;if(c.g==='sp'||/방학|특강/.test(n))re
 const SLUG={sp:'winter',erp:'erp',acc:'tax',itq:'itq',apt:'mgmt',cad:'cad',xls1:'comp1',xls2:'comp2',ai:'aiexcel'};
 const slugOf=c=>c.slug||SLUG[keyOf(c)]||'';
 const trk=(...a)=>{try{window.fbq&&fbq(...a)}catch(e){}};
+const gt=(n,p)=>{try{window.gtag&&gtag('event',n,p)}catch(e){}};
 const imgOf=(c,w)=>{if(/^https?:\/\//.test(c.img))return c.img;const k=IMG[c.img]?c.img:keyOf(c);return PX(IMG[k],w)};
 const featOf=c=>c.feat||FEAT[IMG[c.img]?c.img:keyOf(c)]||'';
 const slides=document.getElementById('slides'),dots=document.getElementById('dots');
@@ -500,7 +502,7 @@ function openC(i){const c=C[i];if(!c)return;const k=IMG[c.img]?c.img:keyOf(c),d=
  <a class="more" href="#" aria-hidden="true" tabindex="-1">아래로 더 보기 ↓</a>
  <div class="foot"><a class="btn y" href="#consult" data-f="${esc(c.f)}" data-close>상담 신청</a>${SP?'<a class="btn p" href="https://pf.kakao.com/_XUDlxb/chat" target="_blank" rel="noopener">카톡 상담</a>':`<a class="btn p" href="${esc(link)}" target="_blank" rel="noopener">고용24 ↗</a>`}<a class="btn" href="tel:0553276022">전화 문의</a></div>`;
  dIn.style.setProperty('--k',G[c.g].c);
- const vk=c.name+'|'+ymd(c.s);if(!dlg.open||dlg.dataset.vk!==vk){dlg.dataset.vk=vk;trk('track','ViewContent',{content_name:c.name,content_category:G[c.g].n})}if(!dlg.open)dlg.showModal();
+ const vk=c.name+'|'+ymd(c.s);if(!dlg.open||dlg.dataset.vk!==vk){dlg.dataset.vk=vk;trk('track','ViewContent',{content_name:c.name,content_category:G[c.g].n});gt('course_view',{course_name:c.name,course_group:G[c.g].n})}if(!dlg.open)dlg.showModal();
  const bd=dIn.querySelector('.body'),mo=dIn.querySelector('.more');bd.scrollTop=0;
  const upd=()=>mo.classList.toggle('off',bd.scrollTop>80||bd.scrollHeight-bd.clientHeight<40);bd.addEventListener('scroll',upd,{passive:true});upd();
  mo.onclick=e=>{e.preventDefault();bd.scrollBy({top:bd.clientHeight*.7,behavior:'smooth'})};}
@@ -558,11 +560,11 @@ form.addEventListener('submit',e=>{e.preventDefault();msg.style.display='block';
  const data={name,phone,status:(form.querySelector('input[name=st]:checked')||{}).value||'',fields:[...form.querySelectorAll('input[name=fd]:checked')].map(x=>x.value).join(', '),msg:(document.getElementById('mm')||{}).value||'',contact:cmv(),times:cmv()==='전화'?([...form.querySelectorAll('input[name=ct]:checked')].map(x=>x.value).join(', ')||'선택 안 함 (문자로 먼저 확인)'):'-',hp:document.getElementById('hp').value};
  sbtn.disabled=true;msg.textContent='접수하고 있습니다…';
  fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(data)}).then(r=>r.json()).then(r=>{
-  if(r&&r.ok){trk('track','Lead',{content_name:data.fields||'미선택'});form.reset();ctSync();msg.textContent=`${name}님, 상담 신청이 접수되었습니다. 곧 연락드리겠습니다.`}else throw 0
+  if(r&&r.ok){trk('track','Lead',{content_name:data.fields||'미선택'});gt('generate_lead',{course_field:data.fields||'미선택',contact_method:data.contact});form.reset();ctSync();msg.textContent=`${name}님, 상담 신청이 접수되었습니다. 곧 연락드리겠습니다.`}else throw 0
  }).catch(()=>{msg.textContent='접수 중 문제가 생겼습니다. 055-327-6022로 전화 주시면 바로 상담해 드립니다.'}).finally(()=>{sbtn.disabled=false});
 });
 
-document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');const m=/pf\.kakao\.com/.test(h)?'kakao':(a.id==='ntalk'||/talk\.naver\.com/.test(h))?'talktalk':/^tel:/.test(h)?'phone':'';if(m)trk('track','Contact',{method:m})},true);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');const m=/pf\.kakao\.com/.test(h)?'kakao':(a.id==='ntalk'||/talk\.naver\.com/.test(h))?'talktalk':/^tel:/.test(h)?'phone':'';if(m){trk('track','Contact',{method:m});gt('contact_click',{method:m})}},true);
 /* 따라오는 메뉴 */
 {const sb=document.getElementById('sbar'),q=document.querySelector('.quick'),tp=document.getElementById('totop');const secs=[...sb.querySelectorAll('a')].map(a=>[a,document.querySelector(a.getAttribute('href'))]);
 const onS=()=>{const y=scrollY;const show=q.getBoundingClientRect().bottom<60;sb.classList.toggle('on',show);tp.classList.toggle('on',y>900);let cur=null;for(const [a,el] of secs){if(el&&el.getBoundingClientRect().top<140)cur=a}secs.forEach(([a])=>a.classList.toggle('cur',a===cur));if(cur&&show){const r=cur.getBoundingClientRect(),w=sb.firstElementChild;if(r.left<0||r.right>innerWidth)w.scrollLeft+=r.left-40}};
