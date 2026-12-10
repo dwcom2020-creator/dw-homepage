@@ -216,7 +216,11 @@ fbq('init','1826516651718640');fbq('track','PageView');
 <style>
 #consult{background:var(--gray)}
 .form{position:relative;max-width:640px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:22px;display:grid;gap:16px}
-.form fieldset{border:0;padding:0;margin:0}.form legend{font-weight:700;margin-bottom:8px}
+.form fieldset{border:0;padding:16px 0 0;margin:0;border-top:1px dashed var(--line)}.form fieldset:first-of-type{border-top:0;padding-top:0}.form legend{font-weight:800;margin-bottom:10px;font-size:16.5px;padding:0;float:left;width:100%}.form legend+*{clear:both}
+.form .ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#eef2fb;margin-right:8px;font-size:17px;vertical-align:middle}
+.form .lg-sub{font-weight:500;font-size:13.5px;color:var(--mute);margin-left:4px}
+.form .row2,.form label.f.mm{border-top:1px dashed var(--line);padding-top:16px}
+.opts input:checked+span::before{content:'✓ ';font-weight:800}
 .opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{position:relative}.opts input{position:absolute;opacity:0}
 .opts span{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:21px;cursor:pointer;font-size:15px}
 .opts input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}.opts input:focus-visible+span{outline:3px solid #f5b400}
@@ -230,12 +234,12 @@ fbq('init','1826516651718640');fbq('track','PageView');
   <h2>빠른 상담 신청</h2>
   <p class="sub">남겨 주시면 시간표와 본인부담금을 전화로 안내해 드립니다.</p>
   <form class="form" id="form" novalidate>
-    <fieldset><legend>현재 상태</legend><div class="opts" id="st"></div></fieldset>
-    <fieldset><legend>희망 분야 (여러 개 선택 가능)</legend><div class="opts" id="fd"></div></fieldset>
-    <div class="row2"><label class="f">이름<input type="text" id="nm" autocomplete="name"></label><label class="f">연락처<input type="tel" id="ph" autocomplete="tel" placeholder="010-0000-0000"></label></div>
-    <fieldset><legend>연락받을 방법</legend><div class="opts" id="cm"></div></fieldset>
-    <fieldset id="ctw"><legend>연락 가능한 시간대 (여러 개 선택 가능 · 선택 안 해도 됩니다)</legend><div class="opts" id="ct"></div><p class="hint" style="margin:8px 0 0;font-size:14px;color:var(--mute)">※ 위 시간 외에는 문자로 먼저 연락드리고, 통화 가능한 시간을 확인한 뒤 전화드려요.</p></fieldset>
-    <label class="f">문의 내용 (선택)<textarea id="mm" rows="3" maxlength="500" style="font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)" placeholder="예) 내일배움카드가 아직 없어요"></textarea></label>
+    <fieldset><legend><span class="ic">👤</span>현재 상태</legend><div class="opts" id="st"></div></fieldset>
+    <fieldset><legend><span class="ic">🎯</span>희망 분야<span class="lg-sub">여러 개 선택 가능</span></legend><div class="opts" id="fd"></div></fieldset>
+    <div class="row2"><label class="f"><span><span class="ic">🙋</span>이름</span><input type="text" id="nm" autocomplete="name"></label><label class="f"><span><span class="ic">📱</span>연락처</span><input type="tel" id="ph" autocomplete="tel" placeholder="010-0000-0000"></label></div>
+    <fieldset><legend><span class="ic">📞</span>연락받을 방법</legend><div class="opts" id="cm"></div></fieldset>
+    <fieldset id="ctw"><legend><span class="ic">🕒</span>연락 가능한 시간대<span class="lg-sub">여러 개 선택 가능 · 안 골라도 돼요</span></legend><div class="opts" id="ct"></div><p class="hint" style="margin:8px 0 0;font-size:14px;color:var(--mute)">※ 위 시간 외에는 문자로 먼저 연락드리고, 통화 가능한 시간을 확인한 뒤 전화드려요.</p></fieldset>
+    <label class="f mm"><span><span class="ic">✏️</span>문의 내용<span class="lg-sub">선택</span></span><textarea id="mm" rows="3" maxlength="500" style="font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)" placeholder="예) 내일배움카드가 아직 없어요"></textarea></label>
     <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <label class="agree"><input type="checkbox" id="ag"> 상담을 위한 개인정보 수집·이용에 동의합니다.</label>
     <button class="btn p" type="submit">상담 신청하기</button>
@@ -537,8 +541,8 @@ if(SCRIPT_URL){fetch(SCRIPT_URL).then(r=>r.json()).then(d=>{if(d&&d.courses){ren
 /* 상담 */
 const ST=['실업자(구직 중)','직장인(재직 중)','학생','기타'],FD=['ERP','회계·세무','컴활','ITQ','CAD','AI','방학특강','잘 모르겠어요'];
 document.getElementById('st').innerHTML=ST.map(s=>`<label><input type="radio" name="st" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('');
-const CM=['전화','문자 또는 카카오톡'],CT=['오전 (9~12시)','점심 (12~14시)','오후 (14~16시)','아무 때나 괜찮아요'];
-document.getElementById('cm').innerHTML=CM.map((s,i)=>`<label><input type="radio" name="cm" value="${esc(s)}"${i?'':' checked'}><span>${esc(s)}</span></label>`).join('');
+const CM=['전화','문자 또는 카카오톡'],CMI={'전화':'📞','문자 또는 카카오톡':'💬'},CT=['오전 (9~12시)','점심 (12~14시)','오후 (14~16시)','아무 때나 괜찮아요'];
+document.getElementById('cm').innerHTML=CM.map((s,i)=>`<label><input type="radio" name="cm" value="${esc(s)}"${i?'':' checked'}><span>${CMI[s]} ${esc(s)}</span></label>`).join('');
 document.getElementById('ct').innerHTML=CT.map(s=>`<label><input type="checkbox" name="ct" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('');
 const ctw=document.getElementById('ctw'),cmv=()=>(document.querySelector('input[name=cm]:checked')||{}).value||'전화',ctSync=()=>{ctw.hidden=cmv()!=='전화'};
 document.getElementById('cm').addEventListener('change',ctSync);ctSync();
