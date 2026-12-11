@@ -374,6 +374,7 @@ dialog.dt::backdrop{background:rgba(9,16,48,.6);backdrop-filter:blur(2px)}
 .dt .more.off{opacity:0;pointer-events:none}
 .nogov{display:inline-block;font-size:12px;font-weight:800;color:#c62828;border:1.5px solid #c62828;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:middle;white-space:nowrap;background:#fff}
 .dt .bdg .b0{background:#c62828;color:#fff}
+html,body{overflow-anchor:none}
 @keyframes mv{50%{transform:translate(-50%,4px)}}
 @media(prefers-reduced-motion:reduce){.dt .more{animation:none}}
 @media(max-width:600px){.dt .key{grid-template-columns:1fr 1fr}.dt .key div:last-child{grid-column:1/-1}.dt .more{bottom:calc(80px + env(safe-area-inset-bottom))}}
@@ -531,19 +532,23 @@ function drawNotice(){}
 function drawSched(){let m='';document.getElementById('sbody').innerHTML=C.map(c=>{const mm=`${c.s.getFullYear()}년 ${c.s.getMonth()+1}월`;const head=mm!==m?(m=mm,`<tr class="mo"><td colspan="5">${mm} 개강</td></tr>`):'';return head+`<tr class="r" data-open="${c.i}" tabindex="0" style="--k:${G[c.g].c}"><td class="dt">${c.s.getMonth()+1}.${c.s.getDate()}<small>(${W[c.s.getDay()]})</small></td><td class="bn"><span class="ban" style="background:${G[c.g].c}">${G[c.g].n}</span></td><td class="nmc"><b>${esc(c.name)}${c.g==='sp'?'<span class="nogov">국비 미지원</span>':''}</b><span>${per(c)}</span></td><td class="tm" data-b="${G[c.g].n}">${esc(c.days)} ${esc(c.time)}</td><td class="go">자세히 ›</td></tr>`}).join('')||'<tr><td colspan="5">새 개강 일정을 준비하고 있습니다.</td></tr>'}
 document.getElementById('sbody').addEventListener('keydown',e=>{const r=e.target.closest('tr.r');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
 /* 주소의 #섹션으로 다시 맞추기 (인앱 브라우저 대비, 사용자가 직접 움직이면 중단) */
-let userMoved=false;['wheel','touchstart','touchmove','pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{userMoved=true},{passive:true,capture:true}));
-function secJump(){if(userMoved)return;const h=decodeURIComponent(location.hash.slice(1));if(!h||isCH())return;const el=document.getElementById(h);if(el&&el.matches('section.sec,section.hero'))el.scrollIntoView({behavior:'auto',block:'start'})}
+const jumpTo=el=>{const h=document.documentElement,o=h.style.scrollBehavior;h.style.scrollBehavior='auto';el.scrollIntoView({behavior:'auto',block:'start'});h.style.scrollBehavior=o};
+let userMoved=false,userPressed=false;['wheel','touchmove','keydown'].forEach(t=>addEventListener(t,()=>{userMoved=true},{passive:true,capture:true}));['touchstart','pointerdown'].forEach(t=>addEventListener(t,()=>{userPressed=true},{passive:true,capture:true}));
+function secJump(){if(userMoved)return;const h=decodeURIComponent(location.hash.slice(1));if(!h||isCH())return;const el=document.getElementById(h);if(el&&el.matches('section.sec,section.hero'))jumpTo(el)}
 function prefillFd(){const f=dlg.dataset.f;if(!f)return;for(const x of document.querySelectorAll('input[name=fd]'))if(x.value===f)x.checked=true}
-function chFix(){if(userMoved||!isCH())return;const cs=document.getElementById('courses');if(cs)cs.scrollIntoView({behavior:'auto',block:'start'});if(!dlg.open){try{route()}catch(e){}}}
-function backPos(){if(isCH())chFix();else if(location.hash)secJump();else if(!userMoved)scrollTo(0,0)}
-addEventListener('load',()=>{secJump();chFix();setTimeout(()=>{secJump();chFix()},600);setTimeout(chFix,1500)});
-const T0=performance.now();document.addEventListener('focusin',e=>{if(userMoved||performance.now()-T0>2000)return;const t=e.target;if(t&&t.closest&&t.closest('#consult')){t.blur();backPos()}},true);
-function render(data){load(data);drawBanner();draw();drawSched();drawNotice();secJump();chFix()}
+function chFix(){if(userMoved||!isCH())return;const cs=document.getElementById('courses');if(cs)jumpTo(cs);if(!dlg.open){try{route()}catch(e){}}}
+function backPos(){if(userMoved)return;if(isCH())chFix();else if(location.hash)secJump()}
+addEventListener('load',()=>{backPos();[600,1500,3000].forEach(t=>setTimeout(backPos,t))});
+const T0=performance.now();document.addEventListener('focusin',e=>{if(userMoved||userPressed||performance.now()-T0>2000)return;const t=e.target;if(t&&t.closest&&t.closest('#consult')){t.blur();if(location.hash)backPos();else scrollTo({top:0,behavior:'instant'})}},true);
+let lastJ='';const dj=d=>JSON.stringify({c:d.courses||[],n:d.notices||[]});
+function render(data){lastJ=dj(data);load(data);drawBanner();draw();drawSched();drawNotice();secJump();chFix()}
 
+/* 확인용: ?dbg=1 이면 스크롤 기록 상자 */
+if(/[?&]dbg=1\b/.test(location.search)){const bx=document.createElement('pre');bx.style.cssText='position:fixed;left:6px;bottom:90px;z-index:99999;max-width:92vw;max-height:40vh;overflow:auto;margin:0;padding:6px 8px;background:rgba(0,0,0,.78);color:#7CFC9A;font:11px/1.4 monospace;border-radius:6px;white-space:pre-wrap;pointer-events:none';document.documentElement.appendChild(bx);let ly=scrollY;const el=e=>e?(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')):'-';const lg=w=>{bx.textContent+=`${(performance.now()/1000).toFixed(2)}s y=${Math.round(scrollY)} ${location.hash||'-'} dlg=${dlg.open} act=${el(document.activeElement)}${w?' '+w:''}\n`;bx.scrollTop=bx.scrollHeight};lg('start');addEventListener('scroll',()=>{if(Math.abs(scrollY-ly)>300){ly=scrollY;lg()}},{passive:true});addEventListener('load',()=>lg('load'))}
 /* 처음엔 저장된 값으로 바로 그리고, 시트에서 최신 내용을 받아 다시 그림 */
 let first=SNAP;try{const c=JSON.parse(localStorage.getItem('dw_data')||'null');if(c&&c.courses)first=c}catch(e){}
 render(first);route();
-if(SCRIPT_URL){fetch(SCRIPT_URL).then(r=>r.json()).then(d=>{if(d&&d.courses){render(d);if(dlg.open||isCH())route();try{localStorage.setItem('dw_data',JSON.stringify(d))}catch(e){}}}).catch(()=>{})}
+if(SCRIPT_URL){fetch(SCRIPT_URL).then(r=>r.json()).then(d=>{if(d&&d.courses){if(dj(d)!==lastJ){render(d);if(dlg.open||isCH())route()}try{localStorage.setItem('dw_data',JSON.stringify(d))}catch(e){}backPos()}}).catch(()=>{})}
 
 /* 상담 */
 const ST=['실업자(구직 중)','직장인(재직 중)','학생','기타'],FD=['ERP','회계·세무','컴활','ITQ','CAD','AI','방학특강','잘 모르겠어요'];
