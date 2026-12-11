@@ -460,7 +460,7 @@ slides.addEventListener('scroll',()=>requestAnimationFrame(mark));
 dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go([...dots.children].indexOf(b))});
 document.getElementById('prev').onclick=()=>go(curI()-1);document.getElementById('next').onclick=()=>go(curI()+1);
 document.getElementById('top').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(curI()-1);if(e.key==='ArrowRight')go(curI()+1)});
-let auto=matchMedia('(prefers-reduced-motion:reduce)').matches?null:setInterval(()=>go(curI()+1),6000);
+let auto=matchMedia('(prefers-reduced-motion:reduce)').matches?null:setInterval(()=>go(curI()+1),4000);
 ['pointerdown','focusin'].forEach(ev=>document.getElementById('top').addEventListener(ev,()=>{clearInterval(auto);auto=null}));
 
 /* 과정 */
