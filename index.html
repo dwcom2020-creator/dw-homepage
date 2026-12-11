@@ -36,6 +36,7 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 </style>
 <!-- Google 태그 (구글 애널리틱스) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QQTLS7T26T"></script>
+<script>try{history.scrollRestoration='manual'}catch(e){}</script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -502,7 +503,7 @@ function openC(i){const c=C[i];if(!c)return;const k=IMG[c.img]?c.img:keyOf(c),d=
  <a class="more" href="#" aria-hidden="true" tabindex="-1">아래로 더 보기 ↓</a>
  <div class="foot"><a class="btn y" href="#consult" data-f="${esc(c.f)}" data-close>상담 신청</a>${SP?'<a class="btn p" href="https://pf.kakao.com/_XUDlxb/chat" target="_blank" rel="noopener">카톡 상담</a>':`<a class="btn p" href="${esc(link)}" target="_blank" rel="noopener">고용24 ↗</a>`}<a class="btn" href="tel:0553276022">전화 문의</a></div>`;
  dIn.style.setProperty('--k',G[c.g].c);
- const vk=c.name+'|'+ymd(c.s);if(!dlg.open||dlg.dataset.vk!==vk){dlg.dataset.vk=vk;trk('track','ViewContent',{content_name:c.name,content_category:G[c.g].n});gt('course_view',{course_name:c.name,course_group:G[c.g].n})}if(!dlg.open)dlg.showModal();
+ const vk=c.name+'|'+ymd(c.s);if(!dlg.open||dlg.dataset.vk!==vk){dlg.dataset.vk=vk;trk('track','ViewContent',{content_name:c.name,content_category:G[c.g].n});gt('course_view',{course_name:c.name,course_group:G[c.g].n})}dlg.dataset.f=c.f||'';prefillFd();if(!dlg.open){try{dlg.showModal()}catch(e){try{dlg.show()}catch(e2){dlg.setAttribute('open','')}}}
  const bd=dIn.querySelector('.body'),mo=dIn.querySelector('.more');bd.scrollTop=0;
  const upd=()=>mo.classList.toggle('off',bd.scrollTop>80||bd.scrollHeight-bd.clientHeight<40);bd.addEventListener('scroll',upd,{passive:true});upd();
  mo.onclick=e=>{e.preventDefault();bd.scrollBy({top:bd.clientHeight*.7,behavior:'smooth'})};}
@@ -532,8 +533,12 @@ document.getElementById('sbody').addEventListener('keydown',e=>{const r=e.target
 /* 주소의 #섹션으로 다시 맞추기 (인앱 브라우저 대비, 사용자가 직접 움직이면 중단) */
 let userMoved=false;['wheel','touchstart','touchmove','pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{userMoved=true},{passive:true,capture:true}));
 function secJump(){if(userMoved)return;const h=decodeURIComponent(location.hash.slice(1));if(!h||isCH())return;const el=document.getElementById(h);if(el&&el.matches('section.sec,section.hero'))el.scrollIntoView({behavior:'auto',block:'start'})}
-addEventListener('load',()=>{secJump();setTimeout(secJump,600)});
-function render(data){load(data);drawBanner();draw();drawSched();drawNotice();secJump()}
+function prefillFd(){const f=dlg.dataset.f;if(!f)return;for(const x of document.querySelectorAll('input[name=fd]'))if(x.value===f)x.checked=true}
+function chFix(){if(userMoved||!isCH())return;const cs=document.getElementById('courses');if(cs)cs.scrollIntoView({behavior:'auto',block:'start'});if(!dlg.open){try{route()}catch(e){}}}
+function backPos(){if(isCH())chFix();else if(location.hash)secJump();else if(!userMoved)scrollTo(0,0)}
+addEventListener('load',()=>{secJump();chFix();setTimeout(()=>{secJump();chFix()},600);setTimeout(chFix,1500)});
+const T0=performance.now();document.addEventListener('focusin',e=>{if(userMoved||performance.now()-T0>2000)return;const t=e.target;if(t&&t.closest&&t.closest('#consult')){t.blur();backPos()}},true);
+function render(data){load(data);drawBanner();draw();drawSched();drawNotice();secJump();chFix()}
 
 /* 처음엔 저장된 값으로 바로 그리고, 시트에서 최신 내용을 받아 다시 그림 */
 let first=SNAP;try{const c=JSON.parse(localStorage.getItem('dw_data')||'null');if(c&&c.courses)first=c}catch(e){}
@@ -548,7 +553,7 @@ document.getElementById('cm').innerHTML=CM.map((s,i)=>`<label><input type="radio
 document.getElementById('ct').innerHTML=CT.map(s=>`<label><input type="checkbox" name="ct" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('');
 const ctw=document.getElementById('ctw'),cmv=()=>(document.querySelector('input[name=cm]:checked')||{}).value||'전화',ctSync=()=>{ctw.hidden=cmv()!=='전화'};
 document.getElementById('cm').addEventListener('change',ctSync);ctSync();
-document.getElementById('fd').innerHTML=FD.map(s=>`<label><input type="checkbox" name="fd" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('');
+document.getElementById('fd').innerHTML=FD.map(s=>`<label><input type="checkbox" name="fd" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('');if(dlg.open)prefillFd();
 groups.addEventListener('click',e=>{const a=e.target.closest('[data-f]');if(!a)return;for(const x of document.querySelectorAll('input[name=fd]'))x.checked=x.value===a.dataset.f});
 const form=document.getElementById('form'),msg=document.getElementById('msg'),sbtn=form.querySelector('button[type=submit]');
 form.addEventListener('submit',e=>{e.preventDefault();msg.style.display='block';
