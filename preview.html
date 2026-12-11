@@ -28,7 +28,13 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
 a{color:inherit}.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
-.sec{padding:52px 0}.sec h2{text-align:center;font-size:clamp(24px,3vw,32px);line-height:1.2;margin:0 0 8px}.sec .sub{text-align:center;color:var(--mute);margin:0 0 26px}
+.sec{padding:52px 0}.sec h2{text-align:center;font-size:clamp(26px,3.4vw,36px);line-height:1.25;margin:0 0 10px;letter-spacing:-.5px}
+.sec h2 .hl{background:linear-gradient(transparent 58%,#ffd54a 58%,#ffd54a 92%,transparent 92%) no-repeat 0 0/0% 100%;transition:background-size .9s cubic-bezier(.2,.7,.2,1) .15s;padding:0 4px}
+.sec h2.on .hl{background-size:100% 100%}
+.kick{display:block;width:max-content;margin:0 auto 10px;font-size:13px;font-weight:800;letter-spacing:.5px;color:var(--navy2);background:#eef2fb;border-radius:999px;padding:5px 13px}
+.dn{display:block;width:max-content;margin:-14px auto 20px;color:var(--navy2);font-size:13px;font-weight:700;text-align:center;line-height:1.1;animation:dnb 1.6s ease-in-out infinite}
+.dn i{display:block;font-style:normal;font-size:20px}
+@keyframes dnb{0%,100%{transform:translateY(0);opacity:.75}50%{transform:translateY(6px);opacity:1}}.sec .sub{text-align:center;color:var(--mute);margin:0 0 26px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:6px;font:inherit;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .btn.p{background:var(--navy);border-color:var(--navy);color:#fff}
 :focus-visible{outline:3px solid #f5b400;outline-offset:2px}
@@ -160,26 +166,28 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 .stbl .nmc b{display:block;font-weight:700}.stbl .nmc span{font-size:13.5px;color:var(--mute)}
 .stbl .go{color:var(--navy2);font-weight:700;white-space:nowrap;font-size:14px}
 .stbl tr.mo td{background:var(--gray);font-weight:800;color:var(--ink);padding:9px 14px;font-size:14px}
-.soon{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#ffd54a,#f5b400);color:#111;text-decoration:none;box-shadow:0 8px 20px -10px #f5b40099;cursor:pointer}
-.soon .fire{font-size:22px}.soon .lb{font-weight:800;font-size:14px}.soon .d{background:#c62828;color:#fff;font-weight:900;border-radius:8px;padding:2px 9px;font-size:16px}
-.soon .nm{font-weight:800;font-size:16.5px;flex:1 1 220px;min-width:0}.soon .nm small{display:block;font-weight:600;font-size:13.5px;color:#4a3b00}.soon .go{font-weight:800;white-space:nowrap;background:#111;color:#fff;border-radius:999px;padding:7px 14px;font-size:14px}
 .stbl .dd{display:block;width:max-content;margin-top:5px;font-size:12px;line-height:1.3;text-align:center;font-weight:800;border-radius:6px;padding:2px 7px;background:#eef2fb;color:var(--navy2)}
 .stbl .dd.hot{background:#c62828;color:#fff}.stbl .dd.now{background:#e8f6ee;color:#0d7a3d}
 .stbl .fee{display:block;margin-top:3px;font-style:normal;font-size:13px;font-weight:700;color:#0d7a3d}.stbl .fee.ask{color:var(--mute);font-weight:600}
+.stbl .dd.off{background:#555;color:#fff}
+.stbl tr.r.full{background:#f6f6f6}.stbl tr.r.full .nmc b,.stbl tr.r.full .dt{color:#888}.stbl tr.r.full .nmc b{text-decoration:line-through;text-decoration-color:#bbb}
+.c.full .im img{filter:grayscale(1) brightness(.75)}
+.fullb{position:absolute;z-index:3;top:12px;right:12px;background:#c62828;color:#fff;font-weight:900;font-size:15px;padding:6px 14px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.3);transform:rotate(3deg)}
 .snote{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute)}
 @media(max-width:700px){.stbl thead{display:none}.stbl tr.r{display:grid;grid-template-columns:72px minmax(0,1fr) auto;grid-template-areas:"d n g" "d t g";column-gap:10px;padding:12px 14px;border-top:1px solid var(--line)}.stbl tr.r td{border:0;padding:0}.stbl td.dt{grid-area:d;align-self:center}.stbl td.nmc{grid-area:n}.stbl td.tm{grid-area:t;font-size:13.5px;color:var(--mute)}.stbl td.bn{display:none}.stbl td.go{grid-area:g;align-self:center}.stbl tr.mo{display:block}.stbl tr.r{box-shadow:inset 4px 0 0 var(--k)}.stbl td.tm::before{content:attr(data-b);background:var(--k);color:#fff;font-weight:700;font-size:12.5px;border-radius:999px;padding:2px 9px;margin-right:6px;display:inline-block}.stbl tr.mo td{display:block}}
 </style>
 <section class="sec" id="schedule"><div class="wrap">
-  <h2>개강 일정표</h2>
+  <span class="kick">📅 이번 달 개강</span><h2><span class="hl">개강 일정표</span></h2>
   <p class="sub">모집 중인 과정을 개강일 순서로 한눈에 보세요. 줄을 누르면 자세한 안내가 열립니다.</p>
-  <div id="soon"></div>
+  <span class="dn" aria-hidden="true">아래에서 확인하세요<i>⌄</i></span>
   <table class="stbl"><thead><tr><th>개강일</th><th>반</th><th>과정명</th><th>요일 · 시간</th><th></th></tr></thead><tbody id="sbody"></tbody></table>
   <div class="snote"><span>일정은 사정에 따라 바뀔 수 있습니다. 정확한 일정은 상담으로 확인해 주세요.</span><a class="btn p w24s" href="https://www.work24.go.kr" target="_blank" rel="noopener" style="min-height:40px">고용24에서 전체 일정 보기 ↗</a></div>
 </div></section>
 
 <section class="sec" id="courses"><div class="wrap">
-  <h2>모집 중인 과정</h2>
+  <span class="kick">🎓 지금 모집 중</span><h2><span class="hl">모집 중인 과정</span></h2>
   <p class="sub">12·1월 개강 과정입니다. 시간대별로 골라 보세요.</p>
+  <span class="dn" aria-hidden="true">아래에서 골라 보세요<i>⌄</i></span>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="groups"></div>
   <p class="feet">본인부담금은 내일배움카드 기준이며(방학특강 제외), 국민취업지원제도 1유형·기초생활수급자는 본인부담 없이 수강할 수 있습니다.</p>
@@ -196,7 +204,7 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 @media(max-width:420px){.steps{grid-template-columns:1fr}}
 </style>
 <section class="sec" id="support"><div class="wrap">
-  <h2>국비지원 신청 방법</h2>
+  <span class="kick">💳 내일배움카드</span><h2><span class="hl">국비지원 신청 방법</span></h2>
   <p class="sub">국민내일배움카드로 수강료 대부분을 지원받습니다.</p>
   <ol class="steps">
     <li><b>고용24 가입</b><p>고용24 누리집 또는 앱에서 회원가입</p></li>
@@ -231,7 +239,7 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 @media(max-width:480px){.row2{grid-template-columns:1fr}}
 </style>
 <section class="sec" id="consult"><div class="wrap">
-  <h2>빠른 상담 신청</h2>
+  <span class="kick">📞 무료 상담</span><h2><span class="hl">빠른 상담 신청</span></h2>
   <p class="sub">남겨 주시면 원하시는 방법(전화·문자·카톡)으로 궁금하신 점을 안내해 드릴게요.</p>
   <div id="formSlot"><div class="form" style="text-align:center;gap:12px"><p style="margin:0;color:var(--mute)">이름과 연락처만 남기시면 1분이면 끝나요.</p><button type="button" class="btn y" id="openForm" style="background:#f5b400;border-color:#f5b400;color:#111;min-height:56px;font-size:18px;font-weight:800;width:100%;max-width:420px;margin:0 auto">📝 상담 신청서 작성하기</button></div></div>
   <template id="formTpl">
@@ -280,7 +288,7 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 @media(max-width:600px){.rvsum{grid-template-columns:1fr 1fr 1fr;gap:6px}.rvsum div{padding:12px 4px}.rvsum span{font-size:12px}}
 </style>
 <section class="sec" id="reviews"><div class="wrap">
-  <h2>수강생 후기</h2>
+  <span class="kick">⭐ 실제 수강생 이야기</span><h2><span class="hl">수강생 후기</span></h2>
   <p class="sub">고용노동부 고용24에 수료생이 직접 남긴 후기입니다. 학원이 쓰거나 고친 글이 아닙니다.</p>
   <div class="rvsum">
     <div><b>4.8<small style="font-size:.55em;color:var(--mute)"> / 5</small></b><span>평균 별점</span></div>
@@ -322,7 +330,7 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 @media(max-width:760px){.loc{grid-template-columns:1fr}}
 </style>
 <section class="sec" id="map"><div class="wrap">
-  <h2>오시는 길</h2>
+  <span class="kick">📍 김해 어방동</span><h2><span class="hl">오시는 길</span></h2>
   <p class="sub">동원아파트 맞은편, 버스정류장이 있는 큰길 옆입니다.</p>
   <div class="loc">
     <div class="mapbox"><div><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><b>김해시 활천로178번길 1, 2층</b><a class="btn p" href="https://map.naver.com/p/entry/place/19372044" target="_blank" rel="noopener">네이버 지도에서 길찾기 ↗</a></div></div>
@@ -431,7 +439,7 @@ const shown=r=>String(r.표시||'O').trim().toUpperCase()!=='X';
 const today=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
 let C=[],N=[];
 function load(data){
- C=(data.courses||[]).filter(shown).map(r=>{const k=Object.keys(GK).find(x=>String(r.반||'').includes(x));return{g:GK[k]||'am',tag:r.구분||'',name:r.과정명||'',s:pd(r.개강일),e:pd(r.종료일),days:r.요일||'',time:r.시간||'',fee:r.지원||'',f:r.분야||'',ban:String(r.배너||'').trim().toUpperCase()==='O',bt:r.배너제목||r.과정명||'',bs:r.배너문구||'',img:(r.이미지||'').trim(),feat:(r.특징||'').trim(),intro:r.소개||'',who:r.대상||'',learn:r.내용||'',cert:r.자격증||'',hours:r.총시간||'',cost:r.훈련비||'',link:(r.고용24링크||'').trim(),slug:String(r.slug||'').trim().toLowerCase()}})
+ C=(data.courses||[]).filter(shown).map(r=>{const k=Object.keys(GK).find(x=>String(r.반||'').includes(x));return{g:GK[k]||'am',tag:r.구분||'',name:r.과정명||'',s:pd(r.개강일),e:pd(r.종료일),days:r.요일||'',time:r.시간||'',fee:r.지원||'',f:r.분야||'',ban:String(r.배너||'').trim().toUpperCase()==='O',bt:r.배너제목||r.과정명||'',bs:r.배너문구||'',img:(r.이미지||'').trim(),feat:(r.특징||'').trim(),intro:r.소개||'',who:r.대상||'',learn:r.내용||'',cert:r.자격증||'',hours:r.총시간||'',cost:r.훈련비||'',link:(r.고용24링크||'').trim(),slug:String(r.slug||'').trim().toLowerCase(),full:/^(TRUE|O|Y|마감)$/i.test(String(r.마감||'').trim())||/관리소/.test(r.과정명||'')}})
   .filter(c=>c.name&&c.s&&(c.g==='sp'?(!c.e||c.e>=today):c.s>=today)).sort((a,b)=>a.s-b.s);C.forEach((c,i)=>c.i=i);
  N=(data.notices||[]).filter(shown).filter(n=>n.제목).map(n=>({h:n.머리말||'',t:n.제목,d:pd(n.날짜),b:n.내용||''})).sort((a,b)=>(b.d||0)-(a.d||0));
 }
@@ -450,7 +458,7 @@ const featOf=c=>c.feat||FEAT[IMG[c.img]?c.img:keyOf(c)]||'';
 const slides=document.getElementById('slides'),dots=document.getElementById('dots');
 let SL=[];
 function drawBanner(){
- SL=['fd','am','pm','ev','sp'].map(g=>C.find(c=>c.g===g)).filter(Boolean);if(!SL.length)SL=C.slice(0,3);
+ SL=['fd','am','pm','ev','sp'].map(g=>C.find(c=>c.g===g&&!c.full)).filter(Boolean);if(!SL.length)SL=C.slice(0,3);
  slides.innerHTML=SL.map((c,n)=>{const H=n?'h2':'h1';const t=esc(c.bt).replace(/ (?=[^ ]*$)/,'<br>');return `<article class="slide" aria-label="${n+1} / ${SL.length}"><div class="wrap"><div><span class="eyb">${c.g==='sp'?'동원컴퓨터학원 · 일반 수강 과정 (국비 미지원)':'김해 국비지원 컴퓨터학원 · 동원컴퓨터학원'}</span><span class="kind" style="background:${G[c.g].c}">${G[c.g].n} · ${esc(c.tag)}</span><${H}>${t}</${H}><p class="s">${esc(c.bs||featOf(c))}</p><table class="spec"><tr><th>개강일</th><td>${ymd(c.s)} ${W[c.s.getDay()]}요일</td></tr><tr class="pd"><th>교육기간</th><td>${per(c)}</td></tr><tr><th>수업시간</th><td>${esc(c.days)} ${esc(c.time)}</td></tr><tr><th>${c.g==='sp'?'수강료':'지원'}</th><td>${esc(c.fee)}</td></tr></table><div class="hcta"><button class="btn y" type="button" data-open="${c.i}">과정 자세히 보기</button><a class="btn w" href="#consult">무료 상담 신청</a></div></div><div class="ph" data-open="${c.i}" style="cursor:pointer" title="과정 자세히 보기"><img src="${esc(imgOf(c,1200))}" alt="${esc(c.name)} 수업 이미지" loading="${n?'lazy':'eager'}"></div></div></article>`}).join('');
  dots.innerHTML=SL.map((_,i)=>`<button class="dot" aria-label="${i+1}번째 안내"></button>`).join('');
  slides.scrollLeft=0;mark();
@@ -471,7 +479,7 @@ const keys=['all','am','pm','sp','ev','fd'];let cur='all';
 const tabs=document.getElementById('tabs'),groups=document.getElementById('groups');
 function draw(){
  tabs.innerHTML=keys.map(k=>`<button role="tab" aria-selected="${k===cur}" data-k="${k}">${k==='all'?'전체':G[k].n}</button>`).join('');
- const html=['am','pm','sp','ev','fd'].filter(k=>cur==='all'||k===cur).map(k=>{const L=C.filter(c=>c.g===k);if(!L.length)return cur==='all'?'':`<p class="feet">지금 모집 중인 ${G[k].n} 과정이 없습니다. 다음 개강은 전화로 문의해 주세요.</p>`;return `<div class="group"><h3><i style="background:${G[k].c}">${G[k].n}</i><small>${L.length}개 과정</small></h3><div class="list">${L.map(c=>`<article class="c" style="--k:${G[k].c}"><div class="im" data-open="${c.i}" style="cursor:pointer"><img src="${esc(imgOf(c,800))}" alt="${esc(c.name)} 수업 이미지" loading="lazy"><div class="d"><small>${c.s.getMonth()+1}월</small><b>${c.s.getDate()}</b><small>${W[c.s.getDay()]}요일 개강</small></div><div class="ov"><span class="tag">${esc(c.tag)}</span><p>${esc(featOf(c))}</p></div></div><div class="bd"><h4 data-open="${c.i}" style="cursor:pointer">${esc(c.name)}${c.g==='sp'?'<span class="nogov">국비 미지원</span>':''}</h4><dl><dt>기간</dt><dd>${per(c)}</dd><dt>시간</dt><dd>${esc(c.days)} ${esc(c.time)}</dd><dt>${c.g==='sp'?'수강료':'지원'}</dt><dd>${esc(c.fee)}</dd></dl><div class="ac"><button class="btn p" type="button" data-open="${c.i}">자세히 보기</button><a class="btn" href="#consult" data-f="${esc(c.f)}">상담 신청</a></div></div></article>`).join('')}</div></div>`}).join('');
+ const html=['am','pm','sp','ev','fd'].filter(k=>cur==='all'||k===cur).map(k=>{const L=C.filter(c=>c.g===k);if(!L.length)return cur==='all'?'':`<p class="feet">지금 모집 중인 ${G[k].n} 과정이 없습니다. 다음 개강은 전화로 문의해 주세요.</p>`;return `<div class="group"><h3><i style="background:${G[k].c}">${G[k].n}</i><small>${L.length}개 과정</small></h3><div class="list">${L.map(c=>`<article class="c${c.full?' full':''}" style="--k:${G[k].c}"><div class="im" data-open="${c.i}" style="cursor:pointer">${c.full?'<span class="fullb">정원 마감</span>':''}<img src="${esc(imgOf(c,800))}" alt="${esc(c.name)} 수업 이미지" loading="lazy"><div class="d"><small>${c.s.getMonth()+1}월</small><b>${c.s.getDate()}</b><small>${W[c.s.getDay()]}요일 개강</small></div><div class="ov"><span class="tag">${esc(c.tag)}</span><p>${esc(featOf(c))}</p></div></div><div class="bd"><h4 data-open="${c.i}" style="cursor:pointer">${esc(c.name)}${c.g==='sp'?'<span class="nogov">국비 미지원</span>':''}</h4><dl><dt>기간</dt><dd>${per(c)}</dd><dt>시간</dt><dd>${esc(c.days)} ${esc(c.time)}</dd><dt>${c.g==='sp'?'수강료':'지원'}</dt><dd>${esc(c.fee)}</dd></dl><div class="ac"><button class="btn p" type="button" data-open="${c.i}">자세히 보기</button><a class="btn" href="#consult" data-f="${esc(c.f)}">${c.full?'다음 기수 상담':'상담 신청'}</a></div></div></article>`).join('')}</div></div>`}).join('');
  groups.innerHTML=html||'<p class="feet">새 개강 일정을 준비하고 있습니다. 전화로 문의해 주세요.</p>';
 }
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;draw()}});
@@ -496,10 +504,10 @@ function openC(i){const c=C[i];if(!c)return;const k=IMG[c.img]?c.img:keyOf(c),d=
  const L=RV.filter(r=>r[0]===k).slice(0,2);
  if(L.length)sec.push(['수강생 후기',`<div style="display:grid;gap:10px">${L.map(r=>`<blockquote style="margin:0;background:var(--gray);border-radius:10px;padding:12px 14px;font-size:14.5px"><span class="stars">★★★★★</span><br>${esc(r[2].length>180?r[2].slice(0,180)+'…':r[2])}<br><a href="${rvUrl(r[3],r[4])}" target="_blank" rel="noopener" style="font-size:13px;color:var(--navy2);font-weight:700;text-decoration:none">고용24 원문 ↗</a></blockquote>`).join('')}</div>`]);
  dIn.innerHTML=`<div class="hdimg"><img src="${esc(imgOf(c,1200))}" alt=""><button class="x" type="button" aria-label="닫기" data-close>×</button><div class="hdt"><span class="tag">${G[c.g].n} · ${esc(c.tag)}</span><h3 id="dlgT">${esc(c.name)}</h3></div></div>
- <div class="body"><div class="hook"><p class="hk">${esc(hook)}</p><div class="bdg">${SP?'<b class="b0">국비 미지원 과정</b>':''}${SP&&disc?`<b class="b1">${esc(disc)}</b>`:''}${SP?'<b class="b2">학생·취준생 추천</b>':''}${zero?'<b class="b1">본인부담 0원부터</b>':''}${gov?`<b class="b2">${esc(gov)} 지원</b>`:''}${bonus?`<b class="b3">${esc(bonus)}</b>`:''}</div></div>
+ <div class="body"><div class="hook"><p class="hk">${esc(hook)}</p><div class="bdg">${c.full?'<b class="b0">정원 마감 · 다음 기수 상담 가능</b>':''}${SP?'<b class="b0">국비 미지원 과정</b>':''}${SP&&disc?`<b class="b1">${esc(disc)}</b>`:''}${SP?'<b class="b2">학생·취준생 추천</b>':''}${zero?'<b class="b1">본인부담 0원부터</b>':''}${gov?`<b class="b2">${esc(gov)} 지원</b>`:''}${bonus?`<b class="b3">${esc(bonus)}</b>`:''}</div></div>
  <div class="key"><div><span>개강</span><b>${ymd(c.s).slice(3)} (${W[c.s.getDay()]})</b></div><div><span>수업</span><b>${esc(c.days)}<br>${esc(c.time)}</b></div><div><span>${SP?'수강료':'본인부담금'}</span><b>${SP?'과목별 상이 · 문의':esc(amt||c.fee)}</b></div></div>
  <div class="secs">${sec.map((x,n)=>`<section><h4><i>${n+1}</i>${x[0]}</h4>${x[1]}</section>`).join('')}</div>
- <div class="mid"><p>궁금한 점은 상담으로 편하게 물어보세요</p><a class="btn y" href="#consult" data-f="${esc(c.f)}" data-close>이 과정 상담 신청하기</a></div>
+ <div class="mid"><p>궁금한 점은 상담으로 편하게 물어보세요</p><a class="btn y" href="#consult" data-f="${esc(c.f)}" data-close>${c.full?'다음 기수 상담 신청하기':'이 과정 상담 신청하기'}</a></div>
  <h4 class="dh">상세 정보</h4><dl class="dinfo"><div><dt>교육기간</dt><dd>${per(c)}</dd></div><div><dt>총 수업시간</dt><dd>${esc(c.hours||'상담 시 안내')}</dd></div>${SP?`<div class="w"><dt>수강료·할인</dt><dd>${esc(c.fee)} (일부 과목 제외 · 중복할인 제외)</dd></div>`:`${c.cost?`<div><dt>총 훈련비</dt><dd>${esc(c.cost)}</dd></div>`:''}<div${c.cost?'':' class="w"'}><dt>지원 내용</dt><dd>${esc(sup||c.fee)}</dd></div>`}</dl>
  <p class="nt">${SP?'국비지원(내일배움카드) 과정이 아닙니다. 과목별 수강료와 할인 적용 여부는 전화나 카카오톡으로 편하게 문의해 주세요.':`내일배움카드 국비지원 과정입니다. 국민취업지원제도 1유형·기초생활수급자는 본인부담 없이 수강할 수 있습니다. 정확한 훈련비와 본인부담금은 고용24 또는 상담으로 확인해 주세요.`}</p></div>
  <a class="more" href="#" aria-hidden="true" tabindex="-1">아래로 더 보기 ↓</a>
@@ -531,10 +539,9 @@ rvgrid.addEventListener('click',e=>{const b=e.target.closest('.more');if(b){cons
 drawRv();
 function drawNotice(){}
 const dday=c=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((c.s-t)/864e5)};
-const ddB=c=>{const n=dday(c);return n<0?'<span class="dd now">모집 중</span>':n===0?'<span class="dd hot">오늘 개강</span>':n<=7?`<span class="dd hot">D-${n}<br>마감임박</span>`:`<span class="dd">D-${n}</span>`};
-const feeL=c=>{if(c.g==='sp')return'<em class="fee ask">💬 수강료 문의</em>';const a=(c.fee.match(/^[^(·]*원/)||[''])[0].trim();return a?`<em class="fee">💰 본인부담 ${esc(a)}</em>`:''};
-function drawSoon(){const el=document.getElementById('soon');if(!el)return;const c=C.find(c=>dday(c)>=0);if(!c){el.innerHTML='';return}const n=dday(c);el.innerHTML=`<a class="soon" data-open="${c.i}" href="#course-${c.i}"><span class="fire">🔥</span><span class="lb">가장 빠른 개강</span><span class="d">${n?'D-'+n:'오늘'}</span><span class="nm">${esc(c.name)}<small>${c.s.getMonth()+1}.${c.s.getDate()}(${W[c.s.getDay()]}) 개강 · ${G[c.g].n} ${esc(c.time)}</small></span><span class="go">자세히 보기 ›</span></a>`}
-function drawSched(){drawSoon();let m='';document.getElementById('sbody').innerHTML=C.map(c=>{const mm=`${c.s.getFullYear()}년 ${c.s.getMonth()+1}월`;const head=mm!==m?(m=mm,`<tr class="mo"><td colspan="5">${mm} 개강</td></tr>`):'';return head+`<tr class="r" data-open="${c.i}" tabindex="0" style="--k:${G[c.g].c}"><td class="dt">${c.s.getMonth()+1}.${c.s.getDate()}<small>(${W[c.s.getDay()]})</small>${ddB(c)}</td><td class="bn"><span class="ban" style="background:${G[c.g].c}">${G[c.g].n}</span></td><td class="nmc"><b>${esc(c.name)}${c.g==='sp'?'<span class="nogov">국비 미지원</span>':''}</b><span>${per(c)}</span>${feeL(c)}</td><td class="tm" data-b="${G[c.g].n}">${esc(c.days)} ${esc(c.time)}</td><td class="go">자세히 ›</td></tr>`}).join('')||'<tr><td colspan="5">새 개강 일정을 준비하고 있습니다.</td></tr>'}
+const ddB=c=>{if(c.full)return'<span class="dd off">정원 마감</span>';const n=dday(c);return n<0?'<span class="dd now">모집 중</span>':n===0?'<span class="dd hot">오늘 개강</span>':n<=7?`<span class="dd hot">D-${n}<br>마감임박</span>`:`<span class="dd">D-${n}</span>`};
+const feeL=c=>{if(c.full)return'<em class="fee ask">📞 다음 기수 문의</em>';if(c.g==='sp')return'<em class="fee ask">💬 수강료 문의</em>';const a=(c.fee.match(/^[^(·]*원/)||[''])[0].trim();return a?`<em class="fee">💰 본인부담 ${esc(a)}</em>`:''};
+function drawSched(){let m='';document.getElementById('sbody').innerHTML=C.map(c=>{const mm=`${c.s.getFullYear()}년 ${c.s.getMonth()+1}월`;const head=mm!==m?(m=mm,`<tr class="mo"><td colspan="5">${mm} 개강</td></tr>`):'';return head+`<tr class="r${c.full?' full':''}" data-open="${c.i}" tabindex="0" style="--k:${G[c.g].c}"><td class="dt">${c.s.getMonth()+1}.${c.s.getDate()}<small>(${W[c.s.getDay()]})</small>${ddB(c)}</td><td class="bn"><span class="ban" style="background:${G[c.g].c}">${G[c.g].n}</span></td><td class="nmc"><b>${esc(c.name)}${c.g==='sp'?'<span class="nogov">국비 미지원</span>':''}</b><span>${per(c)}</span>${feeL(c)}</td><td class="tm" data-b="${G[c.g].n}">${esc(c.days)} ${esc(c.time)}</td><td class="go">자세히 ›</td></tr>`}).join('')||'<tr><td colspan="5">새 개강 일정을 준비하고 있습니다.</td></tr>'}
 document.getElementById('sbody').addEventListener('keydown',e=>{const r=e.target.closest('tr.r');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
 /* 주소의 #섹션으로 다시 맞추기 (인앱 브라우저 대비, 사용자가 직접 움직이면 중단) */
 const jumpTo=el=>{const h=document.documentElement,o=h.style.scrollBehavior;h.style.scrollBehavior='auto';el.scrollIntoView({behavior:'auto',block:'start'});h.style.scrollBehavior=o};
@@ -598,6 +605,10 @@ const mb=document.getElementById('menuBtn'),dr=document.getElementById('drawer')
 mb.onclick=()=>{const on=dr.classList.toggle('on');mb.setAttribute('aria-expanded',on)};
 dr.addEventListener('click',e=>{if(e.target.closest('a')){dr.classList.remove('on');mb.setAttribute('aria-expanded',false)}});
 }
+</script>
+<script>
+(function(){var H=document.querySelectorAll('.sec h2');if(!('IntersectionObserver' in window)){H.forEach(function(h){h.classList.add('on')});return}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.6});H.forEach(function(h){io.observe(h)})})();
 </script>
 </body>
 </html>
