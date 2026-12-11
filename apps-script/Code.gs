@@ -226,3 +226,25 @@ function setupStatusDropdown() {
   sh.setFrozenRows(1);
   sh.getRange(1, 1, 1, 10).setFontWeight('bold');
 }
+
+/* 과정 탭에 '마감' 체크박스 칸 추가 (2026-12-11) — 체크하면 홈페이지에 '모집마감' 도장, 줄은 연한 빨강 */
+function addFullColumn() {
+  const sh = book_().getSheetByName(SHEET_COURSE);
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
+  let col = head.indexOf('마감') + 1;
+  if (!col) {
+    col = head.length + 1;
+    sh.getRange(1, col).setValue('마감').setFontWeight('bold').setBackground('#1c2c6b').setFontColor('#ffffff').setHorizontalAlignment('center');
+  }
+  const n = sh.getLastRow() - 1;
+  if (n > 0) sh.getRange(2, col, n, 1).insertCheckboxes().setHorizontalAlignment('center');
+  sh.setColumnWidth(col, 60);
+  const L = sh.getRange(1, col).getA1Notation().replace(/\d+/, '');
+  const rule = SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied('=$' + L + '2=TRUE')
+    .setBackground('#fde2e2').setFontColor('#b71c1c')
+    .setRanges([sh.getRange(2, 1, Math.max(n, 1) + 50, col)]).build();
+  const rules = sh.getConditionalFormatRules().filter(r => !r.getBooleanCondition() || String(r.getBooleanCondition().getCriteriaValues()[0]).indexOf('$' + L + '2=TRUE') < 0);
+  rules.push(rule);
+  sh.setConditionalFormatRules(rules);
+}
