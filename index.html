@@ -241,6 +241,8 @@ fbq('init','1826516651718640');fbq('track','PageView');
 .form fieldset{border:0;padding:16px 0 0;margin:0;border-top:1px dashed var(--line)}.form fieldset:first-of-type{border-top:0;padding-top:0}.form legend{font-weight:800;margin-bottom:10px;font-size:16.5px;padding:0;float:left;width:100%}.form legend+*{clear:both}
 .form .ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#eef2fb;margin-right:8px;font-size:17px;vertical-align:middle}
 .form .lg-sub{font-weight:500;font-size:13.5px;color:var(--mute);margin-left:4px}
+.form .req{font-style:normal;font-weight:800;font-size:12px;color:#fff;background:#d32f2f;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.form .lead1{margin:0;padding:12px 14px;border-radius:10px;background:#fff7d6;border:1px solid #f5d76e;font-size:16px;font-weight:700;line-height:1.5;color:var(--ink)}.form .lead1 b{color:#c62828}
 .form .row2,.form label.f.mm{border-top:1px dashed var(--line);padding-top:16px}
 .opts input:checked+span::before{content:'✓ ';font-weight:800}
 .opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{position:relative}.opts input{position:absolute;opacity:0}
@@ -258,14 +260,15 @@ fbq('init','1826516651718640');fbq('track','PageView');
   <div id="formSlot"><div class="form" style="text-align:center;gap:12px"><p style="margin:0;color:var(--mute)">이름과 연락처만 남기시면 1분이면 끝나요.</p><button type="button" class="btn y" id="openForm" style="background:#f5b400;border-color:#f5b400;color:#111;min-height:56px;font-size:18px;font-weight:800;width:100%;max-width:420px;margin:0 auto">📝 상담 신청서 작성하기</button></div></div>
   <template id="formTpl">
   <form class="form" id="form" novalidate>
-    <fieldset><legend><span class="ic">👤</span>현재 상태</legend><div class="opts" id="st"></div></fieldset>
-    <fieldset><legend><span class="ic">🎯</span>희망 분야<span class="lg-sub">여러 개 선택 가능</span></legend><div class="opts" id="fd"></div></fieldset>
-    <div class="row2"><label class="f"><span><span class="ic">🙋</span>이름</span><input type="text" id="nm" autocomplete="name"></label><label class="f"><span><span class="ic">📱</span>연락처</span><input type="tel" id="ph" autocomplete="tel" placeholder="010-0000-0000"></label></div>
-    <fieldset><legend><span class="ic">📞</span>연락받을 방법</legend><div class="opts" id="cm"></div></fieldset>
+    <p class="lead1">✅ 이름과 연락처만 남기시면 담당 선생님이 연락드려요 <b>(1분)</b></p>
+    <fieldset><legend><span class="ic">👤</span>현재 상태<span class="lg-sub">선택</span></legend><div class="opts" id="st"></div></fieldset>
+    <fieldset><legend><span class="ic">🎯</span>희망 분야<span class="lg-sub">선택 · 여러 개 가능</span></legend><div class="opts" id="fd"></div></fieldset>
+    <div class="row2"><label class="f"><span><span class="ic">🙋</span>이름<em class="req">필수</em></span><input type="text" id="nm" autocomplete="name"></label><label class="f"><span><span class="ic">📱</span>연락처<em class="req">필수</em></span><input type="tel" id="ph" autocomplete="tel" placeholder="010-0000-0000"></label></div>
+    <fieldset><legend><span class="ic">📞</span>연락받을 방법<span class="lg-sub">선택 · 기본은 전화</span></legend><div class="opts" id="cm"></div></fieldset>
     <fieldset id="ctw"><legend><span class="ic">🕒</span>연락 가능한 시간대<span class="lg-sub">여러 개 선택 가능 · 안 골라도 돼요</span></legend><div class="opts" id="ct"></div><p class="hint" style="margin:8px 0 0;font-size:14px;color:var(--mute)">※ 위 시간 외에는 문자로 먼저 연락드리고, 통화 가능한 시간을 확인한 뒤 전화드려요.</p></fieldset>
     <label class="f mm"><span><span class="ic">✏️</span>문의 내용<span class="lg-sub">선택</span></span><textarea id="mm" rows="3" maxlength="500" style="font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)" placeholder="예) 내일배움카드가 아직 없어요"></textarea></label>
     <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-    <label class="agree"><input type="checkbox" id="ag"> 상담을 위한 개인정보 수집·이용에 동의합니다.</label>
+    <label class="agree"><input type="checkbox" id="ag"> 상담을 위한 개인정보 수집·이용에 동의합니다.<em class="req">필수</em></label>
     <button class="btn p" type="submit">상담 신청하기</button>
     <div class="msg" id="msg" role="status"></div>
   </form>
@@ -606,6 +609,11 @@ form.addEventListener('submit',e=>{e.preventDefault();msg.style.display='block';
 prefillFd();return form}
 document.getElementById('openForm').addEventListener('click',()=>{openForm();const f=document.getElementById('form');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href="#consult"]');if(!a||a.closest('dialog'))return;openForm();e.preventDefault();if(location.hash!=='#consult')history.pushState(null,'','#consult');const cs=document.getElementById('consult');requestAnimationFrame(()=>cs.scrollIntoView({behavior:'smooth',block:'start'}));setTimeout(()=>{if(!userMoved&&Math.abs(cs.getBoundingClientRect().top-116)>40)jumpTo(cs)},1000)},true);
+/* 상담 신청서 자동 펼치기: 사용자가 직접 스크롤해서 상담 섹션 근처에 오면 (화면 위치 유지) */
+{const slot=document.getElementById('formSlot');let vis=false;
+const autoOpen=()=>{if(form||!vis||!userMoved)return;const r=slot.getBoundingClientRect(),h0=slot.offsetHeight;openForm();const d=slot.offsetHeight-h0;if(r.top<0&&d)scrollTo({top:scrollY+d,behavior:'instant'})};
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{vis=es.some(e=>e.isIntersecting);autoOpen();if(form)io.disconnect()},{rootMargin:'200px 0px 200px 0px'});io.observe(slot);addEventListener('scroll',()=>{if(!form&&vis)autoOpen()},{passive:true})}
+const hashOpen=()=>{if(location.hash==='#consult')openForm()};hashOpen();addEventListener('hashchange',hashOpen)}
 groups.addEventListener('click',e=>{const a=e.target.closest('[data-f]');if(!a)return;openForm();for(const x of document.querySelectorAll('input[name=fd]'))x.checked=x.value===a.dataset.f});
 
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');const m=/pf\.kakao\.com/.test(h)?'kakao':(a.id==='ntalk'||/talk\.naver\.com/.test(h))?'talktalk':/^tel:/.test(h)?'phone':'';if(m){trk('track','Contact',{method:m});gt('contact_click',{method:m})}},true);
