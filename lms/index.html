@@ -585,7 +585,7 @@ const CL = {year: String(new Date().getFullYear()), type:"", inst:"", term:""};
 async function pageCourses(){
   $("#main").innerHTML = `
   <div class="top"><div><h2>과정</h2><div class="muted small">회차마다 한 줄입니다. 종강한 과정은 수료 처리를 해야 사후상담 일정이 만들어집니다.</div></div>
-    ${isOffice()?`<button class="btn pri" id="newCourse">+ 과정 개설</button>`:""}</div>
+    ${isOffice()?`<div class="row"><button class="btn" id="hrdSync" title="고용24에 올라간 우리 학원 과정(개강일·정원·신청인원)을 가져옵니다. 매일 아침 6시에도 자동으로 합니다.">고용24에서 불러오기</button><button class="btn pri" id="newCourse">+ 과정 개설</button></div>`:""}</div>
   <div class="card" style="padding:14px 16px"><div class="row">
     <select class="inp" id="cYear" style="width:auto">${opts([["","전체 연도"],"2027","2026","2025","2024"],CL.year)}</select>
     <select class="inp" id="cType" style="width:auto">${opts(PROGRAM_TYPES,CL.type,"사업 구분 전체")}</select>
@@ -599,6 +599,14 @@ async function pageCourses(){
   if ($("#cInst")) $("#cInst").onchange = e => { CL.inst = e.target.value; reload(); };
   let tm; $("#cTerm").oninput = e => { clearTimeout(tm); tm = setTimeout(()=>{ CL.term = e.target.value.trim(); reload(); }, 300); };
   if ($("#newCourse")) $("#newCourse").onclick = () => editCourse(null);
+  if ($("#hrdSync")) $("#hrdSync").onclick = async e => {
+    const b = e.target; b.disabled = true; b.textContent = "불러오는 중…";
+    const {data, error} = await sb.rpc("sync_hrd_courses");
+    b.disabled = false; b.textContent = "고용24에서 불러오기";
+    if (error || !data?.ok) { alert("불러오지 못했습니다: " + (error ? korErr(error) : data?.error)); return; }
+    alert(`고용24 과정 ${data.found}개 확인 · 새로 추가 ${data.inserted}개 · 갱신 ${data.updated}개`);
+    reload();
+  };
   await reload();
 }
 async function loadCourses(){
@@ -639,7 +647,7 @@ async function pageCourse(id){
     <div class="row" style="margin-top:4px"><span class="tag blue">${esc(C.program_type)}</span><span class="tag">${fmtDate(C.start_date)} ~ ${fmtDate(C.end_date)}</span>${C.shift?`<span class="tag">${esc(C.shift)}</span>`:""}<span class="tag">강사 ${esc(C.instructor_name||"미정")}</span></div></div>
     <div class="row">${isOffice()?`<button class="btn" id="editC">과정 정보 수정</button><button class="btn" id="addS">수강생 추가</button>`:""}</div></div>
   <div class="grid3" style="margin-bottom:16px">
-    <div class="stat"><b>${E.length}</b><span>전체 인원${C.capacity?` / 정원 ${C.capacity}`:""}</span></div>
+    <div class="stat"><b>${E.length}</b><span>전체 인원${C.capacity?` / 정원 ${C.capacity}`:""}${C.hrd_reg_count!=null?`<br>고용24 신청 ${C.hrd_reg_count}명${C.hrd_satisfaction?` · 만족도 ${C.hrd_satisfaction}`:""}`:""}</span></div>
     <div class="stat"><b>${E.filter(e=>e.status==="수료").length}</b><span>수료 (기준 출석률 ${C.completion_rate}%)</span></div>
     <div class="stat"><b>${E.filter(e=>e.status==="중도탈락").length} / ${E.filter(e=>e.status==="조기취업").length}</b><span>중도탈락 / 조기취업</span></div>
   </div>
