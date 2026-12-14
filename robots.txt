@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /backup/
 Disallow: /apps-script/
+Disallow: /lms/
 
 Sitemap: https://go-dw.com/sitemap.xml

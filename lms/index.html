@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>동원컴퓨터학원 LMS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+:root{
+  --navy:#1d2f5e; --navy-2:#2a4383; --blue:#2f6fde; --ink:#1c2230; --sub:#5d6678; --line:#e3e7ee;
+  --bg:#f5f7fa; --card:#fff; --ok:#1f8f5f; --warn:#c77b00; --bad:#c7392f; --soft:#eef3fc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
+a{color:var(--blue);text-decoration:none}
+button,input,select,textarea{font:inherit}
+.hidden{display:none!important}
+
+/* 로그인 */
+.login-wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#1d2f5e 0%,#2a4383 60%,#3b5bb0 100%)}
+.login{background:#fff;border-radius:16px;padding:32px 28px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{width:46px;height:46px;border-radius:50%;background:var(--navy);box-shadow:inset 0 0 0 3px var(--navy),inset 0 0 0 5px #fff,inset 0 0 0 7px var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:-.5px}
+.logo b{color:#5aa2ff}.logo i{color:#fff;font-style:normal}
+.brand h1{font-size:18px;margin:0}.brand p{margin:0;color:var(--sub);font-size:13px}
+
+/* 레이아웃 */
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100%}
+.side{background:var(--navy);color:#cfd8ec;padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.side .brand{margin:0 6px 18px}.side .brand h1{color:#fff;font-size:15px}.side .brand p{color:#9fb0d6;font-size:12px}
+.nav a{display:flex;align-items:center;gap:10px;color:#cfd8ec;padding:10px 12px;border-radius:8px;font-weight:500}
+.nav a:hover{background:rgba(255,255,255,.07)}
+.nav a.on{background:#fff;color:var(--navy);font-weight:700}
+.side .me{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,.12);font-size:13px}
+.side .me b{color:#fff;display:block}
+.side .me a{color:#9fb0d6;margin-right:10px;font-size:12px}
+.main{padding:26px 30px 60px;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.top h2{margin:0;font-size:22px}
+.crumb{color:var(--sub);font-size:13px;margin-bottom:4px}
+.mob{display:none}
+
+/* 공통 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:#c5cddb}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.pri:hover{background:var(--navy-2)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:13px;color:var(--sub);font-weight:600}
+.field input,.field select,.field textarea,.inp{border:1px solid #d5dbe5;border-radius:8px;padding:9px 11px;background:#fff;width:100%}
+.field textarea{min-height:90px;resize:vertical}
+.inp:focus,.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #b9cdf5;border-color:var(--blue)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--sub)}.small{font-size:13px}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;background:#eef1f6;color:#44506a;white-space:nowrap}
+.tag.ok{background:#e3f4ec;color:var(--ok)}.tag.warn{background:#fff3dc;color:var(--warn)}.tag.bad{background:#fde8e6;color:var(--bad)}.tag.blue{background:var(--soft);color:var(--blue)}
+
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{text-align:left;font-weight:600;color:var(--sub);font-size:13px;padding:9px 10px;border-bottom:1px solid var(--line);background:#fafbfd;white-space:nowrap}
+.t td{padding:10px;border-bottom:1px solid #eef1f5;vertical-align:top}
+.t tr.click{cursor:pointer}.t tr.click:hover td{background:#f7f9fd}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--sub)}.kv dd{margin:0;word-break:break-all}
+
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 16px 22px;border-left:2px solid #e3e8f1;margin-left:6px}
+.tl li:last-child{border-left-color:transparent}
+.tl li::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
+.tl li.k-입학전상담::before{border-color:#8a96ad}
+.tl li.k-사후상담::before{border-color:var(--ok)}
+.tl li.k-취업상담::before{border-color:var(--warn)}
+.tl .when{font-size:13px;color:var(--sub)}
+.tl .body{white-space:pre-wrap;margin-top:4px;font-size:14px;background:#fafbfd;border:1px solid #eef1f5;border-radius:8px;padding:8px 10px}
+.tl .meta{font-size:12px;color:var(--sub);margin-top:4px}
+
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:24px}
+.stat span{color:var(--sub);font-size:13px}
+
+.modal-bg{position:fixed;inset:0;background:rgba(15,22,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;z-index:50;overflow:auto}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:620px;padding:22px 22px 16px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 14px}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c2230;color:#fff;padding:10px 18px;border-radius:10px;z-index:60;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.progress{height:8px;background:#eef1f6;border-radius:99px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:var(--blue);width:0;transition:width .2s}
+details.sv{border:1px solid #eef1f5;border-radius:8px;padding:8px 12px;margin-bottom:8px;background:#fcfdfe}
+details.sv summary{cursor:pointer;font-weight:600;font-size:14px}
+.empty{color:var(--sub);text-align:center;padding:24px 0;font-size:14px}
+.tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* 훈련생 휴대폰 화면 */
+.ik{min-height:100%;background:#eef2f8;padding:14px 10px 40px}
+.ik-card{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;padding:18px 16px;box-shadow:0 4px 18px rgba(20,30,60,.08)}
+.ik-card h2{font-size:20px;margin:6px 0 12px}
+.ik-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--navy)}
+.ik-opt{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;font-size:15px;color:var(--ink);font-weight:400}
+.ik-opt input{margin-top:3px;width:18px;height:18px;flex:none}
+.ik-item{display:flex;gap:10px;align-items:flex-start;padding:11px 10px;border-bottom:1px solid #eef1f5;font-size:15px}
+.ik-item input{width:22px;height:22px;flex:none;margin-top:1px}
+.ik-q{padding:12px 0;border-bottom:1px solid #eef1f5}
+.ik-q>div{margin-bottom:8px}
+.ik-lk{margin-bottom:10px}
+.ik-lkrow{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px}
+.ik-lkrow label{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--sub);text-align:center;border:1px solid var(--line);border-radius:6px;padding:6px 2px}
+.ik-lkrow input{width:18px;height:18px}
+.ik-sig{width:100%;height:170px;border:2px dashed #9fb0d6;border-radius:10px;background:#fcfdff;touch-action:none;display:block}
+.ik-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.ik-nav .btn{flex:1;padding:13px;font-size:16px}
+.ik .field label{color:var(--ink)}
+
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:240px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none}
+  .mob{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:10px 14px;position:sticky;top:0;z-index:30}
+  .mob button{background:none;border:0;color:#fff;font-size:22px}
+  .main{padding:16px 14px 60px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .hide-m{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- 로그인 화면 -->
+<div id="loginView" class="login-wrap hidden">
+  <form class="login" id="loginForm" autocomplete="on">
+    <div class="brand"><div class="logo"><b>D</b><i>W</i></div><div><h1>동원컴퓨터학원 LMS</h1><p>훈련생 관리 프로그램</p></div></div>
+    <div id="signupFields" class="hidden">
+      <div class="field"><label>이름</label><input id="suName" autocomplete="name"></div>
+    </div>
+    <div class="field"><label>아이디</label><input id="loginId" autocomplete="username" required placeholder="예: wonjang"></div>
+    <div class="field"><label>비밀번호</label><input id="loginPw" type="password" autocomplete="current-password" required></div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn pri" style="width:100%;padding:11px" id="loginBtn">로그인</button>
+    <p class="small muted" style="margin:14px 0 0;text-align:center">
+      <a href="#" id="toggleSignup">처음 설치할 때: 원장 계정 만들기</a>
+    </p>
+  </form>
+</div>
+
+<!-- 승인 대기 -->
+<div id="pendingView" class="login-wrap hidden">
+  <div class="login">
+    <div class="brand"><div class="logo"><b>D</b><i>W</i></div><div><h1>승인 대기 중</h1><p id="pendingWho"></p></div></div>
+    <p>원장님이 이 계정의 역할(직원·강사)을 정해 주시면 사용할 수 있습니다.</p>
+    <button class="btn" onclick="logout()">로그아웃</button>
+  </div>
+</div>
+
+<!-- 본 화면 -->
+<div id="appView" class="hidden" style="height:100%">
+  <div class="mob"><button onclick="toggleSide()" aria-label="메뉴">☰</button><b>동원 LMS</b></div>
+  <div class="app">
+    <aside class="side" id="side">
+      <div class="brand"><div class="logo"><b>D</b><i>W</i></div><div><h1>동원컴퓨터학원</h1><p>훈련생 관리 LMS</p></div></div>
+      <nav class="nav" id="nav"></nav>
+      <div class="me"><b id="meName"></b><span id="meRole" class="small"></span><div style="margin-top:6px"><a href="#/me">내 정보</a><a href="#" onclick="logout();return false">로그아웃</a></div></div>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+
+<div id="intakeView" class="hidden"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* =====================================================================
+   설정: Supabase 프로젝트 주소와 공개키(anon key)
+   ===================================================================== */
+const CFG = {
+  url: "https://xdfrtlehbongqglutfwg.supabase.co",
+  key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhkZnJ0bGVoYm9uZ3FnbHV0ZndnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDg2MDEsImV4cCI6MjExMjc4NDYwMX0.mb_Y1UfANc5wG89F4TO4MHFlmmoBl6FjblAAbHSwhzk",
+  idDomain: "lms.go-dw.com",
+  publicUrl: "https://go-dw.com/lms/",                       // 훈련생 휴대폰용 인터넷 주소 (예: https://go-dw.com/lms/). 비어 있으면 이 PC 파일 주소를 씀           // 아이디 뒤에 붙는 주소 (wonjang → wonjang@lms.go-dw.com)
+};
+const ACADEMY = "00000000-0000-0000-0000-000000000001";
+const sb = supabase.createClient(CFG.url, CFG.key);
+
+const ROLE_KO = {owner:"원장", staff:"직원", teacher:"강사", auditor:"감독관(읽기전용)", pending:"승인 대기"};
+const PROGRAM_TYPES = ["국가기간·전략산업","산대특","새일센터 위탁","일반 내일배움카드","방학특강","기타"];
+const ENR_STATUS = ["수강예정","수강중","종강(확인전)","수료","중도탈락","조기취업"];
+const KINDS = ["훈련상담","취업상담","사후상담","고충상담","중도탈락방지","입학전상담","기타"];
+const METHODS = ["전화","문자","카톡","방문(대면)","수업 중 면담","기타"];
+
+let ME = null;          // {id, name, role, instructor_id}
+let INSTRUCTORS = [];
+
+/* ---------------- 작은 도구들 ---------------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isOffice = () => ME && (ME.role === "owner" || ME.role === "staff");
+const isOwner = () => ME && ME.role === "owner";
+const fmtDate = d => d ? String(d).slice(0,10) : "";
+const fmtDT = d => { if(!d) return ""; const x = new Date(d); if (isNaN(x)) return String(d); const k = new Date(x.getTime()+9*3600e3).toISOString(); return k.slice(0,10)+" "+k.slice(11,16); };
+const fmtPhone = p => { if(!p) return ""; const d = String(p); return /^\d{11}$/.test(d) ? d.replace(/(\d{3})(\d{4})(\d{4})/,"$1-$2-$3") : /^\d{10}$/.test(d) ? d.replace(/(\d{3})(\d{3})(\d{4})/,"$1-$2-$3") : d; };
+const digits = v => (String(v ?? "").replace(/\D/g,"") || null);
+const today = () => new Date(Date.now() + 9*3600e3).toISOString().slice(0,10);
+const nowLocal = () => new Date(Date.now() + 9*3600e3).toISOString().slice(0,16);
+const toEmail = id => id.includes("@") ? id.trim() : `${id.trim().toLowerCase()}@${CFG.idDomain}`;
+const fromEmail = e => (e||"").endsWith("@"+CFG.idDomain) ? e.split("@")[0] : e;
+function toast(msg, ms=2600){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), ms); }
+function statusTag(s){ const cls = {"수료":"ok","조기취업":"ok","수강중":"blue","수강예정":"blue","중도탈락":"bad","종강(확인전)":"warn"}[s] || ""; return `<span class="tag ${cls}">${esc(s)}</span>`; }
+function opts(list, sel, blank){ return (blank!==undefined?`<option value="">${esc(blank)}</option>`:"") + list.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o]; return `<option value="${esc(v)}" ${String(v)===String(sel??"")?"selected":""}>${esc(l)}</option>`}).join(""); }
+async function must(p){ const r = await p; if (r.error){ console.error(r.error); throw new Error(korErr(r.error)); } return r; }
+function korErr(e){ const m = e.message || String(e);
+  if (/Invalid login credentials/i.test(m)) return "아이디 또는 비밀번호가 맞지 않습니다.";
+  if (/already registered/i.test(m)) return "이미 있는 아이디입니다.";
+  if (/Password should be at least/i.test(m)) return "비밀번호는 6자 이상이어야 합니다.";
+  if (/Email not confirmed/i.test(m)) return "이메일 확인이 켜져 있습니다. Supabase에서 'Confirm email'을 꺼 주세요.";
+  if (/row-level security|permission denied/i.test(m)) return "권한이 없습니다.";
+  if (/duplicate key.*phone/i.test(m)) return "같은 연락처의 훈련생이 이미 있습니다.";
+  return m; }
+function modal(title, bodyHtml, {okText="저장", onOk, wide=false, noOk=false}={}){
+  const root = $("#modalRoot");
+  root.innerHTML = `<div class="modal-bg"><div class="modal" style="${wide?"max-width:860px":""}"><h3>${esc(title)}</h3>
+    <div id="mBody">${bodyHtml}</div><div class="err" id="mErr"></div>
+    <div class="acts"><button class="btn" id="mCancel">닫기</button>${noOk?"":`<button class="btn pri" id="mOk">${esc(okText)}</button>`}</div></div></div>`;
+  const close = () => root.innerHTML = "";
+  $("#mCancel").onclick = close;
+  root.querySelector(".modal-bg").addEventListener("mousedown", e => { if (e.target.classList.contains("modal-bg")) close(); });
+  if (!noOk) $("#mOk").onclick = async () => {
+    $("#mOk").disabled = true; $("#mErr").textContent = "";
+    try { const r = await onOk(); if (r !== false) close(); }
+    catch(e){ $("#mErr").textContent = e.message; }
+    finally { const b = $("#mOk"); if (b) b.disabled = false; }
+  };
+  return close;
+}
+const val = id => { const el = document.getElementById(id); if (!el) return null; const v = el.value.trim(); return v === "" ? null : v; };
+function toggleSide(){ $("#side").classList.toggle("open"); }
+async function fetchAll(builderFn, size=1000){
+  let out=[], from=0;
+  for(;;){ const {data,error} = await builderFn().range(from, from+size-1); if(error) throw new Error(korErr(error));
+    out = out.concat(data); if (data.length < size) break; from += size; }
+  return out;
+}
+
+/* =====================================================================
+   로그인
+   ===================================================================== */
+let signupMode = false;
+$("#toggleSignup").onclick = e => { e.preventDefault(); signupMode = !signupMode;
+  $("#signupFields").classList.toggle("hidden", !signupMode);
+  $("#loginBtn").textContent = signupMode ? "원장 계정 만들기" : "로그인";
+  $("#toggleSignup").textContent = signupMode ? "로그인 화면으로" : "처음 설치할 때: 원장 계정 만들기";
+  $("#loginPw").autocomplete = signupMode ? "new-password" : "current-password"; };
+
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault(); $("#loginErr").textContent = ""; $("#loginBtn").disabled = true;
+  const email = toEmail($("#loginId").value), password = $("#loginPw").value;
+  try {
+    if (signupMode) {
+      const name = $("#suName").value.trim() || "원장";
+      const r = await sb.auth.signUp({email, password, options:{data:{name}}});
+      if (r.error) throw r.error;
+      if (!r.data.session) throw new Error("계정은 만들어졌지만 로그인되지 않았습니다. Supabase 설정에서 'Confirm email'을 끈 뒤 로그인해 주세요.");
+    } else {
+      const r = await sb.auth.signInWithPassword({email, password});
+      if (r.error) throw r.error;
+    }
+    await boot();
+  } catch(err){ $("#loginErr").textContent = korErr(err); }
+  finally { $("#loginBtn").disabled = false; }
+};
+
+async function logout(){ await sb.auth.signOut(); ME = null; location.hash = ""; show("login"); }
+
+function show(which){
+  $("#loginView").classList.toggle("hidden", which !== "login");
+  $("#pendingView").classList.toggle("hidden", which !== "pending");
+  $("#appView").classList.toggle("hidden", which !== "app");
+}
+
+async function boot(){
+  const tok = new URLSearchParams(location.search).get("c");
+  if (tok) return intakeMain(tok);
+  if (CFG.url.startsWith("__")) { show("login"); $("#loginErr").textContent = "설정이 아직 안 되었습니다 (Supabase 주소/키)."; return; }
+  const {data:{session}} = await sb.auth.getSession();
+  if (!session) return show("login");
+  const {data:p, error} = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+  if (error || !p) { show("login"); $("#loginErr").textContent = "사용자 정보를 찾을 수 없습니다."; return; }
+  ME = p;
+  if (p.role === "pending" || !p.active) { $("#pendingWho").textContent = `${p.name || ""} (${fromEmail(p.email)})`; return show("pending"); }
+  $("#meName").textContent = p.name || fromEmail(p.email);
+  $("#meRole").textContent = ROLE_KO[p.role] || p.role;
+  INSTRUCTORS = (await sb.from("instructors").select("*").order("name")).data || [];
+  buildNav(); show("app"); route();
+}
+
+function buildNav(){
+  const items = [["#/trainees","👥","훈련생"],["#/courses","📚","과정"]];
+  if (isOffice()) items.push(["#/import","📥","자료 올리기"]);
+  if (isOffice()) items.push(["#/forms","📝","서류·사전평가"]);
+  if (isOwner()) items.push(["#/settings","⚙️","사용자·강사"]);
+  $("#nav").innerHTML = items.map(([h,i,l]) => `<a href="${h}" data-h="${h}"><span>${i}</span>${l}</a>`).join("");
+}
+
+/* =====================================================================
+   화면 이동
+   ===================================================================== */
+window.addEventListener("hashchange", () => ME && route());
+async function route(){
+  const h = location.hash || "#/trainees";
+  $("#side").classList.remove("open");
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", h.startsWith(a.dataset.h)));
+  const [, page, id] = h.split("/");
+  const main = $("#main");
+  main.innerHTML = `<div class="empty">불러오는 중…</div>`;
+  try {
+    if (page === "trainee" && id) await pageTrainee(id);
+    else if (page === "courses") await pageCourses();
+    else if (page === "course" && id) await pageCourse(id);
+    else if (page === "import" && isOffice()) await pageImport();
+    else if (page === "settings" && isOwner()) await pageSettings();
+    else if (page === "forms" && isOffice()) await pageForms();
+    else if (page === "ot" && id) await pageOT(id);
+    else if (page === "me") await pageMe();
+    else await pageTrainees();
+  } catch(e){ main.innerHTML = `<div class="card"><b>문제가 생겼습니다.</b><p class="err">${esc(e.message)}</p></div>`; }
+}
+
+/* =====================================================================
+   훈련생 목록
+   ===================================================================== */
+const TL = {term:"", only:"enrolled", status:"", sort:"recent", page:0};
+async function pageTrainees(){
+  const main = $("#main");
+  main.innerHTML = `
+  <div class="top"><div><h2>훈련생</h2><div class="muted small">이름·연락처로 찾기. 사람 한 명당 카드 한 장입니다.</div></div>
+    ${isOffice()?`<button class="btn pri" id="newTrainee">+ 훈련생 등록</button>`:""}</div>
+  <div class="card" style="padding:14px 16px">
+    <div class="row">
+      <input class="inp" id="tTerm" placeholder="이름 또는 연락처 4자리 이상" value="${esc(TL.term)}" style="flex:1;min-width:180px">
+      <select class="inp" id="tOnly" style="width:auto">${opts([["enrolled","수강 이력 있는 사람"],["all","전체(상담만 한 사람 포함)"],["prospect","상담만 한 사람"]],TL.only)}</select>
+      ${isOffice()?`<select class="inp" id="tStatus" style="width:auto">${opts(["수강완료","최종선발","HRD신청","신청대기","보류","미등록","중도탈락","수강취소","수강신청취소","미선발"],TL.status,"유비플러스 상태 전체")}</select>`:""}
+      <select class="inp" id="tSort" style="width:auto">${opts([["recent","최근 상담순"],["name","이름순"],["new","최근 등록순"]],TL.sort)}</select>
+    </div>
+  </div>
+  <div class="tablewrap"><table class="t"><thead><tr><th>이름</th><th>연락처</th><th class="hide-m">최근 과정</th><th>상태</th><th class="hide-m">수강</th><th class="hide-m">유비플러스</th><th class="hide-m">최근 상담</th></tr></thead><tbody id="tBody"></tbody></table></div>
+  <div class="pager"><span class="muted small" id="tCount"></span><button class="btn sm" id="tPrev">이전</button><button class="btn sm" id="tNext">다음</button></div>`;
+  let timer;
+  $("#tTerm").oninput = e => { clearTimeout(timer); timer = setTimeout(()=>{ TL.term = e.target.value.trim(); TL.page=0; loadTrainees(); }, 300); };
+  $("#tOnly").onchange = e => { TL.only = e.target.value; TL.page=0; loadTrainees(); };
+  if ($("#tStatus")) $("#tStatus").onchange = e => { TL.status = e.target.value; TL.page=0; loadTrainees(); };
+  $("#tSort").onchange = e => { TL.sort = e.target.value; TL.page=0; loadTrainees(); };
+  $("#tPrev").onclick = () => { if (TL.page>0){ TL.page--; loadTrainees(); } };
+  $("#tNext").onclick = () => { TL.page++; loadTrainees(); };
+  if ($("#newTrainee")) $("#newTrainee").onclick = () => editTrainee(null);
+  await loadTrainees();
+}
+async function loadTrainees(){
+  const per = 50, from = TL.page*per;
+  let q = sb.from("trainee_list").select("id,name,phone,last_course,last_status,enroll_count,ubi_status,last_consulted_at", {count:"exact"});
+  const term = TL.term.replace(/[,()%*]/g, "");
+  if (term) { const d = term.replace(/\D/g,"");
+    q = (d.length >= 4 && isOffice()) ? q.or(`name.ilike.*${term}*,phone.like.*${d}*`) : q.ilike("name", `%${term}%`); }
+  if (TL.only === "enrolled") q = q.gt("enroll_count", 0);
+  if (TL.only === "prospect") q = q.eq("enroll_count", 0);
+  if (TL.status) q = q.eq("ubi_status", TL.status);
+  if (TL.sort === "name") q = q.order("name");
+  else if (TL.sort === "new") q = q.order("created_at", {ascending:false});
+  else q = q.order("last_consulted_at", {ascending:false, nullsFirst:false});
+  const {data, count, error} = await q.range(from, from+per-1);
+  if (error) { $("#tBody").innerHTML = `<tr><td colspan="7" class="err">${esc(korErr(error))}</td></tr>`; return; }
+  $("#tBody").innerHTML = data.length ? data.map(r => `<tr class="click" onclick="location.hash='#/trainee/${r.id}'">
+     <td><b>${esc(r.name)}</b></td><td>${esc(fmtPhone(r.phone))}</td><td class="hide-m small">${esc(r.last_course||"")}</td>
+     <td>${r.last_status?statusTag(r.last_status):'<span class="tag">상담만</span>'}</td><td class="hide-m">${r.enroll_count||0}회</td>
+     <td class="hide-m small">${esc(r.ubi_status||"")}</td><td class="hide-m small muted">${fmtDate(r.last_consulted_at)}</td></tr>`).join("")
+     : `<tr><td colspan="7" class="empty">찾는 훈련생이 없습니다.</td></tr>`;
+  $("#tCount").textContent = `${count.toLocaleString()}명 중 ${count?from+1:0}–${Math.min(from+per,count)}`;
+  $("#tPrev").disabled = TL.page === 0; $("#tNext").disabled = from+per >= count;
+}
+
+/* =====================================================================
+   훈련생 카드
+   ===================================================================== */
+async function pageTrainee(id){
+  const [t, enr, sv, cs, ac] = await Promise.all([
+    sb.from("trainee_view").select("*").eq("id", id).maybeSingle(),
+    sb.from("enrollments").select("*, courses(id,name,round,start_date,end_date,shift,program_type,instructor_id)").eq("trainee_id", id),
+    sb.from("surveys").select("*").eq("trainee_id", id).order("created_at"),
+    sb.from("consultations").select("*").eq("trainee_id", id).order("consulted_at", {ascending:false}),
+    isOffice() || ME.role==="auditor" ? sb.from("aftercare").select("*, enrollments!inner(trainee_id, courses(name,round))").eq("enrollments.trainee_id", id).order("due_date") : Promise.resolve({data:[]}),
+  ]);
+  if (t.error) throw new Error(korErr(t.error));
+  if (!t.data) { $("#main").innerHTML = `<div class="card">이 훈련생을 볼 수 없습니다 (권한 또는 삭제됨).</div>`; return; }
+  sb.rpc("log_view", {p_trainee: id});
+  const T = t.data, E = (enr.data||[]).sort((a,b)=>String(b.courses?.start_date||b.courses?.end_date||"").localeCompare(String(a.courses?.start_date||a.courses?.end_date||""))),
+        S = sv.data||[], C = cs.data||[], A = ac.data||[];
+  const instName = id => INSTRUCTORS.find(i=>i.id===id)?.name || "";
+  const kinds = [...new Set(C.map(c=>c.kind))];
+
+  $("#main").innerHTML = `
+  <div class="crumb"><a href="#/trainees">훈련생</a> ›</div>
+  <div class="top"><div><h2>${esc(T.name)} <span class="muted" style="font-size:15px;font-weight:500">${esc(fmtPhone(T.phone))}</span></h2>
+    <div class="row" style="margin-top:4px">${E[0]?statusTag(E[0].status):'<span class="tag">상담만</span>'} ${T.ubi_status?`<span class="tag">유비: ${esc(T.ubi_status)}</span>`:""} ${T.participation_type?`<span class="tag blue">${esc(T.participation_type.replace(/\(.*\)/,""))}</span>`:""}</div></div>
+    <div class="row">${isOffice()?`<button class="btn" id="editT">기본정보 수정</button><button class="btn" id="addEnr">과정 추가</button>`:""}
+      ${(isOffice()||ME.role==="teacher")?`<button class="btn pri" id="addC">+ 상담 기록</button>`:""}</div></div>
+
+  <div class="grid2">
+    <div>
+      <div class="card"><h3>기본 정보</h3>
+        <dl class="kv">
+          <dt>생년월일</dt><dd>${esc(T.birth||"")}</dd>
+          ${isOffice()?`<dt>이메일</dt><dd>${esc(T.email||"")}</dd>`:""}
+          <dt>사는 곳</dt><dd>${esc(T.region||"")}</dd>
+          <dt>최종학력</dt><dd>${esc(T.education||"")}</dd>
+          <dt>참여 유형</dt><dd>${esc(T.participation_type||"")}</dd>
+          ${isOffice()?`<dt>국취 기관</dt><dd>${esc(T.kukchwi_agency||"")}</dd>`:""}
+          <dt>신청 경로</dt><dd>${esc(T.signup_path||"")}</dd>
+          <dt>선호 시간</dt><dd>${esc(T.preferred_time||"")}</dd>
+          ${T.ubi_group?`<dt>관심 과정</dt><dd>${esc(T.ubi_group)}</dd>`:""}
+          ${T.ubi_card_type?`<dt>카드 유형</dt><dd>${esc(T.ubi_card_type)}</dd>`:""}
+          ${T.ubi_hold_reason?`<dt>보류 사유</dt><dd>${esc(T.ubi_hold_reason)}</dd>`:""}
+          ${isOffice()&&T.memo?`<dt>메모</dt><dd style="white-space:pre-wrap">${esc(T.memo)}</dd>`:""}
+        </dl>
+      </div>
+
+      <div class="card"><h3>수강 이력 <span class="muted small">${E.length}회</span></h3>
+        ${E.length ? `<table class="t"><thead><tr><th>과정</th><th>기간</th><th>상태</th></tr></thead><tbody>
+          ${E.map(e => `<tr><td><a href="#/course/${e.course_id}">${esc(e.courses?.name||"(볼 수 없는 과정)")}</a> <span class="muted small">${esc(e.courses?.round||"")}</span>
+              <div class="small muted">${esc(e.courses?.program_type||"")} · ${esc(e.courses?.shift||"")} · ${esc(instName(e.courses?.instructor_id))}</div>
+              ${e.carryover||e.carryover_course?`<div class="small">연강: ${esc([e.carryover,e.carryover_course].filter(Boolean).join(" · "))}</div>`:""}
+              ${e.status_reason?`<div class="small" style="color:var(--bad)">사유: ${esc(e.status_reason)}</div>`:""}
+              ${e.memo?`<div class="small muted">${esc(e.memo)}</div>`:""}</td>
+            <td class="small">${fmtDate(e.courses?.start_date)}<br>~ ${fmtDate(e.courses?.end_date)}</td>
+            <td>${isOffice()?`<select class="inp" style="width:auto;padding:4px 6px" onchange="changeStatus('${e.id}', this.value, '${e.courses?.end_date||""}')">${opts(ENR_STATUS,e.status)}</select>`:statusTag(e.status)}</td></tr>`).join("")}
+        </tbody></table>` : `<div class="empty">수강 이력이 없습니다 (상담만 한 분).</div>`}
+      </div>
+
+      ${A.length?`<div class="card"><h3>사후상담 일정 <span class="muted small">수료 후 6개월 매월</span></h3>
+        <table class="t"><thead><tr><th>차수</th><th>예정일</th><th>과정</th><th>결과</th></tr></thead><tbody>
+        ${A.map(a=>`<tr><td>${a.seq}차</td><td>${fmtDate(a.due_date)} ${!a.done_at && a.due_date<=today()?'<span class="tag warn">확인 필요</span>':""}</td>
+          <td class="small">${esc(a.enrollments?.courses?.name||"")}</td>
+          <td>${a.done_at?`<span class="tag ok">${fmtDate(a.done_at)} 완료</span> <span class="small">${esc(a.result||"")}</span>`:(isOffice()?`<button class="btn sm" onclick="doAftercare('${a.id}','${a.enrollment_id}',${a.seq},'${T.id}')">상담 기록</button>`:"")}</td></tr>`).join("")}
+        </tbody></table></div>`:""}
+
+      <div id="docsCard"></div>
+      ${S.length?`<div class="card"><h3>개강 설문 응답</h3>
+        ${S.map(s=>{ const e = E.find(x=>x.id===s.enrollment_id);
+          return `<details class="sv"><summary>${esc(s.kind)} · ${esc(e?.courses?.name||"")} ${esc(e?.courses?.round||"")}</summary>
+          <dl class="kv" style="margin-top:8px">${Object.entries(s.answers||{}).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>`}).join("")}
+      </div>`:""}
+    </div>
+
+    <div>
+      <div class="card"><h3>상담 기록 <span class="muted small">${C.length}건</span></h3>
+        <div class="tabs" id="kTabs"><button class="on" data-k="">전체</button>${kinds.map(k=>`<button data-k="${esc(k)}">${esc(k)} ${C.filter(c=>c.kind===k).length}</button>`).join("")}</div>
+        <ul class="tl" id="tl"></ul>
+      </div>
+    </div>
+  </div>`;
+
+  const renderTL = k => {
+    const list = C.filter(c => !k || c.kind === k);
+    $("#tl").innerHTML = list.length ? list.map(c => {
+      const ex = c.extra || {};
+      const exTxt = ["상담유형","상담결과","고객그룹","수강상태","개강관리","특이사항","추가과정","연강가능시기"].filter(x=>ex[x]).map(x=>`${x}: ${ex[x]}`).join(" · ");
+      return `<li class="k-${esc(c.kind)}"><div class="when"><b>${esc(c.kind)}</b> · ${fmtDT(c.consulted_at)} ${c.method?"· "+esc(c.method):""} ${c.counselor_name?"· "+esc(c.counselor_name):""}
+        ${c.source==="ubiplus"?'<span class="tag" style="margin-left:4px">유비플러스</span>':c.source==="관리리스트"?'<span class="tag" style="margin-left:4px">관리리스트</span>':""}</div>
+        ${c.title?`<div><b>${esc(c.title)}</b></div>`:""}
+        ${c.content?`<div class="body">${esc(c.content)}</div>`:""}
+        ${c.result&&c.source!=="ubiplus"?`<div class="meta">결과: ${esc(c.result)}</div>`:""}
+        ${exTxt?`<div class="meta">${esc(exTxt)}</div>`:""}
+        ${c.next_date?`<div class="meta">다음 연락일: ${fmtDate(c.next_date)}</div>`:""}
+        ${(isOffice()||c.counselor_id===ME.id)&&c.source==="lms"?`<div class="meta"><a href="#" onclick="editConsult('${c.id}','${T.id}');return false">수정</a></div>`:""}</li>`;
+    }).join("") : `<div class="empty">기록이 없습니다.</div>`;
+  };
+  renderTL("");
+  document.querySelectorAll("#kTabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#kTabs button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); renderTL(b.dataset.k); });
+
+  if (isOffice() || ME.role === "auditor") loadDocsCard(T.id, E);
+  if ($("#editT")) $("#editT").onclick = () => editTrainee(T.id);
+  if ($("#addEnr")) $("#addEnr").onclick = () => addEnrollment(T.id);
+  if ($("#addC")) $("#addC").onclick = () => editConsult(null, T.id, {enrollments:E});
+}
+
+async function changeStatus(enrId, status, endDate){
+  const patch = {status};
+  if (status === "중도탈락" || status === "조기취업") {
+    const reason = window.prompt(`${status} 사유를 적어 주세요`, "");
+    if (reason === null) return route();
+    patch.status_reason = reason;
+  }
+  if (status === "수료") patch.completed_at = endDate || today();
+  try { await must(sb.from("enrollments").update(patch).eq("id", enrId));
+    toast(status === "수료" ? "수료 처리했습니다. 사후상담 1~6차 일정이 만들어졌습니다." : "상태를 바꿨습니다."); route(); }
+  catch(e){ toast(e.message); }
+}
+
+async function editTrainee(id){
+  let T = {};
+  if (id) T = (await must(sb.from("trainees").select("*").eq("id", id).single())).data;
+  const f = (k, l, type="text") => `<div class="field"><label>${l}</label><input id="f_${k}" type="${type}" value="${esc(type==="tel"?fmtPhone(T[k]):T[k]??"")}"></div>`;
+  modal(id ? "기본정보 수정" : "훈련생 등록", `
+    <div class="grid2">${f("name","이름 *")}${f("phone","연락처","tel")}</div>
+    <div class="grid2">${f("birth_date","생년월일","date")}${f("email","이메일","email")}</div>
+    <div class="grid2">${f("region","사는 곳 (시·구·동까지만)")}${f("education","최종학력")}</div>
+    <div class="grid2">${f("participation_type","참여 유형 (내배카/국취 등)")}${f("kukchwi_agency","국취 기관")}</div>
+    <div class="grid2">${f("signup_path","신청 경로")}${f("preferred_time","선호 시간")}</div>
+    <div class="field"><label>메모</label><textarea id="f_memo">${esc(T.memo||"")}</textarea></div>`, {
+    onOk: async () => {
+      const row = {name: val("f_name"), phone: digits(val("f_phone")), birth_date: val("f_birth_date"), email: val("f_email"),
+        region: val("f_region"), education: val("f_education"), participation_type: val("f_participation_type"),
+        kukchwi_agency: val("f_kukchwi_agency"), signup_path: val("f_signup_path"), preferred_time: val("f_preferred_time"), memo: val("f_memo")};
+      if (!row.name) throw new Error("이름을 적어 주세요.");
+      if (id) { await must(sb.from("trainees").update(row).eq("id", id)); toast("저장했습니다."); route(); }
+      else { const r = await must(sb.from("trainees").insert({...row, academy_id: ACADEMY}).select("id").single()); location.hash = "#/trainee/" + r.data.id; }
+    }});
+}
+
+async function addEnrollment(traineeId){
+  const courses = (await must(sb.from("courses").select("id,name,round,start_date,end_date").order("start_date",{ascending:false,nullsFirst:false}).limit(300))).data;
+  modal("과정 추가", `<div class="field"><label>과정</label><select id="f_course">${opts(courses.map(c=>[c.id, `${c.name} ${c.round||""} (${fmtDate(c.start_date)||"날짜없음"})`]))}</select></div>
+    <div class="field"><label>상태</label><select id="f_status">${opts(ENR_STATUS,"수강중")}</select></div>`, {
+    onOk: async () => {
+      await must(sb.from("enrollments").insert({academy_id: ACADEMY, trainee_id: traineeId, course_id: val("f_course"), status: val("f_status")}));
+      toast("과정에 등록했습니다."); route(); }});
+}
+
+async function editConsult(id, traineeId, ctx={}){
+  let C = {kind: ME.role==="teacher" ? "훈련상담" : "훈련상담", consulted_at: null, method: ME.role==="teacher"?"수업 중 면담":"전화"};
+  if (id) C = (await must(sb.from("consultations").select("*").eq("id", id).single())).data;
+  let enrollments = ctx.enrollments;
+  if (!enrollments) enrollments = (await sb.from("enrollments").select("*, courses(name,round)").eq("trainee_id", traineeId)).data || [];
+  if (ME.role === "teacher") enrollments = enrollments.filter(e => e.courses);   // 자기 과정만
+  const kindList = ME.role==="teacher" ? ["훈련상담","중도탈락방지","고충상담"] : KINDS;
+  const local = C.consulted_at ? new Date(new Date(C.consulted_at).getTime()+9*3600e3).toISOString().slice(0,16) : nowLocal();
+  modal(id ? "상담 기록 수정" : "상담 기록 추가", `
+    <div class="grid3"><div class="field"><label>상담 종류</label><select id="f_kind">${opts(kindList, ctx.kind||C.kind)}</select></div>
+      <div class="field"><label>일시</label><input id="f_at" type="datetime-local" value="${local}"></div>
+      <div class="field"><label>방법</label><select id="f_method">${opts(METHODS, C.method, "")}</select></div></div>
+    <div class="field"><label>관련 과정 ${ME.role==="teacher"?"*":"(선택)"}</label><select id="f_enr">${opts(enrollments.map(e=>[e.id, `${e.courses?.name||""} ${e.courses?.round||""}`]), C.enrollment_id || ctx.enrollment_id || enrollments[0]?.id, ME.role==="teacher"?undefined:"선택 안 함")}</select></div>
+    <div class="field"><label>상담 내용 *</label><textarea id="f_content" style="min-height:140px">${esc(C.content||"")}</textarea></div>
+    <div class="grid2"><div class="field"><label>결과·조치</label><input id="f_result" value="${esc(C.result||"")}"></div>
+      <div class="field"><label>다음 연락일</label><input id="f_next" type="date" value="${esc(C.next_date||"")}"></div></div>
+    <p class="small muted">상담자: ${esc(ME.name)} — 상담자 서명은 3단계(전자서명)에서 추가됩니다.</p>`, {
+    onOk: async () => {
+      const at = val("f_at");
+      const row = {kind: val("f_kind"), consulted_at: at ? new Date(at + ":00+09:00").toISOString() : new Date().toISOString(),
+        method: val("f_method"), enrollment_id: val("f_enr"), content: val("f_content"), result: val("f_result"), next_date: val("f_next")};
+      if (!row.content) throw new Error("상담 내용을 적어 주세요.");
+      if (ME.role === "teacher" && !row.enrollment_id) throw new Error("관련 과정을 골라 주세요.");
+      let saved;
+      if (id) saved = (await must(sb.from("consultations").update(row).eq("id", id).select("id").single())).data;
+      else saved = (await must(sb.from("consultations").insert({...row, academy_id: ACADEMY, trainee_id: traineeId,
+        counselor_id: ME.id, counselor_name: ME.name, source: "lms"}).select("id").single())).data;
+      if (ctx.aftercareId) await must(sb.from("aftercare").update({done_at: (at||today()).slice(0,10), consultation_id: saved.id, result: row.result}).eq("id", ctx.aftercareId));
+      toast("저장했습니다."); route();
+    }});
+}
+function doAftercare(acId, enrId, seq, traineeId){ editConsult(null, traineeId, {kind:"사후상담", enrollment_id: enrId, aftercareId: acId}); }
+
+/* =====================================================================
+   과정
+   ===================================================================== */
+const CL = {year: String(new Date().getFullYear()), type:"", inst:"", term:""};
+async function pageCourses(){
+  $("#main").innerHTML = `
+  <div class="top"><div><h2>과정</h2><div class="muted small">회차마다 한 줄입니다. 종강한 과정은 수료 처리를 해야 사후상담 일정이 만들어집니다.</div></div>
+    ${isOffice()?`<button class="btn pri" id="newCourse">+ 과정 개설</button>`:""}</div>
+  <div class="card" style="padding:14px 16px"><div class="row">
+    <select class="inp" id="cYear" style="width:auto">${opts([["","전체 연도"],"2027","2026","2025","2024"],CL.year)}</select>
+    <select class="inp" id="cType" style="width:auto">${opts(PROGRAM_TYPES,CL.type,"사업 구분 전체")}</select>
+    ${ME.role!=="teacher"?`<select class="inp" id="cInst" style="width:auto">${opts(INSTRUCTORS.map(i=>[i.id,i.name]),CL.inst,"강사 전체")}</select>`:""}
+    <input class="inp" id="cTerm" placeholder="과정명 검색" value="${esc(CL.term)}" style="flex:1;min-width:160px">
+  </div></div>
+  <div class="tablewrap"><table class="t"><thead><tr><th>과정명</th><th>회차</th><th>기간</th><th class="hide-m">주/야</th><th class="hide-m">강사</th><th class="hide-m">사업</th><th>인원</th><th class="hide-m">수료/탈락</th></tr></thead><tbody id="cBody"></tbody></table></div>`;
+  const reload = () => loadCourses();
+  $("#cYear").onchange = e => { CL.year = e.target.value; reload(); };
+  $("#cType").onchange = e => { CL.type = e.target.value; reload(); };
+  if ($("#cInst")) $("#cInst").onchange = e => { CL.inst = e.target.value; reload(); };
+  let tm; $("#cTerm").oninput = e => { clearTimeout(tm); tm = setTimeout(()=>{ CL.term = e.target.value.trim(); reload(); }, 300); };
+  if ($("#newCourse")) $("#newCourse").onclick = () => editCourse(null);
+  await reload();
+}
+async function loadCourses(){
+  let q = sb.from("course_list").select("*");
+  if (CL.year) q = q.or(`and(start_date.gte.${CL.year}-01-01,start_date.lte.${CL.year}-12-31),and(start_date.is.null,end_date.gte.${CL.year}-01-01,end_date.lte.${CL.year}-12-31),and(start_date.is.null,end_date.is.null,source_key.like.list|${CL.year}|*)`);
+  if (CL.type) q = q.eq("program_type", CL.type);
+  if (CL.inst) q = q.eq("instructor_id", CL.inst);
+  if (CL.term) q = q.ilike("name", `%${CL.term.replace(/[,()%*]/g,"")}%`);
+  const {data, error} = await q.order("start_date", {ascending:false, nullsFirst:false}).order("end_date", {ascending:false, nullsFirst:false}).limit(500);
+  if (error) { $("#cBody").innerHTML = `<tr><td colspan="8" class="err">${esc(korErr(error))}</td></tr>`; return; }
+  $("#cBody").innerHTML = data.length ? data.map(c => `<tr class="click" onclick="location.hash='#/course/${c.id}'">
+    <td><b>${esc(c.name)}</b></td><td>${esc(c.round||"")}</td><td class="small">${fmtDate(c.start_date)} ~ ${fmtDate(c.end_date)}</td>
+    <td class="hide-m">${esc(c.shift||"")}</td><td class="hide-m">${esc(c.instructor_name||"")}</td><td class="hide-m small">${esc(c.program_type)}</td>
+    <td>${c.n_total}명</td><td class="hide-m small">${c.n_done}/${c.n_drop}</td></tr>`).join("")
+    : `<tr><td colspan="8" class="empty">과정이 없습니다.</td></tr>`;
+}
+
+async function pageCourse(id){
+  const [c, enr, subs] = await Promise.all([
+    sb.from("course_list").select("*").eq("id", id).maybeSingle(),
+    sb.from("enrollments").select("*").eq("course_id", id),
+    sb.from("intake_submissions").select("id,enrollment_id,submitted_at,score,total").eq("course_id", id),
+  ]);
+  if (c.error) throw new Error(korErr(c.error));
+  if (!c.data) { $("#main").innerHTML = `<div class="card">이 과정을 볼 수 없습니다.</div>`; return; }
+  const C = c.data, E = enr.data || [];
+  const SUB = Object.fromEntries((subs.data||[]).map(x=>[x.enrollment_id, x]));
+  const ids = E.map(e=>e.trainee_id);
+  const tv = ids.length ? (await sb.from("trainee_view").select("id,name,phone,birth").in("id", ids)).data || [] : [];
+  const tmap = Object.fromEntries(tv.map(t=>[t.id,t]));
+  E.sort((a,b)=>(tmap[a.trainee_id]?.name||"").localeCompare(tmap[b.trainee_id]?.name||"","ko"));
+  const pendingN = E.filter(e=>e.status==="종강(확인전)").length;
+  $("#main").innerHTML = `
+  <div class="crumb"><a href="#/courses">과정</a> ›</div>
+  <div class="top"><div><h2>${esc(C.name)} <span class="muted" style="font-size:16px">${esc(C.round||"")}</span></h2>
+    <div class="row" style="margin-top:4px"><span class="tag blue">${esc(C.program_type)}</span><span class="tag">${fmtDate(C.start_date)} ~ ${fmtDate(C.end_date)}</span>${C.shift?`<span class="tag">${esc(C.shift)}</span>`:""}<span class="tag">강사 ${esc(C.instructor_name||"미정")}</span></div></div>
+    <div class="row">${isOffice()?`<button class="btn" id="editC">과정 정보 수정</button><button class="btn" id="addS">수강생 추가</button>`:""}</div></div>
+  <div class="grid3" style="margin-bottom:16px">
+    <div class="stat"><b>${E.length}</b><span>전체 인원${C.capacity?` / 정원 ${C.capacity}`:""}</span></div>
+    <div class="stat"><b>${E.filter(e=>e.status==="수료").length}</b><span>수료 (기준 출석률 ${C.completion_rate}%)</span></div>
+    <div class="stat"><b>${E.filter(e=>e.status==="중도탈락").length} / ${E.filter(e=>e.status==="조기취업").length}</b><span>중도탈락 / 조기취업</span></div>
+  </div>
+  ${intakeCard(C, E.length, Object.keys(SUB).length)}
+  ${isOffice() && pendingN ? `<div class="card" style="background:#fffaf0;border-color:#f3dfb4"><div class="row" style="justify-content:space-between">
+     <div><b>종강했지만 수료 확인 전인 사람이 ${pendingN}명</b><div class="small muted">중도탈락·조기취업자는 먼저 상태를 바꾸고, 나머지를 한꺼번에 수료 처리하세요. 수료 처리하면 사후상담 1~6차 일정이 자동으로 생깁니다.</div></div>
+     <button class="btn pri" id="bulkDone">나머지 ${pendingN}명 수료 처리</button></div></div>`:""}
+  <div class="tablewrap"><table class="t"><thead><tr><th>이름</th><th>연락처</th><th class="hide-m">생년월일</th><th>상태</th><th>개강 서류</th><th class="hide-m">연강</th><th class="hide-m">메모</th></tr></thead><tbody>
+  ${E.length ? E.map(e => { const t = tmap[e.trainee_id] || {}; const sb_ = SUB[e.id]; return `<tr>
+     <td><a href="#/trainee/${e.trainee_id}"><b>${esc(t.name||"")}</b></a></td><td>${esc(fmtPhone(t.phone))}</td><td class="hide-m small">${esc(t.birth||"")}</td>
+     <td>${isOffice()?`<select class="inp" style="width:auto;padding:4px 6px" onchange="changeStatus('${e.id}', this.value, '${C.end_date||""}')">${opts(ENR_STATUS,e.status)}</select>`:statusTag(e.status)}</td>
+     <td>${sb_?`<span class="tag ok">제출</span>${sb_.total?` <span class="small">${sb_.score}/${sb_.total}점</span>`:""} ${isOffice()?`<a href="#" class="small" onclick="showDocs('${e.id}');return false">보기</a>`:""}`:'<span class="tag warn">미제출</span>'}</td>
+     <td class="hide-m small">${esc([e.carryover,e.carryover_course].filter(Boolean).join(" · "))}</td><td class="hide-m small muted">${esc(e.status_reason||e.memo||"")}</td></tr>`}).join("")
+     : `<tr><td colspan="7" class="empty">수강생이 없습니다.</td></tr>`}
+  </tbody></table></div>
+  ${C.memo?`<div class="card" style="margin-top:16px"><h3>메모</h3><div style="white-space:pre-wrap">${esc(C.memo)}</div></div>`:""}`;
+  if ($("#editC")) $("#editC").onclick = () => editCourse(id);
+  if ($("#addS")) $("#addS").onclick = () => addStudentToCourse(id);
+  bindIntakeCard(C);
+  if ($("#bulkDone")) $("#bulkDone").onclick = async () => {
+    if (!confirm(`${pendingN}명을 수료 처리할까요?`)) return;
+    try { await must(sb.from("enrollments").update({status:"수료", completed_at: C.end_date || today()}).eq("course_id", id).eq("status","종강(확인전)"));
+      toast("수료 처리했습니다."); route(); } catch(e){ toast(e.message); } };
+}
+
+async function editCourse(id){
+  let C = {program_type:"일반 내일배움카드", completion_rate:80, shift:"주간"};
+  if (id) C = (await must(sb.from("courses").select("*").eq("id", id).single())).data;
+  const ASMTS = (await sb.from("assessments").select("id,name").order("name")).data || [];
+  const f = (k,l,type="text") => `<div class="field"><label>${l}</label><input id="c_${k}" type="${type}" value="${esc(C[k]??"")}"></div>`;
+  modal(id ? "과정 정보 수정" : "과정 개설", `
+    ${f("name","과정명 *")}
+    <div class="grid3"><div class="field"><label>사업 구분</label><select id="c_program_type">${opts(PROGRAM_TYPES,C.program_type)}</select></div>${f("round","회차 (예: 5회차)")}
+      <div class="field"><label>주/야</label><select id="c_shift">${opts(["주간","야간"],C.shift,"")}</select></div></div>
+    <div class="grid3">${f("start_date","개강일","date")}${f("end_date","종강일","date")}${f("class_time","수업 시간 (09:30~13:30)")}</div>
+    <div class="grid3"><div class="field"><label>담당 강사</label><select id="c_instructor_id">${opts(INSTRUCTORS.filter(i=>i.active).map(i=>[i.id,i.name]),C.instructor_id,"미정")}</select></div>
+      ${f("total_hours","총 훈련시간","number")}${f("capacity","정원","number")}</div>
+    <div class="grid3">${f("completion_rate","수료 기준 출석률(%)","number")}${f("ncs_code","NCS 소분류 코드")}${f("hrd_course_id","HRD-Net 과정 ID")}</div>
+    <div class="grid2"><div class="field"><label>개강 때 볼 사전평가</label><select id="c_assessment_id">${opts(ASMTS.map(a=>[a.id,a.name]),C.assessment_id,"사전평가 없음")}</select></div>${f("book_list","교재명 (교재 수령 확인서에 표시)")}</div>
+    <div class="field"><label>메모</label><textarea id="c_memo">${esc(C.memo||"")}</textarea></div>`, {
+    wide:true,
+    onOk: async () => {
+      const num = k => val(k) === null ? null : Number(val(k));
+      const row = {name: val("c_name"), program_type: val("c_program_type"), round: val("c_round"), shift: val("c_shift"),
+        start_date: val("c_start_date"), end_date: val("c_end_date"), class_time: val("c_class_time"), instructor_id: val("c_instructor_id"),
+        total_hours: num("c_total_hours"), capacity: num("c_capacity"), completion_rate: num("c_completion_rate") ?? 80,
+        ncs_code: val("c_ncs_code"), hrd_course_id: val("c_hrd_course_id"), memo: val("c_memo"),
+        assessment_id: val("c_assessment_id"), book_list: val("c_book_list")};
+      if (!row.name) throw new Error("과정명을 적어 주세요.");
+      if (id) { await must(sb.from("courses").update(row).eq("id", id)); toast("저장했습니다."); route(); }
+      else { const r = await must(sb.from("courses").insert({...row, academy_id: ACADEMY}).select("id").single()); location.hash = "#/course/" + r.data.id; }
+    }});
+}
+
+async function addStudentToCourse(courseId){
+  modal("수강생 추가", `
+    <p class="small muted" style="margin-top:0">먼저 이름이나 연락처로 찾아보고, 없으면 새로 등록합니다. (연락처가 같으면 같은 사람)</p>
+    <div class="row"><input class="inp" id="s_term" placeholder="이름 또는 연락처" style="flex:1"><button class="btn" id="s_find">찾기</button></div>
+    <div id="s_res" style="margin:10px 0"></div>
+    <details class="sv"><summary>새 훈련생으로 등록</summary>
+      <div class="grid2" style="margin-top:8px"><div class="field"><label>이름</label><input id="s_name"></div><div class="field"><label>연락처</label><input id="s_phone" type="tel"></div></div>
+      <button class="btn pri sm" id="s_new">등록하고 이 과정에 추가</button></details>`, {noOk:true});
+  const add = async tid => { try { await must(sb.from("enrollments").insert({academy_id: ACADEMY, trainee_id: tid, course_id: courseId, status:"수강중"}));
+      toast("추가했습니다."); $("#modalRoot").innerHTML=""; route(); } catch(e){ $("#mErr").textContent = /duplicate/.test(e.message)?"이미 이 과정 수강생입니다.":e.message; } };
+  $("#s_find").onclick = async () => {
+    const term = ($("#s_term").value||"").replace(/[,()%*]/g,"").trim(); if (!term) return;
+    const d = term.replace(/\D/g,"");
+    let q = sb.from("trainee_list").select("id,name,phone,last_course").limit(20);
+    q = d.length >= 4 ? q.like("phone", `%${d}%`) : q.ilike("name", `%${term}%`);
+    const {data} = await q;
+    $("#s_res").innerHTML = (data||[]).length ? `<table class="t">${data.map(t=>`<tr><td><b>${esc(t.name)}</b> ${esc(fmtPhone(t.phone))}<div class="small muted">${esc(t.last_course||"수강 이력 없음")}</div></td><td style="text-align:right"><button class="btn sm" data-id="${t.id}">추가</button></td></tr>`).join("")}</table>` : `<div class="small muted">찾는 사람이 없습니다. 아래에서 새로 등록하세요.</div>`;
+    $("#s_res").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => add(b.dataset.id));
+  };
+  $("#s_term").onkeydown = e => { if (e.key === "Enter") $("#s_find").click(); };
+  $("#s_new").onclick = async () => {
+    const name = $("#s_name").value.trim(), phone = digits($("#s_phone").value);
+    if (!name) return $("#mErr").textContent = "이름을 적어 주세요.";
+    try { const r = await must(sb.from("trainees").insert({academy_id: ACADEMY, name, phone}).select("id").single()); await add(r.data.id); }
+    catch(e){ $("#mErr").textContent = e.message; }
+  };
+}
+
+/* =====================================================================
+   자료 올리기 (유비플러스 엑셀 / 처음 한 번 초기자료)
+   ===================================================================== */
+async function pageImport(){
+  const {count: nT} = await sb.from("trainees").select("id", {count:"exact", head:true});
+  $("#main").innerHTML = `
+  <div class="top"><div><h2>자료 올리기</h2><div class="muted small">현재 훈련생 카드 ${Number(nT||0).toLocaleString()}장</div></div></div>
+  <div class="card"><h3>유비플러스 상담내역 엑셀 올리기</h3>
+    <p class="small muted" style="margin-top:0">유비플러스에서 상담내역을 엑셀로 내보낸 뒤 그대로 올리면 됩니다. <b>연락처가 같은 사람은 한 카드로 묶이고</b>, 이미 올린 상담은 다시 들어가지 않습니다. 기간을 겹쳐서 내보내도 괜찮습니다.</p>
+    <input type="file" id="ubiFile" accept=".xlsx,.xls" class="inp">
+    <div id="ubiOut" style="margin-top:10px"></div>
+  </div>
+  ${isOwner()?`<div class="card"><h3>처음 한 번: 기존 자료 한꺼번에 옮기기</h3>
+    <p class="small muted" style="margin-top:0">바탕화면 'lms만들기' 폴더의 <b>LMS_초기자료.json</b> 파일을 고르세요. 관리리스트(2024~2026 명단·설문·취업니즈)와 유비플러스 전체 상담내역이 들어 있습니다. 두 번 올려도 중복되지 않습니다.</p>
+    <input type="file" id="initFile" accept=".json" class="inp">
+    <div id="initOut" style="margin-top:10px"></div></div>`:""}`;
+  $("#ubiFile").onchange = e => e.target.files[0] && importUbiplus(e.target.files[0]);
+  if ($("#initFile")) $("#initFile").onchange = e => e.target.files[0] && importInitial(e.target.files[0]);
+}
+
+function progressUI(el){ el.innerHTML = `<div class="small" id="${el.id}_msg">준비 중…</div><div class="progress"><i id="${el.id}_bar"></i></div>`;
+  return (msg, ratio) => { document.getElementById(el.id+"_msg").textContent = msg; if (ratio!=null) document.getElementById(el.id+"_bar").style.width = Math.round(ratio*100)+"%"; }; }
+
+async function upsertBatches(table, rows, onConflict, set, label, size=400){
+  let added = 0;
+  for (let i=0; i<rows.length; i+=size){
+    const part = rows.slice(i, i+size);
+    const r = await sb.from(table).upsert(part, {onConflict, ignoreDuplicates:true}).select("id");
+    if (r.error) throw new Error(`${label}: ${korErr(r.error)}`);
+    added += (r.data||[]).length;
+    set(`${label} ${Math.min(i+size, rows.length).toLocaleString()} / ${rows.length.toLocaleString()}`, Math.min(i+size, rows.length)/rows.length);
+  }
+  return added;
+}
+
+async function importInitial(file){
+  const out = $("#initOut"), set = progressUI(out);
+  try {
+    const d = JSON.parse(await file.text());
+    const res = {};
+    const add = r => ({...r, academy_id: ACADEMY});
+    res.instructors = await upsertBatches("instructors", d.instructors.map(add), "id", set, "강사");
+    res.courses = await upsertBatches("courses", d.courses.map(add), "id", set, "과정");
+    res.trainees = await upsertBatches("trainees", d.trainees.map(add), "id", set, "훈련생");
+    res.enrollments = await upsertBatches("enrollments", d.enrollments.map(add), "id", set, "수강");
+    res.surveys = await upsertBatches("surveys", d.surveys.map(r=>add({...r, answers:r.answers||{}})), "id", set, "설문");
+    res.consultations = await upsertBatches("consultations", d.consultations.map(r=>add({...r, extra:r.extra||{}})), "id", set, "상담", 300);
+    out.innerHTML = `<div class="card" style="background:#f2fbf6;border-color:#cfe9db;margin:0"><b>옮기기 끝</b><div class="small">새로 들어간 것 — 강사 ${res.instructors}, 과정 ${res.courses}, 훈련생 ${res.trainees}, 수강 ${res.enrollments}, 설문 ${res.surveys}, 상담 ${res.consultations}</div></div>`;
+    INSTRUCTORS = (await sb.from("instructors").select("*").order("name")).data || [];
+  } catch(e){ out.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+
+/* 유비플러스 엑셀 → 훈련생(연락처로 묶기) + 입학 전 상담
+   ※ 초기자료 변환(build_import.py)과 같은 규칙: 상담 중복키 = ubi|연락처|상담일시|내용 앞 20자(공백 제거) */
+const UBI_EXTRA = ["상담유형","상담결과","상담제목","통화구분","통화시간(초)","자격증취득과목","연강가능시기","추가과정","특이사항","고객그룹","수강상태","자격증 취득여부","카드유형","일반수업과목","신)희망기간(월/일)","국취업체명","문자만가능","문의방법","유입경로","보류/미등록사유","대학생","개강관리"];
+const clean = v => { if (v === null || v === undefined) return null; const s = String(v).replace(/_x000D_/g,"").replace(/\r/g,"").trim(); return s || null; };
+function ubiPhone(v){ let d = (clean(v)||"").replace(/\D/g,""); if (d.length===10 && d.startsWith("10")) d = "0"+d; return d.length>=9 ? d : null; }
+function ubiDate(v){ const s = clean(v); if (!s) return null; const m = s.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}` : null; }
+
+async function importUbiplus(file){
+  const out = $("#ubiOut"), set = progressUI(out);
+  try {
+    set("엑셀 읽는 중…", 0.02);
+    const wb = XLSX.read(await file.arrayBuffer(), {type:"array"});
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const aoa = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:null});
+    const hi = aoa.findIndex(r => (r||[]).some(c => clean(c) === "상담일시"));
+    if (hi < 0) throw new Error("'상담일시' 칸이 있는 유비플러스 상담내역 엑셀이 아닙니다.");
+    const H = aoa[hi].map(clean);
+    const rows = aoa.slice(hi+1).map(r => Object.fromEntries(H.map((h,i)=>[h, r[i]]))).filter(r => clean(r["상담일시"]));
+    rows.sort((a,b) => String(clean(a["상담일시"])).localeCompare(String(clean(b["상담일시"]))));
+    set(`상담 ${rows.length.toLocaleString()}건 읽음. 기존 훈련생 확인 중…`, 0.08);
+
+    const UCOLS = ["ubi_status","ubi_group","ubi_card_type","ubi_inquiry_method","ubi_hold_reason","preferred_time","ubi_last_at"];
+    const existing = await fetchAll(() => sb.from("trainees").select("id,name,phone," + UCOLS.join(",")).order("id"));
+    const byPhone = new Map(existing.filter(t=>t.phone).map(t=>[t.phone, t]));
+    const byName = new Map(existing.filter(t=>!t.phone).map(t=>[t.name, t]));
+    const people = new Map();      // key → {row, isNew}
+    const consults = [];
+    let noKey = 0;
+    for (const r of rows) {
+      const phone = ubiPhone(r["연락처"]), name = clean(r["고객명"]);
+      if (!phone && !name) { noKey++; continue; }
+      const key = phone ? "p:"+phone : "n:"+name;
+      let p = people.get(key);
+      if (!p) {
+        const ex = phone ? byPhone.get(phone) : byName.get(name);
+        p = ex ? {row:{id: ex.id, name: ex.name, phone: ex.phone, ...Object.fromEntries(UCOLS.map(c=>[c, ex[c] ?? null]))}, isNew:false, last: ex.ubi_last_at, changed:false}
+               : {row:{id: crypto.randomUUID(), name: name || phone, phone, ...Object.fromEntries(UCOLS.map(c=>[c, null]))}, isNew:true};
+        people.set(key, p);
+      }
+      const when = clean(r["상담일시"]);
+      const whenISO = when.replace(" ", "T") + ":00+09:00";
+      const content = clean(r["상담내용"]) || "";
+      const extra = {}; UBI_EXTRA.forEach(k => { const v = clean(r[k]); if (v && v !== "0") extra[k] = v; });
+      consults.push({ academy_id: ACADEMY, trainee_id: p.row.id,
+        source_key: "ubi|" + (phone || name) + "|" + when + "|" + Array.from(content.replace(/\s+/g,"")).slice(0,20).join(""),
+        kind: (clean(r["상담유형"])||"").startsWith("사후상담") ? "사후상담" : "입학전상담",
+        consulted_at: whenISO, method: clean(r["문의방법"]), title: clean(r["상담제목"]), content,
+        result: clean(r["상담결과"]), next_date: ubiDate(r["다음상담일"]), extra, source: "ubiplus" });
+      // 최신 상태 (파일이 기존보다 최신일 때만)
+      if (!p.last || new Date(whenISO) >= new Date(p.last)) {
+        const R = p.row;
+        [["ubi_status","수강상태"],["ubi_group","고객그룹"],["ubi_card_type","카드유형"],["ubi_inquiry_method","문의방법"],["ubi_hold_reason","보류/미등록사유"]]
+          .forEach(([f,k]) => { const v = clean(r[k]); if (v) R[f] = v; });
+        const pt = clean(r["상담자"]); if (pt && pt !== "-") R.preferred_time = pt;
+        R.ubi_last_at = whenISO; p.changed = true;
+      }
+    }
+    const all = [...people.values()];
+    const news = all.filter(p=>p.isNew).map(p=>({...p.row, academy_id: ACADEMY}));
+    const upd = all.filter(p=>!p.isNew && p.changed).map(p=>p.row);
+    set(`새 훈련생 ${news.length}명 등록 중…`, 0.15);
+    const nNew = await upsertBatches("trainees", news, "id", set, "새 훈련생");
+    // 기존 훈련생: 유비플러스 상태값만 갱신
+    for (let i=0; i<upd.length; i+=300){
+      const part = upd.slice(i,i+300).map(r => { const o = {id:r.id, academy_id: ACADEMY, name: r.name, phone: r.phone}; UCOLS.forEach(c => o[c] = r[c]); return o; });
+      const res = await sb.from("trainees").upsert(part, {onConflict:"id"});
+      if (res.error) throw new Error("상태 갱신: " + korErr(res.error));
+      set(`기존 훈련생 상태 갱신 ${Math.min(i+300, upd.length)} / ${upd.length}`, Math.min(i+300, upd.length)/upd.length);
+    }
+    const nC = await upsertBatches("consultations", consults, "academy_id,source_key", set, "상담 기록", 300);
+    out.innerHTML = `<div class="card" style="background:#f2fbf6;border-color:#cfe9db;margin:0"><b>올리기 끝</b>
+      <div class="small">엑셀 상담 ${rows.length.toLocaleString()}건 → <b>새 상담 ${nC.toLocaleString()}건</b> 추가 (나머지 ${(consults.length-nC).toLocaleString()}건은 이미 있음)<br>
+      새 훈련생 카드 ${nNew}명 · 기존 카드 상태 갱신 ${upd.length}명${noKey?` · 이름·연락처 없어 건너뜀 ${noKey}건`:""}</div></div>`;
+  } catch(e){ out.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+
+/* =====================================================================
+   사용자·강사 (원장)
+   ===================================================================== */
+async function pageSettings(){
+  const [pr, inv] = await Promise.all([ sb.from("profiles").select("*").order("created_at"), sb.from("invites").select("*").is("used_at", null) ]);
+  INSTRUCTORS = (await sb.from("instructors").select("*").order("name")).data || [];
+  const P = pr.data||[], I = inv.data||[];
+  $("#main").innerHTML = `
+  <div class="top"><div><h2>사용자·강사</h2><div class="muted small">직원별로 따로 로그인합니다 (계정 같이 쓰지 않기).</div></div>
+    <button class="btn pri" id="newUser">+ 사용자 만들기</button></div>
+  <div class="card"><h3>사용자</h3><div class="tablewrap" style="border:0"><table class="t"><thead><tr><th>이름</th><th>아이디</th><th>역할</th><th>연결된 강사</th><th>사용</th></tr></thead><tbody>
+    ${P.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(fromEmail(p.email))}</td>
+      <td>${p.id===ME.id?`<span class="tag blue">${ROLE_KO[p.role]}</span>`:`<select class="inp" style="width:auto;padding:4px 6px" onchange="updProfile('${p.id}',{role:this.value})">${opts(Object.entries(ROLE_KO),p.role)}</select>`}</td>
+      <td><select class="inp" style="width:auto;padding:4px 6px" onchange="updProfile('${p.id}',{instructor_id:this.value||null})">${opts(INSTRUCTORS.map(i=>[i.id,i.name]),p.instructor_id,"-")}</select></td>
+      <td>${p.id===ME.id?"":`<label><input type="checkbox" ${p.active?"checked":""} onchange="updProfile('${p.id}',{active:this.checked})"> 사용</label>`}</td></tr>`).join("")}
+    ${I.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(fromEmail(i.email))}</td><td><span class="tag warn">${ROLE_KO[i.role]} · 가입 전</span></td><td></td><td><a href="#" onclick="delInvite('${esc(i.email)}');return false">취소</a></td></tr>`).join("")}
+  </tbody></table></div>
+  <p class="small muted">강사 역할은 '연결된 강사'를 정해야 자기 담당 과정 훈련생이 보입니다.</p></div>
+  <div class="card"><h3>강사 <button class="btn sm" id="newInst">+ 강사 추가</button></h3>
+    <table class="t"><thead><tr><th>이름</th><th>담당 분야</th><th>연락처</th><th>재직</th><th></th></tr></thead><tbody>
+    ${INSTRUCTORS.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td>${esc(i.field||"")}</td><td>${esc(fmtPhone(i.phone))}</td><td>${i.active?'<span class="tag ok">재직</span>':'<span class="tag">퇴직</span>'}</td><td><a href="#" onclick="editInst('${i.id}');return false">수정</a></td></tr>`).join("")}
+    </tbody></table></div>
+  <div class="card"><h3>최근 열람·수정 기록 <span class="muted small">점검 대비</span></h3><div id="audit" class="small muted">불러오는 중…</div></div>`;
+  $("#newUser").onclick = newUser;
+  $("#newInst").onclick = () => editInst(null);
+  const au = await sb.from("audit_log").select("*").order("at",{ascending:false}).limit(30);
+  const pn = Object.fromEntries(P.map(p=>[p.id,p.name]));
+  const ACT = {view:"열람", insert:"추가", update:"수정", delete:"삭제"}, TB = {trainees:"훈련생", enrollments:"수강", consultations:"상담", surveys:"설문", aftercare:"사후상담"};
+  $("#audit").innerHTML = (au.data||[]).length ? `<table class="t">${au.data.map(a=>`<tr><td>${fmtDT(a.at)}</td><td>${esc(pn[a.user_id]||"")}</td><td>${TB[a.table_name]||a.table_name} ${ACT[a.action]||a.action}</td><td>${a.trainee_id?`<a href="#/trainee/${a.trainee_id}">카드 보기</a>`:""}</td></tr>`).join("")}</table>` : "기록이 없습니다.";
+}
+async function updProfile(id, patch){ try { await must(sb.from("profiles").update(patch).eq("id", id)); toast("바꿨습니다."); } catch(e){ toast(e.message); route(); } }
+async function delInvite(email){ await sb.from("invites").delete().eq("email", email); route(); }
+function newUser(){
+  modal("사용자 만들기", `
+    <div class="grid2"><div class="field"><label>이름 *</label><input id="u_name"></div><div class="field"><label>아이디 * (영문·숫자)</label><input id="u_id" placeholder="예: teacher1"></div></div>
+    <div class="grid2"><div class="field"><label>처음 비밀번호 * (6자 이상)</label><input id="u_pw" type="text"></div>
+      <div class="field"><label>역할</label><select id="u_role">${opts([["staff","직원"],["teacher","강사"],["auditor","감독관(읽기전용)"],["owner","원장"]],"staff")}</select></div></div>
+    <div class="field"><label>연결할 강사 (강사 역할일 때)</label><select id="u_inst">${opts(INSTRUCTORS.filter(i=>i.active).map(i=>[i.id,i.name]),"","-")}</select></div>
+    <p class="small muted">만든 뒤 아이디와 처음 비밀번호를 본인에게 알려 주시고, 로그인 후 '내 정보'에서 비밀번호를 바꾸게 해 주세요.</p>`, {
+    okText:"만들기",
+    onOk: async () => {
+      const name = val("u_name"), id = val("u_id"), pw = val("u_pw"), role = val("u_role"), inst = val("u_inst");
+      if (!name || !id || !pw) throw new Error("이름·아이디·비밀번호를 모두 적어 주세요.");
+      if (!/^[a-zA-Z0-9._-]+$/.test(id)) throw new Error("아이디는 영문·숫자로 적어 주세요.");
+      if (role === "teacher" && !inst) throw new Error("강사 역할은 연결할 강사를 골라 주세요.");
+      const email = toEmail(id);
+      await must(sb.from("invites").upsert({email, academy_id: ACADEMY, name, role, instructor_id: inst}));
+      const tmp = supabase.createClient(CFG.url, CFG.key, {auth:{persistSession:false, autoRefreshToken:false, storageKey:"lms-tmp"}});
+      const r = await tmp.auth.signUp({email, password: pw, options:{data:{name}}});
+      if (r.error) throw new Error(korErr(r.error));
+      if (!r.data.session) toast("만들어졌지만 Supabase의 'Confirm email'이 켜져 있으면 로그인이 안 됩니다. 꺼 주세요.", 6000);
+      else toast(`${name} 계정을 만들었습니다.`);
+      route();
+    }});
+}
+async function editInst(id){
+  let I = {active:true};
+  if (id) I = INSTRUCTORS.find(i=>i.id===id) || I;
+  modal(id?"강사 수정":"강사 추가", `
+    <div class="grid2"><div class="field"><label>이름 *</label><input id="i_name" value="${esc(I.name||"")}"></div><div class="field"><label>담당 분야</label><input id="i_field" value="${esc(I.field||"")}"></div></div>
+    <div class="grid2"><div class="field"><label>연락처</label><input id="i_phone" value="${esc(fmtPhone(I.phone))}"></div>
+      <div class="field"><label>재직</label><select id="i_active">${opts([["true","재직"],["false","퇴직"]],String(I.active))}</select></div></div>`, {
+    onOk: async () => {
+      const row = {name: val("i_name"), field: val("i_field"), phone: digits(val("i_phone")), active: val("i_active")==="true"};
+      if (!row.name) throw new Error("이름을 적어 주세요.");
+      if (id) await must(sb.from("instructors").update(row).eq("id", id)); else await must(sb.from("instructors").insert({...row, academy_id: ACADEMY}));
+      INSTRUCTORS = (await sb.from("instructors").select("*").order("name")).data || []; route();
+    }});
+}
+
+/* 내 정보: 비밀번호 바꾸기 */
+async function pageMe(){
+  $("#main").innerHTML = `<div class="top"><h2>내 정보</h2></div>
+  <div class="card" style="max-width:460px"><dl class="kv"><dt>이름</dt><dd>${esc(ME.name)}</dd><dt>아이디</dt><dd>${esc(fromEmail(ME.email))}</dd><dt>역할</dt><dd>${ROLE_KO[ME.role]}</dd></dl>
+  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+  <div class="field"><label>새 비밀번호 (6자 이상)</label><input id="pw1" type="password" autocomplete="new-password"></div>
+  <div class="field"><label>한 번 더</label><input id="pw2" type="password" autocomplete="new-password"></div>
+  <div class="err" id="pwErr"></div><button class="btn pri" id="pwBtn">비밀번호 바꾸기</button></div>`;
+  $("#pwBtn").onclick = async () => {
+    const a = $("#pw1").value, b = $("#pw2").value;
+    if (a.length < 6) return $("#pwErr").textContent = "6자 이상으로 해 주세요.";
+    if (a !== b) return $("#pwErr").textContent = "두 번 적은 비밀번호가 다릅니다.";
+    const r = await sb.auth.updateUser({password:a});
+    if (r.error) $("#pwErr").textContent = korErr(r.error); else { toast("비밀번호를 바꿨습니다."); $("#pw1").value = $("#pw2").value = ""; }
+  };
+}
+
+/* =====================================================================
+   3단계: 개강 첫날 QR 서류 — 직원 화면
+   ===================================================================== */
+function intakeUrl(token){
+  const base = CFG.publicUrl || (location.href.split("?")[0].split("#")[0]);
+  return base + "?c=" + token;
+}
+function qrImg(text, cell=6){
+  try { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createImgTag(cell, 8, "QR 코드"); }
+  catch(e){ return `<div class="small err">QR을 만들 수 없습니다.</div>`; }
+}
+function intakeCard(C, nAll, nSub){
+  if (!C.intake_token) return "";
+  const url = intakeUrl(C.intake_token);
+  const local = !CFG.publicUrl;
+  return `<div class="card"><h3>개강 첫날 서류 (QR 하나로) <span class="row">
+      ${C.intake_open?'<span class="tag ok">제출 받는 중</span>':'<span class="tag">제출 닫힘</span>'}
+      ${isOffice()?`<button class="btn sm" id="ikToggle">${C.intake_open?"제출 닫기":"제출 열기"}</button>`:""}</span></h3>
+    <div class="row" style="align-items:flex-start;gap:20px">
+      <div id="ikQr">${qrImg(url, 4)}</div>
+      <div style="flex:1;min-width:220px">
+        <div style="font-size:28px;font-weight:800">${nSub} <span class="muted" style="font-size:16px;font-weight:500">/ ${nAll}명 제출</span></div>
+        <div class="small muted" style="margin:6px 0 10px">훈련생이 휴대폰으로 QR을 찍으면 ① 기본정보 ② 기초상담 설문 ${C.assessment_id?"③ 사전평가("+esc(C.assessment_name||"")+") ":"<b>(사전평가 미지정 — 과정 정보 수정에서 고르기)</b> "}④ 동의서·서약서·초기상담 체크리스트·교재 수령 확인 서명까지 한 번에 진행합니다. 훈련신청서는 지금처럼 자필로 받으세요.</div>
+        <div class="row"><a class="btn pri" href="#/ot/${C.id}">OT 화면 크게 띄우기</a><button class="btn" id="ikCopy">링크 복사</button><a class="btn" href="${esc(url)}" target="_blank">훈련생 화면 미리보기</a></div>
+        ${local?`<div class="small" style="margin-top:10px;color:var(--warn)">⚠ 아직 인터넷 주소가 연결되지 않아, 지금 QR은 이 컴퓨터에서만 열립니다. 휴대폰에서 열리게 하려면 인터넷 주소 연결이 필요합니다.</div>`:""}
+      </div></div></div>`;
+}
+function bindIntakeCard(C){
+  if ($("#ikCopy")) $("#ikCopy").onclick = async () => { try { await navigator.clipboard.writeText(intakeUrl(C.intake_token)); toast("링크를 복사했습니다. 문자·카톡으로 보내면 됩니다."); } catch(e){ prompt("이 주소를 복사하세요", intakeUrl(C.intake_token)); } };
+  if ($("#ikToggle")) $("#ikToggle").onclick = async () => {
+    try { await must(sb.from("courses").update({intake_open: !C.intake_open}).eq("id", C.id)); route(); } catch(e){ toast(e.message); } };
+}
+
+/* OT 화면: 빔프로젝터에 띄우고 강사가 같이 읽기 */
+let OT_TIMER = null;
+async function pageOT(courseId){
+  clearInterval(OT_TIMER);
+  const [c, tpl] = await Promise.all([ sb.from("course_list").select("*").eq("id", courseId).maybeSingle(),
+                                       sb.from("doc_templates").select("*").eq("active", true).order("sort") ]);
+  if (!c.data) throw new Error("과정을 볼 수 없습니다.");
+  const C = c.data, D = tpl.data || [];
+  const url = intakeUrl(C.intake_token);
+  $("#main").innerHTML = `
+  <div class="crumb"><a href="#/course/${C.id}">${esc(C.name)}</a> › OT 화면</div>
+  <div class="card" style="text-align:center">
+    <h2 style="margin:0 0 4px;font-size:26px">${esc(C.name)} ${esc(C.round||"")}</h2>
+    <div class="muted">휴대폰 카메라로 QR을 찍어 주세요</div>
+    <div style="margin:14px 0">${qrImg(url, 9)}</div>
+    <div style="font-size:40px;font-weight:800" id="otCount">… 명 제출</div>
+  </div>
+  <div class="tabs" id="otTabs">${D.map((d,i)=>`<button data-i="${i}" class="${i?"":"on"}">${esc(d.title)}</button>`).join("")}</div>
+  <div class="card" id="otDoc" style="font-size:20px;line-height:1.7"></div>`;
+  const show = i => { const d = D[i]; if (!d) return;
+    $("#otDoc").innerHTML = `<h3 style="font-size:24px">${esc(d.title)}</h3>${d.intro?`<p class="muted">${esc(d.intro)}</p>`:""}
+      <ol>${(d.items||[]).map(x=>`<li style="margin-bottom:10px">${esc(d.key==="books"&&C.book_list?x.replace("(교재명은 과정 정보에 적힌 대로)","— "+C.book_list):x)}</li>`).join("")}</ol>
+      ${d.footer?`<p style="border-top:1px solid var(--line);padding-top:10px">${esc(d.footer)}</p>`:""}`; };
+  document.querySelectorAll("#otTabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#otTabs button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); show(+b.dataset.i); });
+  show(0);
+  const refresh = async () => {
+    if (!location.hash.startsWith("#/ot/")) return clearInterval(OT_TIMER);
+    const [{count: n}, {count: m}] = await Promise.all([
+      sb.from("intake_submissions").select("id", {count:"exact", head:true}).eq("course_id", courseId),
+      sb.from("enrollments").select("id", {count:"exact", head:true}).eq("course_id", courseId) ]);
+    const el = $("#otCount"); if (el) el.textContent = `${n||0} / ${Math.max(m||0, n||0)}명 제출`;
+  };
+  refresh(); OT_TIMER = setInterval(refresh, 8000);
+}
+
+/* 훈련생 카드: 서명한 서류 목록 */
+async function loadDocsCard(traineeId, E){
+  const {data} = await sb.from("signed_docs").select("id,enrollment_id,title,signed_at,version").eq("trainee_id", traineeId).order("signed_at");
+  const el = $("#docsCard"); if (!el || !data || !data.length) return;
+  const byEnr = {}; data.forEach(d => (byEnr[d.enrollment_id] = byEnr[d.enrollment_id] || []).push(d));
+  el.innerHTML = `<div class="card"><h3>개강 서류 (전자서명)</h3>${Object.entries(byEnr).map(([eid, docs]) => {
+    const e = E.find(x=>x.id===eid);
+    return `<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b class="small">${esc(e?.courses?.name||"")} ${esc(e?.courses?.round||"")}</b>
+      <button class="btn sm" onclick="showDocs('${eid}')">보기·인쇄(PDF)</button></div>
+      <div class="small muted">${docs.map(d=>`✔ ${esc(d.title)}`).join(" · ")} — ${fmtDT(docs[0].signed_at)}</div></div>`; }).join("")}</div>`;
+}
+
+/* 서명 서류 보기·인쇄: 새 창에서 인쇄 → 'PDF로 저장' */
+async function showDocs(enrollmentId){
+  const [d, s, e] = await Promise.all([
+    sb.from("signed_docs").select("*").eq("enrollment_id", enrollmentId).order("signed_at"),
+    sb.from("intake_submissions").select("*").eq("enrollment_id", enrollmentId).maybeSingle(),
+    sb.from("enrollments").select("*, courses(name,round,start_date,end_date)").eq("id", enrollmentId).maybeSingle() ]);
+  const D = d.data || [], S = s.data, C = e.data?.courses || {};
+  if (!D.length && !S) return toast("제출한 서류가 없습니다.");
+  const dt = x => fmtDT(x);
+  const pages = D.map(doc => { const sn = doc.snapshot || {};
+    return `<section class="pg"><h1>${esc(sn.title||doc.title)}</h1>
+      <div class="meta">과정: ${esc(sn.course||"")} · 훈련기간: ${fmtDate(C.start_date)} ~ ${fmtDate(C.end_date)} · 양식 ${doc.version}판</div>
+      ${sn.intro?`<p>${esc(sn.intro)}</p>`:""}
+      <table>${(sn.items||[]).map((it,i)=>`<tr><td class="ck">${(doc.checked||[])[i]?"☑":"☐"}</td><td>${esc(doc.doc_key==="books"&&sn.book_list?it.replace("(교재명은 과정 정보에 적힌 대로)","— "+sn.book_list):it)}</td></tr>`).join("")}</table>
+      ${sn.footer?`<p class="foot">${esc(sn.footer)}</p>`:""}
+      <div class="sign"><div>서명일시: ${dt(doc.signed_at)}</div><div>성명: <b>${esc(doc.signer_name)}</b> <img src="${doc.signature}" alt="서명"></div></div>
+      <div class="note">동원컴퓨터학원 LMS 전자서명 (휴대폰 손가락 서명)</div></section>`; }).join("");
+  const info = S ? `<section class="pg"><h1>훈련생 기초상담 및 사전진단</h1><div class="meta">과정: ${esc(C.name||"")} ${esc(C.round||"")} · 제출: ${dt(S.submitted_at)}</div>
+      <h2>기본정보</h2><table>${Object.entries(S.info||{}).filter(([k,v])=>v).map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(k==="연락처"?fmtPhone(v):v)}</td></tr>`).join("")}</table>
+      <h2>기초상담 설문</h2><table>${Object.entries(S.survey||{}).filter(([k,v])=>v!==null&&v!=="").map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(Array.isArray(v)?v.join(", "):v)}</td></tr>`).join("")}</table>
+      ${S.total?`<h2>사전평가</h2><p><b>${S.score} / ${S.total}점</b> (${Math.round(S.score*100/S.total)}%)</p>`:""}</section>` : "";
+  const w = window.open("", "_blank");
+  if (!w) return toast("팝업이 막혔습니다. 주소창 오른쪽에서 팝업을 허용해 주세요.");
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>개강 서류 - ${esc(D[0]?.signer_name||"")}</title>
+   <style>body{font-family:"Malgun Gothic",sans-serif;color:#111;margin:0}.bar{padding:10px;background:#1d2f5e;color:#fff;position:sticky;top:0}
+   .bar button{font-size:15px;padding:6px 14px}.pg{width:180mm;margin:10mm auto;page-break-after:always}h1{text-align:center;font-size:20pt;margin:0 0 6px}
+   h2{font-size:13pt;margin:16px 0 6px}.meta{text-align:center;color:#444;font-size:10pt;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:10.5pt}
+   td,th{border:1px solid #999;padding:6px 8px;vertical-align:top;text-align:left}th{width:30%;background:#f3f4f7}.ck{width:24px;text-align:center;font-size:14pt}
+   .foot{margin-top:14px;font-size:11pt}.sign{display:flex;justify-content:space-between;align-items:center;margin-top:24px;font-size:11pt}
+   .sign img{height:60px;vertical-align:middle;margin-left:10px;border-bottom:1px solid #333}.note{margin-top:18px;font-size:8.5pt;color:#777;text-align:right}
+   @media print{.bar{display:none}.pg{margin:0 auto}}</style></head><body>
+   <div class="bar"><button onclick="print()">인쇄 / PDF로 저장</button> <span style="margin-left:10px;font-size:13px">인쇄 창에서 '대상: PDF로 저장'을 고르면 PDF 파일이 됩니다.</span></div>
+   ${info}${pages}</body></html>`);
+  w.document.close();
+}
+
+/* 서류 문구 · 사전평가 문항 관리 */
+async function pageForms(){
+  const [t, a, st] = await Promise.all([ sb.from("doc_templates").select("*").order("sort"), sb.from("assessments").select("*").order("name"),
+                                         sb.from("academy_settings").select("*").maybeSingle() ]);
+  const T = t.data||[], A = a.data||[], ST = st.data||{};
+  $("#main").innerHTML = `
+  <div class="top"><div><h2>서류·사전평가</h2><div class="muted small">개강 첫날 QR 화면에 나오는 서류 문구와 사전평가 문항입니다.</div></div></div>
+  <div class="card"><h3>개강 화면 설정 ${isOwner()?'<button class="btn sm" id="stEdit">수정</button>':""}</h3>
+    <dl class="kv"><dt>카카오채널 주소</dt><dd>${ST.kakao_channel_url?esc(ST.kakao_channel_url):'<span class="muted">아직 없음 — 제출 끝 화면의 "카카오채널 추가" 버튼에 쓰입니다</span>'}</dd>
+    <dt>첫 화면 안내문</dt><dd>${esc(ST.intake_notice||"")}</dd></dl></div>
+  <div class="card"><h3>전자서명 서류 <span class="muted small">원장만 수정 · 고치면 판(버전)이 올라가고, 이미 서명한 서류는 그때 문구 그대로 남습니다</span></h3>
+    <table class="t"><thead><tr><th>순서</th><th>서류</th><th>확인 항목</th><th>판</th><th>사용</th><th></th></tr></thead><tbody>
+    ${T.map(d=>`<tr><td>${d.sort}</td><td><b>${esc(d.title)}</b></td><td>${(d.items||[]).length}개</td><td>${d.version}</td><td>${d.active?'<span class="tag ok">사용</span>':'<span class="tag">끔</span>'}</td>
+      <td>${isOwner()?`<a href="#" onclick="editTpl('${d.id}');return false">수정</a>`:""}</td></tr>`).join("")}</tbody></table></div>
+  <div class="card"><h3>사전평가 <button class="btn sm" id="asNew">+ 새 사전평가</button></h3>
+    <table class="t"><thead><tr><th>이름</th><th>문항</th><th>총점</th><th>메모</th><th></th></tr></thead><tbody>
+    ${A.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${(x.questions||[]).length}문항</td><td>${(x.questions||[]).reduce((s,q)=>s+(+q.points||5),0)}점</td><td class="small muted">${esc(x.note||"")}</td>
+      <td><a href="#" onclick="editAsmt('${x.id}');return false">수정</a></td></tr>`).join("")}</tbody></table>
+    <p class="small muted">과정마다 어떤 사전평가를 볼지는 과정 화면 → '과정 정보 수정'에서 고릅니다.</p></div>`;
+  if ($("#stEdit")) $("#stEdit").onclick = () => modal("개강 화면 설정", `
+      <div class="field"><label>카카오채널 주소 (예: https://pf.kakao.com/_xxxx)</label><input id="s_kakao" value="${esc(ST.kakao_channel_url||"")}"></div>
+      <div class="field"><label>첫 화면 안내문</label><textarea id="s_notice">${esc(ST.intake_notice||"")}</textarea></div>`, {
+      onOk: async () => { await must(sb.from("academy_settings").update({kakao_channel_url: val("s_kakao"), intake_notice: val("s_notice")}).eq("academy_id", ACADEMY)); route(); }});
+  $("#asNew").onclick = () => editAsmt(null);
+}
+async function editTpl(id){
+  const d = (await must(sb.from("doc_templates").select("*").eq("id", id).single())).data;
+  modal("서류 문구 수정 — " + d.title, `
+    <div class="field"><label>제목</label><input id="t_title" value="${esc(d.title)}"></div>
+    <div class="field"><label>위쪽 안내문</label><textarea id="t_intro">${esc(d.intro||"")}</textarea></div>
+    <div class="field"><label>확인 항목 (한 줄에 하나 — 훈련생이 하나씩 체크해야 서명할 수 있음)</label><textarea id="t_items" style="min-height:220px">${esc((d.items||[]).join("\n"))}</textarea></div>
+    <div class="field"><label>아래쪽 확인 문구</label><textarea id="t_footer">${esc(d.footer||"")}</textarea></div>
+    <div class="grid2"><div class="field"><label>순서</label><input id="t_sort" type="number" value="${d.sort}"></div>
+      <div class="field"><label>사용</label><select id="t_active">${opts([["true","사용"],["false","끔"]],String(d.active))}</select></div></div>`, {wide:true,
+    onOk: async () => {
+      const items = (val("t_items")||"").split("\n").map(x=>x.trim()).filter(Boolean);
+      if (!items.length) throw new Error("확인 항목이 하나 이상 있어야 합니다.");
+      await must(sb.from("doc_templates").update({title: val("t_title"), intro: val("t_intro"), items, footer: val("t_footer"),
+        sort: Number(val("t_sort")||0), active: val("t_active")==="true"}).eq("id", id));
+      toast("저장했습니다."); route(); }});
+}
+async function editAsmt(id){
+  let A = {name:"", note:"", questions:[{area:"",q:"",choices:["","","",""],answer:0,points:5}]};
+  if (id) A = (await must(sb.from("assessments").select("*").eq("id", id).single())).data;
+  const qHtml = (q,i) => `<div class="card qb" style="padding:12px;margin-bottom:10px" data-i="${i}">
+    <div class="row" style="justify-content:space-between"><b>${i+1}번</b><a href="#" class="small" onclick="this.closest('.qb').remove();return false">삭제</a></div>
+    <div class="grid3"><div class="field"><label>영역</label><input class="q_area" value="${esc(q.area||"")}"></div>
+      <div class="field"><label>정답</label><select class="q_ans">${opts([[0,"①"],[1,"②"],[2,"③"],[3,"④"]], q.answer)}</select></div>
+      <div class="field"><label>배점</label><input class="q_pts" type="number" value="${q.points||5}"></div></div>
+    <div class="field"><label>문제</label><input class="q_q" value="${esc(q.q||"")}"></div>
+    ${[0,1,2,3].map(k=>`<div class="field" style="margin-bottom:6px"><label>${"①②③④"[k]}</label><input class="q_c" value="${esc((q.choices||[])[k]||"")}"></div>`).join("")}</div>`;
+  modal(id?"사전평가 수정":"새 사전평가", `
+    <div class="field"><label>이름</label><input id="a_name" value="${esc(A.name)}" placeholder="예: 사전평가 - ITQ(한글+엑셀)"></div>
+    <div class="field"><label>메모</label><input id="a_note" value="${esc(A.note||"")}"></div>
+    <div id="qList">${(A.questions||[]).map(qHtml).join("")}</div>
+    <button class="btn sm" id="qAdd">+ 문항 추가</button>`, {wide:true,
+    onOk: async () => {
+      const qs = [...document.querySelectorAll("#qList .qb")].map(b => ({
+        area: b.querySelector(".q_area").value.trim(), q: b.querySelector(".q_q").value.trim(),
+        choices: [...b.querySelectorAll(".q_c")].map(x=>x.value.trim()), answer: +b.querySelector(".q_ans").value,
+        points: +b.querySelector(".q_pts").value || 5 })).filter(q => q.q);
+      if (!val("a_name")) throw new Error("이름을 적어 주세요.");
+      if (qs.some(q => q.choices.filter(Boolean).length < 2)) throw new Error("보기를 두 개 이상 적어 주세요.");
+      const row = {name: val("a_name"), note: val("a_note"), questions: qs, updated_at: new Date().toISOString()};
+      if (id) await must(sb.from("assessments").update(row).eq("id", id)); else await must(sb.from("assessments").insert({...row, academy_id: ACADEMY}));
+      toast("저장했습니다."); route(); }});
+  $("#qAdd").onclick = () => { const n = document.querySelectorAll("#qList .qb").length; $("#qList").insertAdjacentHTML("beforeend", qHtml({choices:["","","",""],answer:0,points:5}, n)); };
+}
+
+/* =====================================================================
+   3단계: 훈련생 휴대폰 화면 (로그인 없음, QR 주소 ?c=토큰)
+   ===================================================================== */
+const IK = {tok:"", data:null, step:0, info:{}, survey:{}, answers:[], docs:{}};
+const LIKERT = ["매우 아니다","아니다","보통","그렇다","매우 그렇다"];
+const IK_SURVEY = [
+  {k:"실업급여 수급여부", t:"radio", o:["관계없음","수급 중","신청 예정"]},
+  {k:"실직기간", t:"radio", o:["일한 적 없음","재직중(회사재직, 사업체 운영 등)","1~6개월","6~12개월","1년 이상"]},
+  {k:"최종학교명", t:"text", ph:"예) 김해대학교 (적기 곤란하면 비워 두세요)"},
+  {k:"보유자격증", t:"text", ph:"가지고 있는 자격증을 모두 적어 주세요"},
+  {k:"훈련참여목적", t:"text", ph:"예) 사무직 취업, 자격증 취득, 역량개발"},
+  {k:"차량번호", t:"text", ph:"차를 가져오시는 분만 (예: 12가 3456, 경차) — 주차 관리용"},
+  {k:"사전정보", t:"likert", rows:["평소 해당 훈련에 관심도","유사한 과목의 본 훈련기관 및 타 훈련기관 수강경험","개인적으로 훈련과정 참여관련 정보확인","학원에서 훈련과정 문의에 대한 상담·정보제공 받음"]},
+  {k:"취업의지", t:"likert", note:"재직 중이신 분은 건너뛰어도 됩니다", rows:["원하는 기업의 구인정보 등 자료조사","취업관련 행사, 박람회 등 참석","취업을 위한 자격증, 교육훈련 참여","취업을 위해 다른 사람에게 도움요청, 상담경험"]},
+];
+async function intakeMain(tok){
+  IK.tok = tok;
+  ["#loginView","#pendingView","#appView"].forEach(s => $(s).classList.add("hidden"));
+  $("#intakeView").classList.remove("hidden");
+  document.title = "동원컴퓨터학원 개강 서류";
+  $("#intakeView").innerHTML = `<div class="ik"><div class="ik-card"><div class="empty">불러오는 중…</div></div></div>`;
+  const {data, error} = await sb.rpc("intake_get", {p_token: tok});
+  if (error || !data) return ikMsg("연결이 안 됩니다", "인터넷 연결을 확인하고 다시 QR을 찍어 주세요.");
+  if (!data.ok) return ikMsg(data.error === "closed" ? "제출이 닫힌 과정입니다" : "주소가 맞지 않습니다", "담당 선생님께 말씀해 주세요.");
+  IK.data = data; IK.step = 0;
+  IK.steps = ["start","info","survey"].concat(data.assessment && data.assessment.questions.length ? ["test"] : [])
+             .concat(data.docs.map((d,i)=>"doc"+i)).concat(["review"]);
+  ikRender();
+}
+function ikMsg(title, body){ $("#intakeView").innerHTML = `<div class="ik"><div class="ik-card"><h2>${esc(title)}</h2><p>${esc(body)}</p></div></div>`; }
+function ikHead(){ const n = IK.steps.length - 1, i = IK.step;
+  return `<div class="ik-top"><div class="logo" style="width:34px;height:34px;font-size:12px"><b>D</b><i>W</i></div><div><b>${esc(IK.data.academy||"동원컴퓨터학원")}</b><div class="small">${esc(IK.data.course.name)} ${esc(IK.data.course.round||"")}</div></div></div>
+    ${i>0?`<div class="progress" style="margin:0 0 14px"><i style="width:${Math.round(i*100/n)}%"></i></div><div class="small muted" style="margin:-8px 0 10px">${i} / ${n} 단계</div>`:""}`; }
+function ikNav(nextLabel="다음", disabled=false){ return `<div class="ik-nav">${IK.step>0?`<button class="btn" onclick="ikGo(-1)">이전</button>`:"<span></span>"}<button class="btn pri" id="ikNext" ${disabled?"disabled":""}>${nextLabel}</button></div><div class="err" id="ikErr"></div>`; }
+function ikGo(d){ IK.step = Math.max(0, Math.min(IK.steps.length-1, IK.step + d)); ikRender(); window.scrollTo(0,0); }
+function ikRender(){
+  const st = IK.steps[IK.step], C = IK.data.course, V = $("#intakeView");
+  let body = "";
+  if (st === "start") {
+    body = `<h2>개강을 축하드립니다 🎉</h2>
+      <p>오늘 OT에서 받던 <b>기초상담 설문, ${IK.data.assessment?"사전평가, ":""}개인정보 동의서·서약서·초기상담 체크리스트·교재 수령 확인</b>을 이 화면 하나로 끝냅니다. 선생님 화면을 보면서 같이 진행해 주세요. (약 10분)</p>
+      <div class="small muted">훈련기간: ${fmtDate(C.start_date)} ~ ${fmtDate(C.end_date)} ${C.shift?"· "+esc(C.shift):""}</div>
+      ${IK.data.notice?`<p class="small" style="background:#f5f7fa;padding:10px;border-radius:8px">${esc(IK.data.notice)}</p>`:""}
+      <p class="small muted">※ 국민내일배움카드 훈련과정 신청서는 지금처럼 종이에 자필로 작성합니다.</p>
+      ${ikNav("시작하기")}`;
+  } else if (st === "info") {
+    const I = IK.info;
+    const chk = (k, list) => list.map(o=>`<label class="ik-opt"><input type="checkbox" name="${k}" value="${esc(o)}" ${(I[k]||[]).includes(o)?"checked":""}> ${esc(o)}</label>`).join("");
+    body = `<h2>기본 정보</h2>
+      <div class="field"><label>이름 *</label><input id="i_name" value="${esc(I.name||"")}" autocomplete="name"></div>
+      <div class="field"><label>휴대폰 번호 *</label><input id="i_phone" type="tel" inputmode="numeric" value="${esc(I.phone||"")}" placeholder="01012345678" autocomplete="tel"></div>
+      <div class="field"><label>생년월일 *</label><input id="i_birth" type="date" value="${esc(I.birth||"")}"></div>
+      <div class="field"><label>이메일</label><input id="i_email" type="email" value="${esc(I.email||"")}" placeholder="자격시험 접수 안내용"></div>
+      <div class="field"><label>사는 곳 (시·동까지만) *</label><input id="i_region" value="${esc(I.region||"")}" placeholder="예) 김해시 어방동"></div>
+      <div class="field"><label>최종학력 *</label>${["중학교 졸업 이상","고등학교 졸업 이상","대학교(전문대) 포함 졸업 이상","대학 재학중"].map(o=>`<label class="ik-opt"><input type="radio" name="edu" value="${o}" ${I.education===o?"checked":""}> ${o}</label>`).join("")}</div>
+      <div class="field"><label>훈련참여유형 * (여러 개 가능)</label>${chk("ptype",["일반 참여자(내일배움카드 발급 후 지원제도 미참여자)","국취1유형","국취2유형","국비 미지원(내일배움카드로 수업 참여하지 않은 자)"])}</div>
+      <div class="field"><label>국민취업지원제도 참여 기관명 (국취 참여자만)</label><input id="i_kuk" value="${esc(I.kukchwi_agency||"")}" placeholder="예) 김해고용센터, 모르면 '기관명 모름'"></div>
+      <div class="field"><label>우리 학원을 알게 된 경로 * (여러 개 가능)</label>${chk("path",["HRD 검색(국민내일배움카드 홈페이지)","취업지원제도","온라인 검색","블로그 검색","인스타그램","당근마켓","지인 소개","기타"])}</div>
+      ${ikNav()}`;
+  } else if (st === "survey") {
+    const S = IK.survey;
+    body = `<h2>기초상담 설문</h2>` + IK_SURVEY.map(q => {
+      if (q.t === "radio") return `<div class="field"><label>${q.k}</label>${q.o.map(o=>`<label class="ik-opt"><input type="radio" name="s_${q.k}" value="${esc(o)}" ${S[q.k]===o?"checked":""}> ${esc(o)}</label>`).join("")}</div>`;
+      if (q.t === "text") return `<div class="field"><label>${q.k}</label><input data-s="${q.k}" value="${esc(S[q.k]||"")}" placeholder="${esc(q.ph||"")}"></div>`;
+      return `<div class="field"><label>${q.k}${q.note?` <span class="muted small">(${q.note})</span>`:""}</label>${q.rows.map(r=>`<div class="ik-lk"><div class="small">${esc(r)}</div><div class="ik-lkrow">${LIKERT.map(o=>`<label><input type="radio" name="lk_${q.k}_${r}" value="${o}" ${S[q.k+"|"+r]===o?"checked":""}><span>${o}</span></label>`).join("")}</div></div>`).join("")}</div>`;
+    }).join("") + ikNav();
+  } else if (st === "test") {
+    const A = IK.data.assessment;
+    body = `<h2>${esc(A.name)}</h2><p class="small muted">지금 실력을 알아보는 평가입니다. 점수와 상관없이 수업을 듣습니다. 모르면 가장 비슷한 것을 고르세요.</p>` +
+      A.questions.map((q,i)=>`<div class="ik-q"><div><b>${i+1}.</b> ${q.area?`<span class="tag">${esc(q.area)}</span> `:""}${esc(q.q)}</div>
+        ${(q.choices||[]).map((c,k)=>c?`<label class="ik-opt"><input type="radio" name="q${i}" value="${k}" ${IK.answers[i]===k?"checked":""}> ${"①②③④"[k]} ${esc(c)}</label>`:"").join("")}</div>`).join("") + ikNav();
+  } else if (st.startsWith("doc")) {
+    const d = IK.data.docs[+st.slice(3)], st_ = IK.docs[d.key] || {checked:[], signature:null};
+    const items = d.items.map(x => d.key==="books" && C.book_list ? x.replace("(교재명은 과정 정보에 적힌 대로)", "— " + C.book_list) : x);
+    body = `<h2>${esc(d.title)}</h2>${d.intro?`<p class="small muted">${esc(d.intro)}</p>`:""}
+      <div class="small" style="margin-bottom:8px">선생님 설명을 들으며 <b>항목마다 체크</b>해 주세요.</div>
+      ${items.map((x,i)=>`<label class="ik-item"><input type="checkbox" class="dchk" data-i="${i}" ${st_.checked[i]?"checked":""}><span>${esc(x)}</span></label>`).join("")}
+      <div style="height:10px"></div>
+      ${d.footer?`<p class="small" style="background:#f5f7fa;padding:10px;border-radius:8px">${esc(d.footer)}</p>`:""}
+      <div class="field"><label>서명 (손가락으로) — ${esc(IK.info.name||"")}</label>
+        <canvas id="sig" class="ik-sig"></canvas><div class="row" style="justify-content:space-between"><span class="small muted">네모 칸 안에 이름을 쓰듯 서명하세요</span><button class="btn sm" id="sigClear">다시 쓰기</button></div></div>
+      ${ikNav("서명하고 다음")}`;
+  } else if (st === "review") {
+    body = `<h2>마지막 확인</h2>
+      <dl class="kv"><dt>이름</dt><dd>${esc(IK.info.name)}</dd><dt>휴대폰</dt><dd>${esc(fmtPhone(IK.info.phone))}</dd><dt>과정</dt><dd>${esc(C.name)} ${esc(C.round||"")}</dd>
+      <dt>서명한 서류</dt><dd>${IK.data.docs.map(d=>"✔ "+esc(d.title)).join("<br>")}</dd></dl>
+      <p class="small muted">제출하면 학원 훈련생 카드에 저장됩니다. 제출 후에는 고칠 수 없으니, 고칠 것이 있으면 '이전'으로 돌아가세요.</p>
+      ${ikNav("제출하기")}`;
+  }
+  V.innerHTML = `<div class="ik"><div class="ik-card">${ikHead()}${body}</div></div>`;
+  const next = $("#ikNext");
+  if (st.startsWith("doc")) ikBindDoc(IK.data.docs[+st.slice(3)]);
+  next.onclick = async () => {
+    $("#ikErr").textContent = "";
+    try {
+      if (st === "info") ikSaveInfo();
+      if (st === "survey") ikSaveSurvey();
+      if (st === "test") ikSaveTest();
+      if (st.startsWith("doc")) ikSaveDoc(IK.data.docs[+st.slice(3)]);
+      if (st === "review") return ikSubmit();
+      ikGo(1);
+    } catch(e){ $("#ikErr").textContent = e.message; }
+  };
+}
+function ikSaveInfo(){
+  const g = id => ($("#"+id).value||"").trim();
+  const all = n => [...document.querySelectorAll(`input[name="${n}"]:checked`)].map(x=>x.value);
+  const I = IK.info;
+  I.name = g("i_name"); I.phone = g("i_phone").replace(/\D/g,""); I.birth = g("i_birth"); I.email = g("i_email"); I.region = g("i_region");
+  I.education = (document.querySelector('input[name="edu"]:checked')||{}).value || ""; I.ptype = all("ptype"); I.path = all("path"); I.kukchwi_agency = g("i_kuk");
+  if (I.name.length < 2) throw new Error("이름을 적어 주세요.");
+  if (!/^01\d{8,9}$/.test(I.phone)) throw new Error("휴대폰 번호를 숫자로 정확히 적어 주세요.");
+  if (!I.birth) throw new Error("생년월일을 골라 주세요.");
+  if (!I.region) throw new Error("사는 곳(시·동)을 적어 주세요.");
+  if (!I.education) throw new Error("최종학력을 골라 주세요.");
+  if (!I.ptype.length) throw new Error("훈련참여유형을 골라 주세요.");
+  if (!I.path.length) throw new Error("알게 된 경로를 하나 이상 골라 주세요.");
+}
+function ikSaveSurvey(){
+  const S = IK.survey;
+  IK_SURVEY.forEach(q => {
+    if (q.t === "radio") S[q.k] = (document.querySelector(`input[name="s_${q.k}"]:checked`)||{}).value || "";
+    else if (q.t === "text") S[q.k] = (document.querySelector(`[data-s="${q.k}"]`).value||"").trim();
+    else q.rows.forEach(r => S[q.k+"|"+r] = (document.querySelector(`input[name="lk_${q.k}_${r}"]:checked`)||{}).value || "");
+  });
+  if (!S["실업급여 수급여부"] || !S["실직기간"]) throw new Error("실업급여 수급여부와 실직기간을 골라 주세요.");
+  if (!S["훈련참여목적"]) throw new Error("훈련참여목적을 적어 주세요.");
+}
+function ikSaveTest(){
+  const qs = IK.data.assessment.questions;
+  IK.answers = qs.map((q,i) => { const v = document.querySelector(`input[name="q${i}"]:checked`); return v ? +v.value : null; });
+  const miss = IK.answers.filter(x => x === null).length;
+  if (miss) throw new Error(`아직 ${miss}문항을 고르지 않았습니다. 모르면 가장 비슷한 것을 골라 주세요.`);
+}
+let SIG = null;
+function ikBindDoc(d){
+  const cv = $("#sig"), ctx = cv.getContext("2d");
+  const ratio = Math.max(1, window.devicePixelRatio || 1);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * ratio; cv.height = h * ratio; ctx.scale(ratio, ratio);
+  ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#111";
+  SIG = {cv, drawn:false};
+  const prev = (IK.docs[d.key]||{}).signature;
+  if (prev) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, w, h); im.src = prev; SIG.drawn = true; }
+  let drawing = false, last = null;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener("pointerdown", e => { drawing = true; last = pt(e); cv.setPointerCapture(e.pointerId); e.preventDefault(); });
+  cv.addEventListener("pointermove", e => { if (!drawing) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p; SIG.drawn = true; e.preventDefault(); });
+  ["pointerup","pointercancel","pointerleave"].forEach(ev => cv.addEventListener(ev, () => drawing = false));
+  $("#sigClear").onclick = () => { ctx.clearRect(0, 0, w, h); SIG.drawn = false; };
+}
+function ikSaveDoc(d){
+  const checked = [...document.querySelectorAll(".dchk")].map(x => x.checked);
+  if (checked.some(x => !x)) throw new Error("모든 항목을 체크해야 서명할 수 있습니다.");
+  if (!SIG || !SIG.drawn) throw new Error("서명 칸에 서명해 주세요.");
+  // 작게 줄여서 저장 (용량 절약)
+  const out = document.createElement("canvas"); out.width = 480; out.height = 160;
+  const o = out.getContext("2d"); o.drawImage(SIG.cv, 0, 0, 480, 160);
+  IK.docs[d.key] = {checked, signature: out.toDataURL("image/png")};
+}
+async function ikSubmit(){
+  const I = IK.info, S = {...IK.survey};
+  const btn = $("#ikNext"); btn.disabled = true; btn.textContent = "제출 중…";
+  const payload = { name: I.name, phone: I.phone, birth: I.birth, email: I.email, region: I.region, education: I.education,
+    participation_type: I.ptype.join(", "), kukchwi_agency: I.kukchwi_agency, signup_path: I.path.join(", "),
+    survey: S, answers: IK.answers, ua: navigator.userAgent,
+    docs: IK.data.docs.map(d => ({key: d.key, ...(IK.docs[d.key]||{})})) };
+  const {data, error} = await sb.rpc("intake_submit", {p_token: IK.tok, p: payload});
+  if (error || !data || !data.ok) { btn.disabled = false; btn.textContent = "제출하기"; $("#ikErr").textContent = (data && data.error) || "제출이 안 됐습니다. 인터넷 연결을 확인하고 다시 눌러 주세요."; return; }
+  const kakao = data.kakao || IK.data.kakao;
+  $("#intakeView").innerHTML = `<div class="ik"><div class="ik-card" style="text-align:center">${ikHead().replace(/<div class="progress"[\s\S]*$/,"")}
+    <div style="font-size:54px">✅</div><h2>제출 완료!</h2><p>${esc(I.name)}님, 오늘 서류가 모두 학원에 저장되었습니다.</p>
+    ${data.total?`<p class="small muted">사전평가: ${data.score} / ${data.total}점 — 수업 준비에만 씁니다.</p>`:""}
+    ${kakao?`<a class="btn pri" style="display:block;margin:14px 0;padding:14px;background:#fee500;border-color:#fee500;color:#191919" href="${esc(kakao)}">카카오채널 추가하기 (공지·자료 안내)</a>`:""}
+    <p class="small muted">이 화면은 닫으셔도 됩니다.</p></div></div>`;
+}
+
+boot();
+</script>
+</body>
+</html>
