@@ -1289,7 +1289,10 @@ async function ikSubmit(){
   $("#intakeView").innerHTML = `<div class="ik"><div class="ik-card" style="text-align:center">${ikHead().replace(/<div class="progress"[\s\S]*$/,"")}
     <div style="font-size:54px">✅</div><h2>제출 완료!</h2><p>${esc(I.name)}님, 오늘 서류가 모두 학원에 저장되었습니다.</p>
     ${data.total?`<p class="small muted">사전평가: ${data.score} / ${data.total}점 — 수업 준비에만 씁니다.</p>`:""}
-    ${kakao?`<a class="btn pri" style="display:block;margin:14px 0;padding:14px;background:#fee500;border-color:#fee500;color:#191919" href="${esc(kakao)}">카카오채널 추가하기 (공지·자료 안내)</a>`:""}
+    ${kakao?`<div style="background:#fffbe0;border:1px solid #f3e28a;border-radius:10px;padding:12px;margin-top:14px;text-align:left;font-size:14px">
+        <b>마지막으로 카카오채널을 추가해 주세요.</b><br>추가한 뒤 대화창에 <b>과정명과 성함</b>을 남겨 주세요. (예: 컴활2급 ${esc(I.name)})<br>
+        <span class="small muted">서류 제출 안내, 지각·결석·조퇴 연락, 개강·시험·취업 정보를 이 채널로 주고받습니다.</span></div>
+      <a class="btn pri" style="display:block;margin:10px 0 14px;padding:14px;background:#fee500;border-color:#fee500;color:#191919" href="${esc(kakao.replace(/^http:\/\//,"https://"))}">카카오채널 추가하기</a>`:""}
     <p class="small muted">이 화면은 닫으셔도 됩니다.</p></div></div>`;
 }
 
