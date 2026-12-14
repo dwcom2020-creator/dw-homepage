@@ -309,9 +309,9 @@ async function boot(){
 }
 
 function buildNav(){
-  const items = [["#/trainees","👥","훈련생"],["#/courses","📚","과정"]];
+  const items = [["#/today","🏠","오늘 할 일"],["#/trainees","👥","훈련생"],["#/courses","📚","과정"]];
   if (isOffice()) items.push(["#/import","📥","자료 올리기"]);
-  if (isOffice()) items.push(["#/forms","📝","서류·사전평가"]);
+  if (isOffice()) items.push(["#/forms","📝","설정(서류·평가·알림)"]);
   if (isOwner()) items.push(["#/settings","⚙️","사용자·강사"]);
   $("#nav").innerHTML = items.map(([h,i,l]) => `<a href="${h}" data-h="${h}"><span>${i}</span>${l}</a>`).join("");
 }
@@ -321,7 +321,7 @@ function buildNav(){
    ===================================================================== */
 window.addEventListener("hashchange", () => ME && route());
 async function route(){
-  const h = location.hash || "#/trainees";
+  const h = location.hash || "#/today";
   $("#side").classList.remove("open");
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", h.startsWith(a.dataset.h)));
   const [, page, id] = h.split("/");
@@ -336,7 +336,10 @@ async function route(){
     else if (page === "forms" && isOffice()) await pageForms();
     else if (page === "ot" && id) await pageOT(id);
     else if (page === "me") await pageMe();
-    else await pageTrainees();
+    else if (page === "att" && id) await pageAttendance(id);
+    else if (page === "eval" && id) await pageEval(id);
+    else if (page === "trainees") await pageTrainees();
+    else await pageToday();
   } catch(e){ main.innerHTML = `<div class="card"><b>문제가 생겼습니다.</b><p class="err">${esc(e.message)}</p></div>`; }
 }
 
@@ -456,6 +459,7 @@ async function pageTrainee(id){
           <td>${a.done_at?`<span class="tag ok">${fmtDate(a.done_at)} 완료</span> <span class="small">${esc(a.result||"")}</span>`:(isOffice()?`<button class="btn sm" onclick="doAftercare('${a.id}','${a.enrollment_id}',${a.seq},'${T.id}')">상담 기록</button>`:"")}</td></tr>`).join("")}
         </tbody></table></div>`:""}
 
+      <div id="trainCard"></div>
       <div id="docsCard"></div>
       ${S.length?`<div class="card"><h3>개강 설문 응답</h3>
         ${S.map(s=>{ const e = E.find(x=>x.id===s.enrollment_id);
@@ -492,6 +496,7 @@ async function pageTrainee(id){
     document.querySelectorAll("#kTabs button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); renderTL(b.dataset.k); });
 
   if (isOffice() || ME.role === "auditor") loadDocsCard(T.id, E);
+  loadTrainCard(T.id, E);
   if ($("#editT")) $("#editT").onclick = () => editTrainee(T.id);
   if ($("#addEnr")) $("#addEnr").onclick = () => addEnrollment(T.id);
   if ($("#addC")) $("#addC").onclick = () => editConsult(null, T.id, {enrollments:E});
@@ -612,15 +617,17 @@ async function loadCourses(){
 }
 
 async function pageCourse(id){
-  const [c, enr, subs] = await Promise.all([
+  const [c, enr, subs, est] = await Promise.all([
     sb.from("course_list").select("*").eq("id", id).maybeSingle(),
     sb.from("enrollments").select("*").eq("course_id", id),
     sb.from("intake_submissions").select("id,enrollment_id,submitted_at,score,total").eq("course_id", id),
+    sb.from("enrollment_status").select("*").eq("course_id", id),
   ]);
   if (c.error) throw new Error(korErr(c.error));
   if (!c.data) { $("#main").innerHTML = `<div class="card">이 과정을 볼 수 없습니다.</div>`; return; }
   const C = c.data, E = enr.data || [];
   const SUB = Object.fromEntries((subs.data||[]).map(x=>[x.enrollment_id, x]));
+  const EST = Object.fromEntries((est.data||[]).map(x=>[x.enrollment_id, x]));
   const ids = E.map(e=>e.trainee_id);
   const tv = ids.length ? (await sb.from("trainee_view").select("id,name,phone,birth").in("id", ids)).data || [] : [];
   const tmap = Object.fromEntries(tv.map(t=>[t.id,t]));
@@ -636,17 +643,20 @@ async function pageCourse(id){
     <div class="stat"><b>${E.filter(e=>e.status==="수료").length}</b><span>수료 (기준 출석률 ${C.completion_rate}%)</span></div>
     <div class="stat"><b>${E.filter(e=>e.status==="중도탈락").length} / ${E.filter(e=>e.status==="조기취업").length}</b><span>중도탈락 / 조기취업</span></div>
   </div>
+  <div class="card"><h3>훈련 진행 <span class="row"><a class="btn sm pri" href="#/att/${C.id}">출결표 (HRD 엑셀 올리기)</a><a class="btn sm" href="#/eval/${C.id}">평가 점수</a></span></h3>
+    ${riskSummary(Object.values(EST), tmap)}</div>
   ${intakeCard(C, E.length, Object.keys(SUB).length)}
   ${isOffice() && pendingN ? `<div class="card" style="background:#fffaf0;border-color:#f3dfb4"><div class="row" style="justify-content:space-between">
      <div><b>종강했지만 수료 확인 전인 사람이 ${pendingN}명</b><div class="small muted">중도탈락·조기취업자는 먼저 상태를 바꾸고, 나머지를 한꺼번에 수료 처리하세요. 수료 처리하면 사후상담 1~6차 일정이 자동으로 생깁니다.</div></div>
      <button class="btn pri" id="bulkDone">나머지 ${pendingN}명 수료 처리</button></div></div>`:""}
-  <div class="tablewrap"><table class="t"><thead><tr><th>이름</th><th>연락처</th><th class="hide-m">생년월일</th><th>상태</th><th>개강 서류</th><th class="hide-m">연강</th><th class="hide-m">메모</th></tr></thead><tbody>
+  <div class="tablewrap"><table class="t"><thead><tr><th>이름</th><th>연락처</th><th class="hide-m">생년월일</th><th>상태</th><th>출결</th><th>개강 서류</th><th class="hide-m">연강</th><th class="hide-m">메모</th></tr></thead><tbody>
   ${E.length ? E.map(e => { const t = tmap[e.trainee_id] || {}; const sb_ = SUB[e.id]; return `<tr>
      <td><a href="#/trainee/${e.trainee_id}"><b>${esc(t.name||"")}</b></a></td><td>${esc(fmtPhone(t.phone))}</td><td class="hide-m small">${esc(t.birth||"")}</td>
      <td>${isOffice()?`<select class="inp" style="width:auto;padding:4px 6px" onchange="changeStatus('${e.id}', this.value, '${C.end_date||""}')">${opts(ENR_STATUS,e.status)}</select>`:statusTag(e.status)}</td>
+     <td>${attCell(EST[e.id])}</td>
      <td>${sb_?`<span class="tag ok">제출</span>${sb_.total?` <span class="small">${sb_.score}/${sb_.total}점</span>`:""} ${isOffice()?`<a href="#" class="small" onclick="showDocs('${e.id}');return false">보기</a>`:""}`:'<span class="tag warn">미제출</span>'}</td>
      <td class="hide-m small">${esc([e.carryover,e.carryover_course].filter(Boolean).join(" · "))}</td><td class="hide-m small muted">${esc(e.status_reason||e.memo||"")}</td></tr>`}).join("")
-     : `<tr><td colspan="7" class="empty">수강생이 없습니다.</td></tr>`}
+     : `<tr><td colspan="8" class="empty">수강생이 없습니다.</td></tr>`}
   </tbody></table></div>
   ${C.memo?`<div class="card" style="margin-top:16px"><h3>메모</h3><div style="white-space:pre-wrap">${esc(C.memo)}</div></div>`:""}`;
   if ($("#editC")) $("#editC").onclick = () => editCourse(id);
@@ -1053,10 +1063,15 @@ async function pageForms(){
                                          sb.from("academy_settings").select("*").maybeSingle() ]);
   const T = t.data||[], A = a.data||[], ST = st.data||{};
   $("#main").innerHTML = `
-  <div class="top"><div><h2>서류·사전평가</h2><div class="muted small">개강 첫날 QR 화면에 나오는 서류 문구와 사전평가 문항입니다.</div></div></div>
+  <div class="top"><div><h2>설정</h2><div class="muted small">위험 알림 기준, 개강 첫날 QR 화면의 서류 문구와 사전평가 문항</div></div></div>
   <div class="card"><h3>개강 화면 설정 ${isOwner()?'<button class="btn sm" id="stEdit">수정</button>':""}</h3>
     <dl class="kv"><dt>카카오채널 주소</dt><dd>${ST.kakao_channel_url?esc(ST.kakao_channel_url):'<span class="muted">아직 없음 — 제출 끝 화면의 "카카오채널 추가" 버튼에 쓰입니다</span>'}</dd>
     <dt>첫 화면 안내문</dt><dd>${esc(ST.intake_notice||"")}</dd></dl></div>
+  <div class="card"><h3>위험 알림 기준 ${isOwner()?'<button class="btn sm" id="rkEdit">수정</button>':""}</h3>
+    <dl class="kv"><dt>연속 결석</dt><dd>${ST.risk_absent_streak??2}일 이상이면 알림</dd>
+    <dt>출석률</dt><dd>수료 기준(보통 80%) + ${ST.risk_rate_margin??5}%p 이하로 떨어지면 알림</dd>
+    <dt>지각·조퇴·외출</dt><dd>${ST.risk_late_count??3}회 이상이면 알림</dd>
+    <dt>평가 점수</dt><dd>평가마다 정한 기준 점수 미만이면 '학습부진' (재평가 통과 시 해제)</dd></dl></div>
   <div class="card"><h3>전자서명 서류 <span class="muted small">원장만 수정 · 고치면 판(버전)이 올라가고, 이미 서명한 서류는 그때 문구 그대로 남습니다</span></h3>
     <table class="t"><thead><tr><th>순서</th><th>서류</th><th>확인 항목</th><th>판</th><th>사용</th><th></th></tr></thead><tbody>
     ${T.map(d=>`<tr><td>${d.sort}</td><td><b>${esc(d.title)}</b></td><td>${(d.items||[]).length}개</td><td>${d.version}</td><td>${d.active?'<span class="tag ok">사용</span>':'<span class="tag">끔</span>'}</td>
@@ -1071,6 +1086,11 @@ async function pageForms(){
       <div class="field"><label>첫 화면 안내문</label><textarea id="s_notice">${esc(ST.intake_notice||"")}</textarea></div>`, {
       onOk: async () => { await must(sb.from("academy_settings").update({kakao_channel_url: val("s_kakao"), intake_notice: val("s_notice")}).eq("academy_id", ACADEMY)); route(); }});
   $("#asNew").onclick = () => editAsmt(null);
+  if ($("#rkEdit")) $("#rkEdit").onclick = () => modal("위험 알림 기준", `
+      <div class="grid3"><div class="field"><label>연속 결석 (일)</label><input id="rk1" type="number" value="${ST.risk_absent_streak??2}"></div>
+      <div class="field"><label>수료 기준 + 몇 %p 이하</label><input id="rk2" type="number" value="${ST.risk_rate_margin??5}"></div>
+      <div class="field"><label>지각·조퇴·외출 (회)</label><input id="rk3" type="number" value="${ST.risk_late_count??3}"></div></div>`, {
+      onOk: async () => { await must(sb.from("academy_settings").update({risk_absent_streak: +val("rk1")||2, risk_rate_margin: +val("rk2")||0, risk_late_count: +val("rk3")||3}).eq("academy_id", ACADEMY)); route(); }});
 }
 async function editTpl(id){
   const d = (await must(sb.from("doc_templates").select("*").eq("id", id).single())).data;
@@ -1294,6 +1314,287 @@ async function ikSubmit(){
         <span class="small muted">서류 제출 안내, 지각·결석·조퇴 연락, 개강·시험·취업 정보를 이 채널로 주고받습니다.</span></div>
       <a class="btn pri" style="display:block;margin:10px 0 14px;padding:14px;background:#fee500;border-color:#fee500;color:#191919" href="${esc(kakao.replace(/^http:\/\//,"https://"))}">카카오채널 추가하기</a>`:""}
     <p class="small muted">이 화면은 닫으셔도 됩니다.</p></div></div>`;
+}
+
+/* =====================================================================
+   4단계: 훈련 진행 — 출결 위험 · 평가 · 자격증 · 오늘 할 일
+   ===================================================================== */
+const ATT = ["출석","지각","조퇴","외출","결석","공결"];
+const ATT_SHORT = {"출석":"○","지각":"지","조퇴":"조","외출":"외","결석":"✕","공결":"공"};
+const ATT_COLOR = {"출석":"#e3f4ec","지각":"#fff3dc","조퇴":"#fff3dc","외출":"#fff3dc","결석":"#fde8e6","공결":"#eef1f6"};
+function riskTags(s){
+  if (!s) return "";
+  const t = [];
+  if (s.risk_streak) t.push(`<span class="tag bad">연속결석 ${s.absent_streak}일</span>`);
+  if (s.risk_rate) t.push(`<span class="tag bad">출석률 ${s.rate_adj}%</span>`);
+  if (s.risk_late) t.push(`<span class="tag warn">지각·조퇴 ${s.late}회</span>`);
+  if (s.risk_low) t.push(`<span class="tag warn">학습부진 ${s.n_low}건</span>`);
+  return t.join(" ");
+}
+function attCell(s){
+  if (!s || !s.days) return `<span class="small muted">기록 없음</span>`;
+  return `<span class="small">${s.rate_adj}% <span class="muted">(${s.days}일)</span></span> ${riskTags(s)}`;
+}
+function riskSummary(list, tmap){
+  const active = list.filter(s => s.days > 0);
+  const risky = list.filter(s => ["수강중","수강예정"].includes(s.status) && (s.risk_streak || s.risk_rate || s.risk_late || s.risk_low));
+  if (!active.length) return `<div class="small muted">아직 출결 기록이 없습니다. '출결표'에서 HRD-Net 출결 엑셀을 올리거나 날짜별로 체크하면, 결석이 이어지거나 출석률이 수료 기준에 가까워진 사람을 자동으로 알려 줍니다.</div>`;
+  return risky.length ? `<div><b style="color:var(--bad)">관리가 필요한 훈련생 ${risky.length}명</b><ul style="margin:6px 0 0;padding-left:18px">${risky.map(s =>
+      `<li><a href="#/trainee/${s.trainee_id}">${esc(tmap[s.trainee_id]?.name||"")}</a> ${riskTags(s)}</li>`).join("")}</ul></div>`
+    : `<div class="small"><span class="tag ok">위험 없음</span> 출결 기록 ${active.length}명 · 최근 기록 ${fmtDate(active.map(s=>s.last_date).sort().pop())}</div>`;
+}
+
+/* ---------- 오늘 할 일 ---------- */
+async function pageToday(){
+  const t0 = today(), d = n => new Date(Date.now() + 9*3600e3 + n*864e5).toISOString().slice(0,10);
+  const office = isOffice() || ME.role === "auditor";
+  const [risk, running, starting, ac, nx, pend] = await Promise.all([
+    sb.from("enrollment_status").select("*").in("status", ["수강중","수강예정"]).or("risk_streak.eq.true,risk_rate.eq.true,risk_late.eq.true,risk_low.eq.true").limit(200),
+    sb.from("course_list").select("id,name,round,start_date,end_date,shift,instructor_name,n_total").lte("start_date", t0).gte("end_date", t0).order("start_date"),
+    sb.from("course_list").select("id,name,round,start_date,n_total,n_submitted").gte("start_date", d(-14)).lte("start_date", d(7)).order("start_date"),
+    office ? sb.from("aftercare").select("id,seq,due_date,enrollment_id,enrollments(trainee_id,courses(name,round))").is("done_at", null).lte("due_date", d(3)).order("due_date").limit(200) : Promise.resolve({data:[]}),
+    office ? sb.from("consultations").select("id,trainee_id,next_date,kind,content").gte("next_date", d(-7)).lte("next_date", t0).order("next_date").limit(200) : Promise.resolve({data:[]}),
+    office ? sb.from("enrollment_status").select("course_id,course_name,round,end_date").eq("status","종강(확인전)").gte("end_date", d(-90)) : Promise.resolve({data:[]}),
+  ]);
+  const R = risk.data||[], AC = ac.data||[], NX = nx.data||[];
+  const ids = [...new Set([...R.map(x=>x.trainee_id), ...AC.map(x=>x.enrollments?.trainee_id), ...NX.map(x=>x.trainee_id)].filter(Boolean))];
+  const tv = ids.length ? (await sb.from("trainee_view").select("id,name,phone").in("id", ids.slice(0, 900))).data || [] : [];
+  const tn = Object.fromEntries(tv.map(t=>[t.id,t]));
+  const nm = id => `<a href="#/trainee/${id}"><b>${esc(tn[id]?.name||"")}</b></a> <span class="small muted" style="white-space:nowrap">${esc(fmtPhone(tn[id]?.phone))}</span>`;
+  // 다음 연락일: 같은 사람은 하나만
+  const seen = new Set(); const NX1 = NX.filter(x => !seen.has(x.trainee_id) && seen.add(x.trainee_id));
+  const pendC = {}; (pend.data||[]).forEach(x => { pendC[x.course_id] = pendC[x.course_id] || {...x, n:0}; pendC[x.course_id].n++; });
+  const sec = (title, n, body, tone="") => `<div class="card"><h3>${title} <span class="tag ${tone}">${n}</span></h3>${body}</div>`;
+  const empty = msg => `<div class="small muted">${msg}</div>`;
+  $("#main").innerHTML = `
+  <div class="top"><div><h2>오늘 할 일</h2><div class="muted small">${t0} · ${esc(ME.name)} ${ROLE_KO[ME.role]}</div></div></div>
+  <div class="grid2"><div>
+    ${sec("🚨 출결·학습 관리가 필요한 훈련생", R.length, R.length ? `<table class="t">${R.map(s=>`<tr><td>${nm(s.trainee_id)}<div class="small muted">${esc(s.course_name)} ${esc(s.round||"")}</div></td><td>${riskTags(s)}</td><td><a class="btn sm" href="#/trainee/${s.trainee_id}">상담 기록</a></td></tr>`).join("")}</table>` : empty("지금은 위험 표시된 훈련생이 없습니다. (출결표에 기록이 있어야 판정됩니다)"), R.length?"bad":"ok")}
+    ${office ? sec("📞 사후상담 확인할 사람", AC.length, AC.length ? `<table class="t">${AC.map(a=>`<tr><td>${nm(a.enrollments?.trainee_id)}<div class="small muted">${esc(a.enrollments?.courses?.name||"")} ${esc(a.enrollments?.courses?.round||"")}</div></td><td>${a.seq}차<br><span class="small ${a.due_date<t0?"":"muted"}" style="${a.due_date<t0?"color:var(--bad)":""}">${fmtDate(a.due_date)}</span></td><td><button class="btn sm" onclick="doAftercare('${a.id}','${a.enrollment_id}',${a.seq},'${a.enrollments?.trainee_id}')">기록</button></td></tr>`).join("")}</table>` : empty("오늘까지 확인할 사후상담이 없습니다."), AC.length?"warn":"ok") : ""}
+    ${office ? sec("🔁 다시 연락하기로 한 사람", NX1.length, NX1.length ? `<table class="t">${NX1.map(c=>`<tr><td>${nm(c.trainee_id)}<div class="small muted">${esc(c.kind)} · ${esc((c.content||"").slice(0,40))}</div></td><td class="small">${fmtDate(c.next_date)}</td></tr>`).join("")}</table>` : empty("최근 1주일 안에 다시 연락하기로 한 사람이 없습니다.")) : ""}
+  </div><div>
+    ${sec("📚 진행 중인 과정", (running.data||[]).length, (running.data||[]).length ? `<table class="t">${running.data.map(c=>`<tr><td><a href="#/course/${c.id}"><b>${esc(c.name)}</b></a> <span class="small muted">${esc(c.round||"")}</span><div class="small muted">${esc(c.shift||"")} · ${esc(c.instructor_name||"")} · ${c.n_total}명 · ~${fmtDate(c.end_date)}</div></td><td><a class="btn sm" href="#/att/${c.id}">출결표</a></td></tr>`).join("")}</table>` : empty("오늘 진행 중인 과정이 없습니다."))}
+    ${sec("📝 개강 서류 (최근·곧 개강)", (starting.data||[]).length, (starting.data||[]).length ? `<table class="t">${starting.data.map(c=>`<tr><td><a href="#/course/${c.id}"><b>${esc(c.name)}</b></a> <span class="small muted">${esc(c.round||"")} · ${fmtDate(c.start_date)} 개강</span></td><td>${c.n_submitted>=c.n_total&&c.n_total?'<span class="tag ok">완료</span>':`<span class="tag warn">${c.n_submitted}/${c.n_total}</span>`}</td><td><a class="btn sm" href="#/ot/${c.id}">QR</a></td></tr>`).join("")}</table>` : empty("2주 안에 개강한/개강할 과정이 없습니다."))}
+    ${office ? sec("✅ 수료 처리할 과정 (최근 3개월 종강)", Object.keys(pendC).length, Object.keys(pendC).length ? `<table class="t">${Object.values(pendC).sort((a,b)=>String(b.end_date).localeCompare(String(a.end_date))).map(c=>`<tr><td><a href="#/course/${c.course_id}"><b>${esc(c.course_name)}</b></a> <span class="small muted">${esc(c.round||"")} · ${fmtDate(c.end_date)} 종강</span></td><td><span class="tag warn">${c.n}명 확인 전</span></td></tr>`).join("")}</table>` : empty("수료 확인을 기다리는 과정이 없습니다.")) : ""}
+  </div></div>`;
+}
+
+/* ---------- 출결표 ---------- */
+function courseDates(C, extra){
+  const set = new Set(extra);
+  const t = today();
+  let s = C.start_date || new Date(Date.now() + 9*3600e3 - 30*864e5).toISOString().slice(0,10);
+  let e = C.end_date && C.end_date < t ? C.end_date : t;
+  for (let d = new Date(s+"T00:00:00Z"); d <= new Date(e+"T00:00:00Z"); d = new Date(d.getTime()+864e5)) {
+    const w = d.getUTCDay(); if (w !== 0 && w !== 6) set.add(d.toISOString().slice(0,10));
+  }
+  return [...set].sort();
+}
+async function pageAttendance(courseId){
+  const [c, enr] = await Promise.all([
+    sb.from("course_list").select("*").eq("id", courseId).maybeSingle(),
+    sb.from("enrollments").select("id,trainee_id,status").eq("course_id", courseId),
+  ]);
+  if (!c.data) throw new Error("과정을 볼 수 없습니다.");
+  const C = c.data, E = enr.data || [];
+  const eids = E.map(e=>e.id);
+  const A = eids.length ? await fetchAll(() => sb.from("attendance").select("enrollment_id,att_date,status,source").in("enrollment_id", eids).order("att_date")) : [];
+  const tv = E.length ? (await sb.from("trainee_view").select("id,name,phone").in("id", E.map(e=>e.trainee_id))).data || [] : [];
+  const tn = Object.fromEntries(tv.map(t=>[t.id,t]));
+  E.sort((a,b)=>(tn[a.trainee_id]?.name||"").localeCompare(tn[b.trainee_id]?.name||"","ko"));
+  const M = {}; A.forEach(a => M[a.enrollment_id+"|"+a.att_date] = a.status);
+  const dates = courseDates(C, A.map(a=>a.att_date));
+  const canEdit = isOffice() || ME.role === "teacher";
+  const rate = eid => { const rs = dates.map(d=>M[eid+"|"+d]).filter(Boolean); if (!rs.length) return "";
+    const p = rs.filter(x=>x!=="결석").length, l = rs.filter(x=>["지각","조퇴","외출"].includes(x)).length;
+    return Math.round(Math.max(p - Math.floor(l/3), 0) * 1000 / rs.length) / 10; };
+  $("#main").innerHTML = `
+  <div class="crumb"><a href="#/course/${C.id}">${esc(C.name)} ${esc(C.round||"")}</a> › 출결표</div>
+  <div class="top"><div><h2>출결표</h2><div class="muted small">출결의 원본은 HRD-Net입니다. 여기는 결석이 이어지는 사람을 일찍 찾기 위한 표입니다. 칸을 누르면 ○출석 → 지각 → 조퇴 → 외출 → ✕결석 → 공결 → 빈칸 순서로 바뀝니다.</div></div>
+    <div class="row">${canEdit?`<button class="btn" id="allToday">오늘 전원 출석</button>`:""}${isOffice()?`<label class="btn pri" style="cursor:pointer">HRD-Net 출결 엑셀 올리기<input type="file" id="hrdFile" accept=".xlsx,.xls,.csv" hidden></label>`:""}</div></div>
+  <div id="hrdOut"></div>
+  <div class="tablewrap"><table class="t" style="font-size:13px;white-space:nowrap"><thead><tr><th style="position:sticky;left:0;background:#fafbfd;z-index:1">이름</th><th>출석률</th>
+    ${dates.map(d=>`<th style="text-align:center;padding:6px 4px;${d===today()?"color:var(--blue)":""}">${d.slice(5).replace("-","/")}<br><span class="small">${"일월화수목금토"[new Date(d+"T00:00:00Z").getUTCDay()]}</span></th>`).join("")}</tr></thead><tbody>
+    ${E.map(e=>`<tr><td style="position:sticky;left:0;background:#fff"><a href="#/trainee/${e.trainee_id}">${esc(tn[e.trainee_id]?.name||"")}</a>${e.status!=="수강중"?` <span class="small muted">${esc(e.status)}</span>`:""}</td>
+      <td class="small" id="r_${e.id}">${rate(e.id)!==""?rate(e.id)+"%":""}</td>
+      ${dates.map(d=>{ const v = M[e.id+"|"+d]||""; return `<td class="ac" data-e="${e.id}" data-d="${d}" style="text-align:center;padding:6px 4px;cursor:${canEdit?"pointer":"default"};background:${ATT_COLOR[v]||""}">${ATT_SHORT[v]||""}</td>`; }).join("")}</tr>`).join("")}
+  </tbody></table></div>
+  <p class="small muted">출석률 = (결석 아닌 날 − 지각·조퇴·외출 3회당 1일) ÷ 기록된 날. 수료 기준 ${C.completion_rate}%.</p>`;
+  if (canEdit) document.querySelectorAll("td.ac").forEach(td => td.onclick = async () => {
+    const k = td.dataset.e+"|"+td.dataset.d, cur = M[k]||"", order = ["", ...ATT], nxt = order[(order.indexOf(cur)+1) % order.length];
+    td.style.opacity = .5;
+    try {
+      if (nxt) await must(sb.from("attendance").upsert({academy_id: ACADEMY, enrollment_id: td.dataset.e, att_date: td.dataset.d, status: nxt, source:"lms", updated_at: new Date().toISOString()}, {onConflict:"enrollment_id,att_date"}));
+      else await must(sb.from("attendance").delete().eq("enrollment_id", td.dataset.e).eq("att_date", td.dataset.d));
+      M[k] = nxt; td.textContent = ATT_SHORT[nxt]||""; td.style.background = ATT_COLOR[nxt]||"";
+      const r = rate(td.dataset.e); $("#r_"+td.dataset.e).textContent = r!==""?r+"%":"";
+    } catch(err){ toast(err.message); } finally { td.style.opacity = 1; }
+  });
+  if ($("#allToday")) $("#allToday").onclick = async () => {
+    const t = today(); const rows = E.filter(e=>e.status==="수강중" && !M[e.id+"|"+t]).map(e=>({academy_id: ACADEMY, enrollment_id: e.id, att_date: t, status:"출석", source:"lms"}));
+    if (!rows.length) return toast("오늘 기록할 사람이 없습니다.");
+    try { await must(sb.from("attendance").upsert(rows, {onConflict:"enrollment_id,att_date", ignoreDuplicates:true})); toast(`${rows.length}명 출석으로 기록했습니다. 결석·지각한 사람만 칸을 눌러 바꾸세요.`); route(); } catch(err){ toast(err.message); }
+  };
+  if ($("#hrdFile")) $("#hrdFile").onchange = ev => ev.target.files[0] && importHrdAttendance(ev.target.files[0], C, E, tn);
+}
+
+/* HRD-Net 출결 엑셀 읽기: 가로형(이름 + 날짜 칸) / 세로형(이름·일자·출결상태) 둘 다 시도 */
+function attNorm(v){
+  const s = String(v ?? "").replace(/\s/g,"");
+  if (!s) return null;
+  if (/^(출석|출|○|O|o|●|◯|정상|입실|퇴실)/.test(s)) return "출석";
+  if (/지각/.test(s)) return "지각";
+  if (/조퇴/.test(s)) return "조퇴";
+  if (/외출/.test(s)) return "외출";
+  if (/(공결|공가|병가|휴가|출석인정)/.test(s)) return "공결";
+  if (/^(결석|결|X|x|×|✕|미출석|무단)/.test(s)) return "결석";
+  return null;
+}
+function headerDate(h, C){
+  const s = String(h ?? "").trim(); if (!s) return null;
+  let m = s.match(/(20\d{2})[.\-/년\s]*(\d{1,2})[.\-/월\s]*(\d{1,2})/);
+  if (m) return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+  m = s.match(/^(\d{1,2})[.\-/월](\d{1,2})/);
+  const years = [...new Set([C.start_date, C.end_date, today()].filter(Boolean).map(x=>x.slice(0,4)))];
+  const inRange = d => (!C.start_date || d >= C.start_date) && (!C.end_date || d <= C.end_date);
+  if (m) { for (const y of years){ const d = `${y}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`; if (inRange(d)) return d; } return `${years[0]}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`; }
+  m = s.match(/^(\d{1,2})(\(.\))?$/);   // '15' 또는 '15(월)'
+  if (m && C.start_date) {
+    const start = new Date(C.start_date+"T00:00:00Z"), end = new Date((C.end_date||today())+"T00:00:00Z");
+    for (let d = start; d <= end; d = new Date(d.getTime()+864e5)) if (d.getUTCDate() === +m[1]) {
+      const iso = d.toISOString().slice(0,10); if (!m[2] || "일월화수목금토"[d.getUTCDay()] === m[2][1]) return iso; }
+  }
+  if (typeof h === "number" && h > 40000 && h < 60000) return new Date(Date.UTC(1899,11,30) + h*864e5).toISOString().slice(0,10);
+  return null;
+}
+async function importHrdAttendance(file, C, E, tn){
+  const out = $("#hrdOut");
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), {type:"array", cellDates:false});
+    const rowsAll = [];
+    for (const sn of wb.SheetNames) rowsAll.push(XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:true, defval:null}));
+    const byName = {}; E.forEach(e => { const n = (tn[e.trainee_id]?.name||"").replace(/\s/g,""); (byName[n] = byName[n] || []).push(e); });
+    const found = [], unknownNames = new Set(); let mode = "";
+    for (const aoa of rowsAll) {
+      const hi = aoa.findIndex(r => (r||[]).some(c => /^(훈련생명|성명|이름|훈련생)$/.test(String(c??"").replace(/\s/g,""))));
+      if (hi < 0) continue;
+      const H = aoa[hi]; const ni = H.findIndex(c => /^(훈련생명|성명|이름|훈련생)$/.test(String(c??"").replace(/\s/g,"")));
+      const di = H.findIndex(c => /(출결일자|출석일자|일자|날짜|훈련일)/.test(String(c??"")));
+      const si = H.findIndex(c => /(출결상태|출석상태|출결구분|상태|출결)$/.test(String(c??"").replace(/\s/g,"")));
+      // 날짜 칸이 2줄 머리글일 수도 있어 위아래 줄도 봄
+      const dateCols = H.map((h,i) => [i, headerDate(h, C) || headerDate((aoa[hi+1]||[])[i], C) || headerDate((aoa[hi-1]||[])[i], C)]).filter(x => x[1] && x[0] !== ni);
+      const body = aoa.slice(hi+1);
+      if (di >= 0 && si >= 0 && dateCols.length < 3) {           // 세로형
+        mode = "세로형";
+        body.forEach(r => { const n = String(r?.[ni]??"").replace(/\s/g,""); const d = headerDate(r?.[di], C); const st = attNorm(r?.[si]);
+          if (!n || !d || !st) return; const es = byName[n]; if (!es) { unknownNames.add(n); return; } if (es.length === 1) found.push({e: es[0], d, st}); });
+      } else if (dateCols.length) {                               // 가로형
+        mode = "가로형";
+        body.forEach(r => { const n = String(r?.[ni]??"").replace(/\s/g,""); if (!n || /합계|계$/.test(n)) return; const es = byName[n];
+          if (!es) { if (/[가-힣]{2,}/.test(n)) unknownNames.add(n); return; }
+          dateCols.forEach(([i, d]) => { const st = attNorm(r?.[i]); if (st && es.length === 1) found.push({e: es[0], d, st}); }); });
+      }
+    }
+    if (!found.length) throw new Error("이 엑셀에서 이름과 날짜별 출결을 찾지 못했습니다. HRD-Net에서 받은 출결 엑셀을 Claude에게 보여 주시면 읽을 수 있게 맞춰 드립니다.");
+    const people = new Set(found.map(f=>f.e.id)).size, days = new Set(found.map(f=>f.d));
+    const ds = [...days].sort();
+    out.innerHTML = `<div class="card" style="background:#f5f8ff;border-color:#cdd9f5"><b>읽은 내용 확인 (${mode})</b>
+      <div class="small">${people}명 · ${days.size}일 (${ds[0]} ~ ${ds[ds.length-1]}) · 출결 ${found.length}칸 — 결석 ${found.filter(f=>f.st==="결석").length}, 지각·조퇴·외출 ${found.filter(f=>["지각","조퇴","외출"].includes(f.st)).length}</div>
+      ${unknownNames.size?`<div class="small" style="color:var(--warn)">이 과정 수강생이 아니라서 건너뛸 이름: ${esc([...unknownNames].slice(0,15).join(", "))}${unknownNames.size>15?" 외":""}</div>`:""}
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="hrdSave">이대로 저장</button><button class="btn" onclick="$('#hrdOut').innerHTML=''">취소</button></div></div>`;
+    $("#hrdSave").onclick = async () => {
+      $("#hrdSave").disabled = true;
+      const rows = found.map(f => ({academy_id: ACADEMY, enrollment_id: f.e.id, att_date: f.d, status: f.st, source: "hrd", updated_at: new Date().toISOString()}));
+      const uniq = Object.values(Object.fromEntries(rows.map(r=>[r.enrollment_id+"|"+r.att_date, r])));
+      try { for (let i=0; i<uniq.length; i+=500) await must(sb.from("attendance").upsert(uniq.slice(i,i+500), {onConflict:"enrollment_id,att_date"}));
+        toast(`출결 ${uniq.length}칸을 저장했습니다.`); route(); } catch(err){ out.innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+    };
+  } catch(err){ out.innerHTML = `<div class="card err">${esc(err.message)}</div>`; }
+}
+
+/* ---------- 평가 점수 ---------- */
+async function pageEval(courseId){
+  const [c, enr] = await Promise.all([ sb.from("course_list").select("*").eq("id", courseId).maybeSingle(), sb.from("enrollments").select("id,trainee_id,status").eq("course_id", courseId) ]);
+  if (!c.data) throw new Error("과정을 볼 수 없습니다.");
+  const C = c.data, E = enr.data||[], eids = E.map(e=>e.id);
+  const V = eids.length ? (await sb.from("evaluations").select("*").in("enrollment_id", eids).order("eval_date")).data || [] : [];
+  const tv = E.length ? (await sb.from("trainee_view").select("id,name").in("id", E.map(e=>e.trainee_id))).data || [] : [];
+  const tn = Object.fromEntries(tv.map(t=>[t.id,t.name]));
+  E.sort((a,b)=>(tn[a.trainee_id]||"").localeCompare(tn[b.trainee_id]||"","ko"));
+  const titles = [...new Map(V.map(v=>[v.title, v])).values()];
+  const cell = {}; V.forEach(v => cell[v.enrollment_id+"|"+v.title] = v);
+  const canEdit = isOffice() || ME.role === "teacher";
+  const low = v => v && v.score!=null && v.score < v.pass_score && (v.retest_score==null || v.retest_score < v.pass_score);
+  $("#main").innerHTML = `
+  <div class="crumb"><a href="#/course/${C.id}">${esc(C.name)} ${esc(C.round||"")}</a> › 평가 점수</div>
+  <div class="top"><div><h2>평가 점수</h2><div class="muted small">기준 점수 미만이면 '학습부진'으로 표시되고, 보충수업 기록과 재평가 점수를 넣으면 해제됩니다. (인증평가 1-2 증빙)</div></div>
+    ${canEdit?`<button class="btn pri" id="evNew">+ 평가 입력</button>`:""}</div>
+  <div class="tablewrap"><table class="t"><thead><tr><th>이름</th>${titles.map(t=>`<th>${esc(t.title)}<div class="small muted">${fmtDate(t.eval_date)} · 기준 ${t.pass_score}</div></th>`).join("")}</tr></thead><tbody>
+  ${E.map(e=>`<tr><td><a href="#/trainee/${e.trainee_id}">${esc(tn[e.trainee_id]||"")}</a></td>${titles.map(t=>{ const v = cell[e.id+"|"+t.title];
+     return `<td class="${canEdit?"click":""}" style="${low(v)?"background:#fde8e6":v&&v.retest_score!=null?"background:#e3f4ec":""};cursor:${canEdit?"pointer":"default"}" data-e="${e.id}" data-t="${esc(t.title)}">${v&&v.score!=null?v.score:"-"}${v&&v.retest_score!=null?` → <b>${v.retest_score}</b>`:""}${low(v)?' <span class="tag bad">부진</span>':""}</td>`; }).join("")}</tr>`).join("")}
+  </tbody></table></div>
+  ${!titles.length?`<div class="empty">아직 입력한 평가가 없습니다.</div>`:""}`;
+  if ($("#evNew")) $("#evNew").onclick = () => modal("평가 입력", `
+    <div class="grid3"><div class="field"><label>평가 이름 *</label><input id="ev_title" placeholder="예: 1차 능력단위평가"></div>
+      <div class="field"><label>평가일</label><input id="ev_date" type="date" value="${today()}"></div>
+      <div class="field"><label>기준 점수</label><input id="ev_pass" type="number" value="60"></div></div>
+    <table class="t">${E.filter(e=>e.status!=="중도탈락").map(e=>`<tr><td>${esc(tn[e.trainee_id]||"")}</td><td><input class="inp ev_s" data-e="${e.id}" type="number" step="0.5" style="width:110px" placeholder="점수"></td></tr>`).join("")}</table>`, {
+    onOk: async () => {
+      const title = val("ev_title"); if (!title) throw new Error("평가 이름을 적어 주세요.");
+      const rows = [...document.querySelectorAll(".ev_s")].filter(x=>x.value!=="").map(x=>({academy_id: ACADEMY, enrollment_id: x.dataset.e, title, eval_date: val("ev_date"), pass_score: Number(val("ev_pass")||60), score: Number(x.value)}));
+      if (!rows.length) throw new Error("점수를 한 명 이상 적어 주세요.");
+      await must(sb.from("evaluations").upsert(rows, {onConflict:"enrollment_id,title"})); toast("저장했습니다."); route(); }});
+  if (canEdit) document.querySelectorAll("td[data-t]").forEach(td => td.onclick = () => {
+    const v = cell[td.dataset.e+"|"+td.dataset.t] || {title: td.dataset.t, pass_score: titles.find(t=>t.title===td.dataset.t)?.pass_score||60, eval_date: titles.find(t=>t.title===td.dataset.t)?.eval_date};
+    modal(`${td.dataset.t} — ${tn[E.find(e=>e.id===td.dataset.e)?.trainee_id]||""}`, `
+      <div class="grid3"><div class="field"><label>점수</label><input id="ev1_s" type="number" step="0.5" value="${v.score??""}"></div>
+        <div class="field"><label>기준 점수</label><input id="ev1_p" type="number" value="${v.pass_score}"></div>
+        <div class="field"><label>재평가 점수</label><input id="ev1_r" type="number" step="0.5" value="${v.retest_score??""}"></div></div>
+      <div class="field"><label>보충수업 기록 (날짜·내용·시간)</label><textarea id="ev1_n">${esc(v.remedial_note||"")}</textarea></div>`, {
+      onOk: async () => {
+        await must(sb.from("evaluations").upsert({academy_id: ACADEMY, enrollment_id: td.dataset.e, title: td.dataset.t, eval_date: v.eval_date||null,
+          score: val("ev1_s")===null?null:Number(val("ev1_s")), pass_score: Number(val("ev1_p")||60),
+          retest_score: val("ev1_r")===null?null:Number(val("ev1_r")), remedial_note: val("ev1_n")}, {onConflict:"enrollment_id,title"}));
+        toast("저장했습니다."); route(); }});
+  });
+}
+
+/* ---------- 훈련생 카드: 출결·평가·자격증 ---------- */
+async function loadTrainCard(traineeId, E){
+  const eids = E.map(e=>e.id);
+  const [st, ev, ce] = await Promise.all([
+    eids.length ? sb.from("enrollment_status").select("*").in("enrollment_id", eids) : Promise.resolve({data:[]}),
+    eids.length ? sb.from("evaluations").select("*").in("enrollment_id", eids).order("eval_date") : Promise.resolve({data:[]}),
+    sb.from("certifications").select("*").eq("trainee_id", traineeId).order("exam_date", {ascending:false, nullsFirst:false}) ]);
+  const S = (st.data||[]).filter(s => s.days > 0), V = ev.data||[], CE = ce.data||[];
+  const el = $("#trainCard"); if (!el) return;
+  const canCert = isOffice() || ME.role === "teacher";
+  el.innerHTML = `
+    ${S.length?`<div class="card"><h3>출결 요약 <span class="muted small">HRD-Net·출결표 기준</span></h3><table class="t">${S.map(s=>`<tr><td><a href="#/att/${s.course_id}">${esc(s.course_name)}</a> <span class="small muted">${esc(s.round||"")}</span></td>
+      <td class="small">${s.rate_adj}% (${s.days}일 중 결석 ${s.absent}, 지각·조퇴 ${s.late})</td><td>${riskTags(s)}</td></tr>`).join("")}</table></div>`:""}
+    ${V.length?`<div class="card"><h3>평가 점수</h3><table class="t">${V.map(v=>{ const lowv = v.score!=null && v.score<v.pass_score && (v.retest_score==null||v.retest_score<v.pass_score);
+      return `<tr><td>${esc(v.title)}<div class="small muted">${fmtDate(v.eval_date)}</div></td><td>${v.score??"-"}${v.retest_score!=null?` → 재평가 <b>${v.retest_score}</b>`:""} <span class="small muted">/ 기준 ${v.pass_score}</span></td><td>${lowv?'<span class="tag bad">학습부진</span>':'<span class="tag ok">통과</span>'}</td></tr>`; }).join("")}</table></div>`:""}
+    <div class="card"><h3>자격증 ${canCert?`<button class="btn sm" id="certAdd">+ 추가</button>`:""}</h3>
+      ${CE.length?`<table class="t">${CE.map(x=>`<tr><td><b>${esc(x.cert_name)}</b><div class="small muted">${fmtDate(x.exam_date)} ${esc(x.note||"")}</div></td><td><span class="tag ${x.result==="합격"?"ok":x.result==="불합격"?"bad":""}">${esc(x.result)}</span></td>
+        <td>${canCert?`<a href="#" class="small" onclick="editCert('${traineeId}','${x.id}');return false">수정</a>`:""}</td></tr>`).join("")}</table>`:`<div class="small muted">기록이 없습니다.</div>`}</div>`;
+  if ($("#certAdd")) $("#certAdd").onclick = () => editCert(traineeId, null);
+  window.__certE = E;
+}
+async function editCert(traineeId, id){
+  let X = {result:"응시예정"};
+  if (id) X = (await must(sb.from("certifications").select("*").eq("id", id).single())).data;
+  const E = (window.__certE||[]).filter(e => e.courses);
+  modal(id?"자격증 수정":"자격증 추가", `
+    <div class="field"><label>자격증 *</label><input id="ce_n" list="certList" value="${esc(X.cert_name||"")}"><datalist id="certList">${["컴퓨터활용능력 1급","컴퓨터활용능력 2급","컴퓨터활용능력 2급(필기)","컴퓨터활용능력 2급(실기)","ITQ 한글","ITQ 엑셀","ITQ 파워포인트","전산회계 1급","전산회계 2급","전산세무 2급","ERP정보관리사 회계 2급","ERP정보관리사 물류 2급","관리소 ERP운영사 1급","관리소 ERP운영사 2급","CAT 1급","CAT 2급","GTQ 포토샵 2급"].map(x=>`<option value="${x}">`).join("")}</datalist></div>
+    <div class="grid3"><div class="field"><label>시험일</label><input id="ce_d" type="date" value="${esc(X.exam_date||"")}"></div>
+      <div class="field"><label>결과</label><select id="ce_r">${opts(["응시예정","합격","불합격","미응시"], X.result)}</select></div>
+      <div class="field"><label>관련 과정</label><select id="ce_e">${opts(E.map(e=>[e.id, `${e.courses.name} ${e.courses.round||""}`]), X.enrollment_id, ME.role==="teacher"?undefined:"선택 안 함")}</select></div></div>
+    <div class="field"><label>메모</label><input id="ce_m" value="${esc(X.note||"")}"></div>`, {
+    onOk: async () => {
+      const row = {cert_name: val("ce_n"), exam_date: val("ce_d"), result: val("ce_r"), enrollment_id: val("ce_e"), note: val("ce_m")};
+      if (!row.cert_name) throw new Error("자격증 이름을 적어 주세요.");
+      if (id) await must(sb.from("certifications").update(row).eq("id", id)); else await must(sb.from("certifications").insert({...row, academy_id: ACADEMY, trainee_id: traineeId}));
+      toast("저장했습니다."); route(); }});
 }
 
 boot();
