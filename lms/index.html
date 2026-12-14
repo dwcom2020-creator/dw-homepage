@@ -1410,7 +1410,7 @@ async function pageAttendance(courseId){
     return Math.round(Math.max(p - Math.floor(l/3), 0) * 1000 / rs.length) / 10; };
   $("#main").innerHTML = `
   <div class="crumb"><a href="#/course/${C.id}">${esc(C.name)} ${esc(C.round||"")}</a> › 출결표</div>
-  <div class="top"><div><h2>출결표</h2><div class="muted small">출결의 원본은 HRD-Net입니다. 여기는 결석이 이어지는 사람을 일찍 찾기 위한 표입니다. 칸을 누르면 ○출석 → 지각 → 조퇴 → 외출 → ✕결석 → 공결 → 빈칸 순서로 바뀝니다.</div></div>
+  <div class="top"><div><h2>출결표</h2><div class="muted small">출결의 원본은 HRD-Net입니다. HRD-Net 행정지원시스템 → 출결관리 → 출석부보기 → 과정의 [출석부] → [다운로드]로 받은 엑셀을 그대로 올리면 됩니다 (단위기간마다 받아 올려도 겹치지 않음). 칸을 누르면 ○출석 → 지각 → 조퇴 → 외출 → ✕결석 → 공결 → 빈칸 순서로 바뀝니다.</div></div>
     <div class="row">${canEdit?`<button class="btn" id="allToday">오늘 전원 출석</button>`:""}${isOffice()?`<label class="btn pri" style="cursor:pointer">HRD-Net 출결 엑셀 올리기<input type="file" id="hrdFile" accept=".xlsx,.xls,.csv" hidden></label>`:""}</div></div>
   <div id="hrdOut"></div>
   <div class="tablewrap"><table class="t" style="font-size:13px;white-space:nowrap"><thead><tr><th style="position:sticky;left:0;background:#fafbfd;z-index:1">이름</th><th>출석률</th>
@@ -1440,14 +1440,17 @@ async function pageAttendance(courseId){
 
 /* HRD-Net 출결 엑셀 읽기: 가로형(이름 + 날짜 칸) / 세로형(이름·일자·출결상태) 둘 다 시도 */
 function attNorm(v){
+  // HRD-Net 출석부 기호: 출석○ 지각◎ 조퇴▲ 지각&조퇴⊙ 결석× 외출◇ 지각&외출▶ 외출&조퇴☆ 지각&외출&조퇴★ 50%미만출석◐ 휴가/공가▦+코드 중도탈락-
   const s = String(v ?? "").replace(/\s/g,"");
-  if (!s) return null;
-  if (/^(출석|출|○|O|o|●|◯|정상|입실|퇴실)/.test(s)) return "출석";
-  if (/지각/.test(s)) return "지각";
-  if (/조퇴/.test(s)) return "조퇴";
-  if (/외출/.test(s)) return "외출";
-  if (/(공결|공가|병가|휴가|출석인정)/.test(s)) return "공결";
-  if (/^(결석|결|X|x|×|✕|미출석|무단)/.test(s)) return "결석";
+  if (!s || s === "-") return null;
+  const c = s[0];
+  if ("○O◯".includes(c) || /^(출석|정상)/.test(s)) return "출석";
+  if (c === "◎" || /^지각/.test(s)) return "지각";
+  if (c === "▲" || /^조퇴/.test(s)) return "조퇴";
+  if (c === "◇" || /^외출/.test(s)) return "외출";
+  if ("⊙▶☆★".includes(c)) return "지각";          // 지각·조퇴·외출이 겹친 날 (1회로 셈)
+  if ("×xX✕".includes(c) || c === "◐" || /^(결석|미출석)/.test(s)) return "결석";   // ◐ 50% 미만 출석은 결석으로 봄
+  if (c === "▦" || /(공결|공가|휴가|출석인정)/.test(s)) return "공결";
   return null;
 }
 function headerDate(h, C){
@@ -1481,8 +1484,14 @@ async function importHrdAttendance(file, C, E, tn){
       const H = aoa[hi]; const ni = H.findIndex(c => /^(훈련생명|성명|이름|훈련생)$/.test(String(c??"").replace(/\s/g,"")));
       const di = H.findIndex(c => /(출결일자|출석일자|일자|날짜|훈련일)/.test(String(c??"")));
       const si = H.findIndex(c => /(출결상태|출석상태|출결구분|상태|출결)$/.test(String(c??"").replace(/\s/g,"")));
-      // 날짜 칸이 2줄 머리글일 수도 있어 위아래 줄도 봄
-      const dateCols = H.map((h,i) => [i, headerDate(h, C) || headerDate((aoa[hi+1]||[])[i], C) || headerDate((aoa[hi-1]||[])[i], C)]).filter(x => x[1] && x[0] !== ni);
+      // HRD-Net 출석부: 위 줄 '2026년12월'(병합칸) + 아래 줄 '6','7'… 날짜 숫자 + 요일 줄
+      const ymByCol = []; const width = Math.max(...aoa.slice(Math.max(hi-2,0), hi+3).map(r => (r||[]).length));
+      for (let r = Math.max(hi-2,0); r <= hi+2; r++) { let cur = null;
+        for (let i = 0; i < width; i++) { const m = String((aoa[r]||[])[i] ?? "").match(/(20\d{2})\s*년\s*(\d{1,2})\s*월/); if (m) cur = m[1] + "-" + m[2].padStart(2,"0"); if (cur && !ymByCol[i]) ymByCol[i] = cur; } }
+      const dayDate = i => { if (!ymByCol[i]) return null; for (let r = hi; r <= hi+2; r++) { const v = String((aoa[r]||[])[i] ?? "").trim();
+          if (/^\d{1,2}$/.test(v) && +v >= 1 && +v <= 31) return ymByCol[i] + "-" + v.padStart(2,"0"); } return null; };
+      const dateCols = [...Array(width).keys()].map(i => [i, dayDate(i) || headerDate(H[i], C) || headerDate((aoa[hi+1]||[])[i], C)])
+        .filter(x => x[1] && x[0] !== ni);
       const body = aoa.slice(hi+1);
       if (di >= 0 && si >= 0 && dateCols.length < 3) {           // 세로형
         mode = "세로형";
@@ -1490,7 +1499,7 @@ async function importHrdAttendance(file, C, E, tn){
           if (!n || !d || !st) return; const es = byName[n]; if (!es) { unknownNames.add(n); return; } if (es.length === 1) found.push({e: es[0], d, st}); });
       } else if (dateCols.length) {                               // 가로형
         mode = "가로형";
-        body.forEach(r => { const n = String(r?.[ni]??"").replace(/\s/g,""); if (!n || /합계|계$/.test(n)) return; const es = byName[n];
+        body.forEach(r => { const n = String(r?.[ni]??"").replace(/\s/g,""); if (!n || /합계|계$|^(성명|이름|훈련생명)$/.test(n)) return; const es = byName[n];
           if (!es) { if (/[가-힣]{2,}/.test(n)) unknownNames.add(n); return; }
           dateCols.forEach(([i, d]) => { const st = attNorm(r?.[i]); if (st && es.length === 1) found.push({e: es[0], d, st}); }); });
       }
