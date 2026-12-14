@@ -310,6 +310,7 @@ async function boot(){
 
 function buildNav(){
   const items = [["#/today","🏠","오늘 할 일"],["#/trainees","👥","훈련생"],["#/courses","📚","과정"]];
+  if (isOffice() || ME.role==="auditor") items.push(["#/stats","📊","성과·통계"]);
   if (isOffice()) items.push(["#/import","📥","자료 올리기"]);
   if (isOffice()) items.push(["#/forms","📝","설정(서류·평가·알림)"]);
   if (isOwner()) items.push(["#/settings","⚙️","사용자·강사"]);
@@ -339,6 +340,7 @@ async function route(){
     else if (page === "att" && id) await pageAttendance(id);
     else if (page === "eval" && id) await pageEval(id);
     else if (page === "trainees") await pageTrainees();
+    else if (page === "stats" && (isOffice() || ME.role==="auditor")) await pageStats();
     else await pageToday();
   } catch(e){ main.innerHTML = `<div class="card"><b>문제가 생겼습니다.</b><p class="err">${esc(e.message)}</p></div>`; }
 }
@@ -459,6 +461,7 @@ async function pageTrainee(id){
           <td>${a.done_at?`<span class="tag ok">${fmtDate(a.done_at)} 완료</span> <span class="small">${esc(a.result||"")}</span>`:(isOffice()?`<button class="btn sm" onclick="doAftercare('${a.id}','${a.enrollment_id}',${a.seq},'${T.id}')">상담 기록</button>`:"")}</td></tr>`).join("")}
         </tbody></table></div>`:""}
 
+      <div id="outCard"></div>
       <div id="trainCard"></div>
       <div id="docsCard"></div>
       ${S.length?`<div class="card"><h3>개강 설문 응답</h3>
@@ -497,6 +500,7 @@ async function pageTrainee(id){
 
   if (isOffice() || ME.role === "auditor") loadDocsCard(T.id, E);
   loadTrainCard(T.id, E);
+  loadOutcomeCard(T.id, E);
   if ($("#editT")) $("#editT").onclick = () => editTrainee(T.id);
   if ($("#addEnr")) $("#addEnr").onclick = () => addEnrollment(T.id);
   if ($("#addC")) $("#addC").onclick = () => editConsult(null, T.id, {enrollments:E});
@@ -510,8 +514,9 @@ async function changeStatus(enrId, status, endDate){
     patch.status_reason = reason;
   }
   if (status === "수료") patch.completed_at = endDate || today();
-  try { await must(sb.from("enrollments").update(patch).eq("id", enrId));
-    toast(status === "수료" ? "수료 처리했습니다. 사후상담 1~6차 일정이 만들어졌습니다." : "상태를 바꿨습니다."); route(); }
+  try { const r = await must(sb.from("enrollments").update(patch).eq("id", enrId).select("trainee_id").single());
+    toast(status === "수료" ? "수료 처리했습니다. 사후상담 1~6차 일정이 만들어졌습니다." : "상태를 바꿨습니다."); await route();
+    if (status === "조기취업" && confirm("조기취업한 회사 정보를 지금 입력할까요? (취업률에 들어가려면 필요합니다)")) editEmployment(enrId, r.data.trainee_id, null, {found_by:"훈련생 연락"}); }
   catch(e){ toast(e.message); }
 }
 
@@ -561,7 +566,8 @@ async function editConsult(id, traineeId, ctx={}){
     <div class="field"><label>상담 내용 *</label><textarea id="f_content" style="min-height:140px">${esc(C.content||"")}</textarea></div>
     <div class="grid2"><div class="field"><label>결과·조치</label><input id="f_result" value="${esc(C.result||"")}"></div>
       <div class="field"><label>다음 연락일</label><input id="f_next" type="date" value="${esc(C.next_date||"")}"></div></div>
-    <p class="small muted">상담자: ${esc(ME.name)} — 상담자 서명은 3단계(전자서명)에서 추가됩니다.</p>`, {
+    ${ctx.aftercareId?`<div class="field" style="background:#f0f7f2;padding:8px 10px;border-radius:8px"><label style="font-weight:500;display:flex;gap:6px;align-items:center"><input type="checkbox" id="f_emp" style="width:auto"> 이번 상담에서 취업한 것을 확인했습니다 → 저장 후 취업 기록 입력</label></div>`:""}
+    <p class="small muted">상담자: ${esc(ME.name)}</p>`, {
     onOk: async () => {
       const at = val("f_at");
       const row = {kind: val("f_kind"), consulted_at: at ? new Date(at + ":00+09:00").toISOString() : new Date().toISOString(),
@@ -573,7 +579,9 @@ async function editConsult(id, traineeId, ctx={}){
       else saved = (await must(sb.from("consultations").insert({...row, academy_id: ACADEMY, trainee_id: traineeId,
         counselor_id: ME.id, counselor_name: ME.name, source: "lms"}).select("id").single())).data;
       if (ctx.aftercareId) await must(sb.from("aftercare").update({done_at: (at||today()).slice(0,10), consultation_id: saved.id, result: row.result}).eq("id", ctx.aftercareId));
-      toast("저장했습니다."); route();
+      const goEmp = ctx.aftercareId && $("#f_emp")?.checked && row.enrollment_id;
+      toast("저장했습니다."); await route();
+      if (goEmp) setTimeout(() => editEmployment(row.enrollment_id, traineeId, null, {found_by:"사후상담"}), 60);
     }});
 }
 function doAftercare(acId, enrId, seq, traineeId){ editConsult(null, traineeId, {kind:"사후상담", enrollment_id: enrId, aftercareId: acId}); }
@@ -625,17 +633,21 @@ async function loadCourses(){
 }
 
 async function pageCourse(id){
-  const [c, enr, subs, est] = await Promise.all([
+  const [c, enr, subs, est, out] = await Promise.all([
     sb.from("course_list").select("*").eq("id", id).maybeSingle(),
     sb.from("enrollments").select("*").eq("course_id", id),
     sb.from("intake_submissions").select("id,enrollment_id,submitted_at,score,total").eq("course_id", id),
     sb.from("enrollment_status").select("*").eq("course_id", id),
+    sb.from("outcome_status").select("*").eq("course_id", id),
   ]);
   if (c.error) throw new Error(korErr(c.error));
   if (!c.data) { $("#main").innerHTML = `<div class="card">이 과정을 볼 수 없습니다.</div>`; return; }
   const C = c.data, E = enr.data || [];
   const SUB = Object.fromEntries((subs.data||[]).map(x=>[x.enrollment_id, x]));
   const EST = Object.fromEntries((est.data||[]).map(x=>[x.enrollment_id, x]));
+  const OUT = Object.fromEntries((out.data||[]).map(x=>[x.enrollment_id, x]));
+  const OL = Object.values(OUT), oT = OL.filter(o=>o.target), oE = oT.filter(o=>o.employed), oW = oE.reduce((a,o)=>a + +o.weight, 0);
+  const showOut = OL.some(o => ["수료","조기취업"].includes(o.status));
   const ids = E.map(e=>e.trainee_id);
   const tv = ids.length ? (await sb.from("trainee_view").select("id,name,phone,birth").in("id", ids)).data || [] : [];
   const tmap = Object.fromEntries(tv.map(t=>[t.id,t]));
@@ -653,18 +665,27 @@ async function pageCourse(id){
   </div>
   <div class="card"><h3>훈련 진행 <span class="row"><a class="btn sm pri" href="#/att/${C.id}">출결표 (HRD 엑셀 올리기)</a><a class="btn sm" href="#/eval/${C.id}">평가 점수</a></span></h3>
     ${riskSummary(Object.values(EST), tmap)}</div>
+  ${showOut ? `<div class="card"><h3>수료·취업 성과 <span class="muted small">수료 후 6개월 안 취업 인정 · ${fmtDate(OL[0]?.deadline)}까지</span></h3>
+    <div class="row" style="gap:18px">
+      <div><b style="font-size:20px">${pct(oE.length, oT.length)}</b> <span class="small muted">취업률 (${oE.length}/${oT.length}명)</span></div>
+      <div><b style="font-size:20px">${pct(oW, oT.length)}</b> <span class="small muted">가중 취업률</span></div>
+      <div><b>${OL.filter(o=>o.proof_pending).length}</b> <span class="small muted">고용센터 승인 대기</span></div>
+      <div><b>${OL.filter(o=>o.exclude_reason).length}</b> <span class="small muted">취업률 제외</span></div>
+      <div><b>${OL.filter(o=>o.hrd_survey_done).length}/${OL.filter(o=>["수료","조기취업"].includes(o.status)).length}</b> <span class="small muted">HRD 만족도 응답</span></div>
+    </div><div class="small muted" style="margin-top:6px">취업 기록·제외 사유·만족도 응답은 훈련생 이름을 눌러 '수료·취업' 칸에서 입력합니다.</div></div>` : ""}
   ${intakeCard(C, E.length, Object.keys(SUB).length)}
   ${isOffice() && pendingN ? `<div class="card" style="background:#fffaf0;border-color:#f3dfb4"><div class="row" style="justify-content:space-between">
      <div><b>종강했지만 수료 확인 전인 사람이 ${pendingN}명</b><div class="small muted">중도탈락·조기취업자는 먼저 상태를 바꾸고, 나머지를 한꺼번에 수료 처리하세요. 수료 처리하면 사후상담 1~6차 일정이 자동으로 생깁니다.</div></div>
      <button class="btn pri" id="bulkDone">나머지 ${pendingN}명 수료 처리</button></div></div>`:""}
-  <div class="tablewrap"><table class="t"><thead><tr><th>이름</th><th>연락처</th><th class="hide-m">생년월일</th><th>상태</th><th>출결</th><th>개강 서류</th><th class="hide-m">연강</th><th class="hide-m">메모</th></tr></thead><tbody>
+  <div class="tablewrap"><table class="t"><thead><tr><th>이름</th><th>연락처</th><th class="hide-m">생년월일</th><th>상태</th><th>출결</th><th>개강 서류</th>${showOut?"<th>취업</th>":""}<th class="hide-m">연강</th><th class="hide-m">메모</th></tr></thead><tbody>
   ${E.length ? E.map(e => { const t = tmap[e.trainee_id] || {}; const sb_ = SUB[e.id]; return `<tr>
      <td><a href="#/trainee/${e.trainee_id}"><b>${esc(t.name||"")}</b></a></td><td>${esc(fmtPhone(t.phone))}</td><td class="hide-m small">${esc(t.birth||"")}</td>
      <td>${isOffice()?`<select class="inp" style="width:auto;padding:4px 6px" onchange="changeStatus('${e.id}', this.value, '${C.end_date||""}')">${opts(ENR_STATUS,e.status)}</select>`:statusTag(e.status)}</td>
      <td>${attCell(EST[e.id])}</td>
      <td>${sb_?`<span class="tag ok">제출</span>${sb_.total?` <span class="small">${sb_.score}/${sb_.total}점</span>`:""} ${isOffice()?`<a href="#" class="small" onclick="showDocs('${e.id}');return false">보기</a>`:""}`:'<span class="tag warn">미제출</span>'}</td>
+     ${showOut?`<td>${empTag(OUT[e.id])}</td>`:""}
      <td class="hide-m small">${esc([e.carryover,e.carryover_course].filter(Boolean).join(" · "))}</td><td class="hide-m small muted">${esc(e.status_reason||e.memo||"")}</td></tr>`}).join("")
-     : `<tr><td colspan="8" class="empty">수강생이 없습니다.</td></tr>`}
+     : `<tr><td colspan="9" class="empty">수강생이 없습니다.</td></tr>`}
   </tbody></table></div>
   ${C.memo?`<div class="card" style="margin-top:16px"><h3>메모</h3><div style="white-space:pre-wrap">${esc(C.memo)}</div></div>`:""}`;
   if ($("#editC")) $("#editC").onclick = () => editCourse(id);
@@ -1080,6 +1101,10 @@ async function pageForms(){
     <dt>출석률</dt><dd>수료 기준(보통 80%) + ${ST.risk_rate_margin??5}%p 이하로 떨어지면 알림</dd>
     <dt>지각·조퇴·외출</dt><dd>${ST.risk_late_count??3}회 이상이면 알림</dd>
     <dt>평가 점수</dt><dd>평가마다 정한 기준 점수 미만이면 '학습부진' (재평가 통과 시 해제)</dd></dl></div>
+  <div class="card"><h3>취업률 계산 기준 ${isOwner()?'<button class="btn sm" id="wtEdit">수정</button>':""}</h3>
+    <dl class="kv"><dt>취업 인정 기간</dt><dd>수료(종강) 후 ${ST.emp_months??6}개월 안 취업</dd>
+    <dt>가중치</dt><dd>고용보험 가입 ${ST.w_insured??1} · 미가입(고용센터 승인) ${ST.w_uninsured??0.5} · 만 ${ST.special_age??40}세 이상·국취1유형·특정계층 ${ST.w_special??1.3}</dd>
+    <dt>고용센터 승인 마감</dt><dd>매년 ${esc(ST.approval_deadline||"07-31")} (해마다 공고 확인 후 바꿔 주세요)</dd></dl></div>
   <div class="card"><h3>전자서명 서류 <span class="muted small">원장만 수정 · 고치면 판(버전)이 올라가고, 이미 서명한 서류는 그때 문구 그대로 남습니다</span></h3>
     <table class="t"><thead><tr><th>순서</th><th>서류</th><th>확인 항목</th><th>판</th><th>사용</th><th></th></tr></thead><tbody>
     ${T.map(d=>`<tr><td>${d.sort}</td><td><b>${esc(d.title)}</b></td><td>${(d.items||[]).length}개</td><td>${d.version}</td><td>${d.active?'<span class="tag ok">사용</span>':'<span class="tag">끔</span>'}</td>
@@ -1094,6 +1119,15 @@ async function pageForms(){
       <div class="field"><label>첫 화면 안내문</label><textarea id="s_notice">${esc(ST.intake_notice||"")}</textarea></div>`, {
       onOk: async () => { await must(sb.from("academy_settings").update({kakao_channel_url: val("s_kakao"), intake_notice: val("s_notice")}).eq("academy_id", ACADEMY)); route(); }});
   $("#asNew").onclick = () => editAsmt(null);
+  if ($("#wtEdit")) $("#wtEdit").onclick = () => modal("취업률 계산 기준", `
+      <div class="grid3"><div class="field"><label>인정 기간 (개월)</label><input id="wt0" type="number" value="${ST.emp_months??6}"></div>
+      <div class="field"><label>1.3 적용 나이 (만)</label><input id="wt4" type="number" value="${ST.special_age??40}"></div>
+      <div class="field"><label>승인 마감 (월-일)</label><input id="wt5" value="${esc(ST.approval_deadline||"07-31")}"></div></div>
+      <div class="grid3"><div class="field"><label>고용보험 가입</label><input id="wt1" type="number" step="0.1" value="${ST.w_insured??1}"></div>
+      <div class="field"><label>미가입(승인)</label><input id="wt2" type="number" step="0.1" value="${ST.w_uninsured??0.5}"></div>
+      <div class="field"><label>특정계층</label><input id="wt3" type="number" step="0.1" value="${ST.w_special??1.3}"></div></div>`, {
+      onOk: async () => { await must(sb.from("academy_settings").update({emp_months: +val("wt0")||6, w_insured: +val("wt1")||1, w_uninsured: +val("wt2")||0.5,
+        w_special: +val("wt3")||1.3, special_age: +val("wt4")||40, approval_deadline: val("wt5")||"07-31"}).eq("academy_id", ACADEMY)); route(); }});
   if ($("#rkEdit")) $("#rkEdit").onclick = () => modal("위험 알림 기준", `
       <div class="grid3"><div class="field"><label>연속 결석 (일)</label><input id="rk1" type="number" value="${ST.risk_absent_streak??2}"></div>
       <div class="field"><label>수료 기준 + 몇 %p 이하</label><input id="rk2" type="number" value="${ST.risk_rate_margin??5}"></div>
@@ -1353,7 +1387,9 @@ function riskSummary(list, tmap){
 }
 
 /* ---------- 오늘 할 일 ---------- */
+let TODAY_ST = {};
 async function pageToday(){
+  if (isOffice() && !TODAY_ST.academy_id) TODAY_ST = (await sb.from("academy_settings").select("approval_deadline,academy_id").maybeSingle()).data || {};
   const t0 = today(), d = n => new Date(Date.now() + 9*3600e3 + n*864e5).toISOString().slice(0,10);
   const office = isOffice() || ME.role === "auditor";
   const [risk, running, starting, ac, nx, pend] = await Promise.all([
@@ -1364,8 +1400,16 @@ async function pageToday(){
     office ? sb.from("consultations").select("id,trainee_id,next_date,kind,content").gte("next_date", d(-7)).lte("next_date", t0).order("next_date").limit(200) : Promise.resolve({data:[]}),
     office ? sb.from("enrollment_status").select("course_id,course_name,round,end_date").eq("status","종강(확인전)").gte("end_date", d(-90)) : Promise.resolve({data:[]}),
   ]);
+  const [ckq, prq, dlq, exq] = office ? await Promise.all([
+    sb.from("employment_checks").select("id,month,due_date,employments(trainee_id,company)").is("done_at", null).lte("due_date", d(3)).order("due_date").limit(200),
+    sb.from("employments").select("id,enrollment_id,trainee_id,company,hired_on,proof_status").eq("insured", false).in("proof_status", ["서류 준비","고용센터 제출","반려"]).order("hired_on").limit(200),
+    sb.from("outcome_status").select("enrollment_id,trainee_id,course_name,round,deadline").eq("target", true).eq("employed", false).eq("proof_pending", false).gte("deadline", t0).lte("deadline", d(30)).order("deadline").limit(200),
+    sb.from("outcome_status").select("enrollment_id,trainee_id,course_name,round,exclude_reason").not("exclude_reason","is",null).eq("exclude_reported", false).limit(200),
+  ]) : [{data:[]},{data:[]},{data:[]},{data:[]}];
+  const CK = ckq.data||[], PR = prq.data||[], DL = dlq.data||[], EX = exq.data||[];
   const R = risk.data||[], AC = ac.data||[], NX = nx.data||[];
-  const ids = [...new Set([...R.map(x=>x.trainee_id), ...AC.map(x=>x.enrollments?.trainee_id), ...NX.map(x=>x.trainee_id)].filter(Boolean))];
+  const ids = [...new Set([...R.map(x=>x.trainee_id), ...AC.map(x=>x.enrollments?.trainee_id), ...NX.map(x=>x.trainee_id),
+    ...CK.map(x=>x.employments?.trainee_id), ...PR.map(x=>x.trainee_id), ...DL.map(x=>x.trainee_id), ...EX.map(x=>x.trainee_id)].filter(Boolean))];
   const tv = ids.length ? (await sb.from("trainee_view").select("id,name,phone").in("id", ids.slice(0, 900))).data || [] : [];
   const tn = Object.fromEntries(tv.map(t=>[t.id,t]));
   const nm = id => `<a href="#/trainee/${id}"><b>${esc(tn[id]?.name||"")}</b></a> <span class="small muted" style="white-space:nowrap">${esc(fmtPhone(tn[id]?.phone))}</span>`;
@@ -1379,6 +1423,10 @@ async function pageToday(){
   <div class="grid2"><div>
     ${sec("🚨 출결·학습 관리가 필요한 훈련생", R.length, R.length ? `<table class="t">${R.map(s=>`<tr><td>${nm(s.trainee_id)}<div class="small muted">${esc(s.course_name)} ${esc(s.round||"")}</div></td><td>${riskTags(s)}</td><td><a class="btn sm" href="#/trainee/${s.trainee_id}">상담 기록</a></td></tr>`).join("")}</table>` : empty("지금은 위험 표시된 훈련생이 없습니다. (출결표에 기록이 있어야 판정됩니다)"), R.length?"bad":"ok")}
     ${office ? sec("📞 사후상담 확인할 사람", AC.length, AC.length ? `<table class="t">${AC.map(a=>`<tr><td>${nm(a.enrollments?.trainee_id)}<div class="small muted">${esc(a.enrollments?.courses?.name||"")} ${esc(a.enrollments?.courses?.round||"")}</div></td><td>${a.seq}차<br><span class="small ${a.due_date<t0?"":"muted"}" style="${a.due_date<t0?"color:var(--bad)":""}">${fmtDate(a.due_date)}</span></td><td><button class="btn sm" onclick="doAftercare('${a.id}','${a.enrollment_id}',${a.seq},'${a.enrollments?.trainee_id}')">기록</button></td></tr>`).join("")}</table>` : empty("오늘까지 확인할 사후상담이 없습니다."), AC.length?"warn":"ok") : ""}
+    ${office ? sec("💼 재직 확인할 취업자 (1·3·6개월)", CK.length, CK.length ? `<table class="t">${CK.map(c=>`<tr><td>${nm(c.employments?.trainee_id)}<div class="small muted">${esc(c.employments?.company||"")}</div></td><td>${c.month}개월<br><span class="small" style="${c.due_date<t0?"color:var(--bad)":""}">${fmtDate(c.due_date)}</span></td><td><button class="btn sm" onclick="doEmpCheck('${c.id}',${c.month},'${esc(c.employments?.company||"").replace(/'/g,"")}')">확인</button></td></tr>`).join("")}</table>` : empty("오늘까지 재직 확인할 사람이 없습니다."), CK.length?"warn":"ok") : ""}
+    ${office ? sec("⏳ 취업 인정 기간이 30일 안에 끝나는 미취업자", DL.length, DL.length ? `<table class="t">${DL.map(o=>`<tr><td>${nm(o.trainee_id)}<div class="small muted">${esc(o.course_name)} ${esc(o.round||"")}</div></td><td class="small"><b>${dday(o.deadline)}</b><br>${fmtDate(o.deadline)}</td></tr>`).join("")}</table>` : empty("30일 안에 기간이 끝나는 미취업자가 없습니다."), DL.length?"warn":"ok") : ""}
+    ${office ? sec("🧾 고용센터 승인이 필요한 취업 (고용보험 미가입)", PR.length, PR.length ? `<div class="small muted" style="margin-bottom:6px">HRD-Net 승인 마감(매년 ${esc(TODAY_ST.approval_deadline||"07-31")}) 전에 근로계약서·재직증명서·사업자등록증을 고용센터에 내야 합니다.</div><table class="t">${PR.map(p=>`<tr><td>${nm(p.trainee_id)}<div class="small muted">${esc(p.company)} · ${fmtDate(p.hired_on)} 입사</div></td><td><span class="tag ${p.proof_status==="반려"?"bad":"warn"}">${esc(p.proof_status)}</span></td><td><button class="btn sm" onclick="editEmployment('${p.enrollment_id}','${p.trainee_id}','${p.id}')">수정</button></td></tr>`).join("")}</table>` : empty("승인을 기다리는 취업이 없습니다.")) : ""}
+    ${office && EX.length ? sec("📮 HRD-Net에 제외 신고할 사람", EX.length, `<div class="small muted" style="margin-bottom:6px">진학·입대·질병 등은 HRD-Net에 신고해야 취업률에서 빠집니다. 신고 후 훈련생 화면에서 '신고함'을 체크하세요.</div><table class="t">${EX.map(o=>`<tr><td>${nm(o.trainee_id)}<div class="small muted">${esc(o.course_name)} ${esc(o.round||"")}</div></td><td><span class="tag">${esc(o.exclude_reason)}</span></td></tr>`).join("")}</table>`, "warn") : ""}
     ${office ? sec("🔁 다시 연락하기로 한 사람", NX1.length, NX1.length ? `<table class="t">${NX1.map(c=>`<tr><td>${nm(c.trainee_id)}<div class="small muted">${esc(c.kind)} · ${esc((c.content||"").slice(0,40))}</div></td><td class="small">${fmtDate(c.next_date)}</td></tr>`).join("")}</table>` : empty("최근 1주일 안에 다시 연락하기로 한 사람이 없습니다.")) : ""}
   </div><div>
     ${sec("📚 진행 중인 과정", (running.data||[]).length, (running.data||[]).length ? `<table class="t">${running.data.map(c=>`<tr><td><a href="#/course/${c.id}"><b>${esc(c.name)}</b></a> <span class="small muted">${esc(c.round||"")}</span><div class="small muted">${esc(c.shift||"")} · ${esc(c.instructor_name||"")} · ${c.n_total}명 · ~${fmtDate(c.end_date)}</div></td><td><a class="btn sm" href="#/att/${c.id}">출결표</a></td></tr>`).join("")}</table>` : empty("오늘 진행 중인 과정이 없습니다."))}
@@ -1612,6 +1660,159 @@ async function editCert(traineeId, id){
       if (!row.cert_name) throw new Error("자격증 이름을 적어 주세요.");
       if (id) await must(sb.from("certifications").update(row).eq("id", id)); else await must(sb.from("certifications").insert({...row, academy_id: ACADEMY, trainee_id: traineeId}));
       toast("저장했습니다."); route(); }});
+}
+
+/* =====================================================================
+   5단계: 수료·취업·사후관리
+   ===================================================================== */
+const EXCL = ["진학","입대","질병·부상(3주 이상)","임신·출산·육아","사망","해외 이주","기타"];
+const PROOF = ["서류 준비","고용센터 제출","승인","반려"];
+const FOUND_BY = ["사후상담","훈련생 연락","HRD 확인","기타"];
+const dday = d => { if(!d) return ""; const n = Math.round((new Date(d) - new Date(today()))/864e5); return n===0?"D-day":n>0?`D-${n}`:`D+${-n}`; };
+const pct = (a,b) => b ? (a*100/b).toFixed(1)+"%" : "-";
+function empTag(o){ if(!o) return "";
+  if (o.exclude_reason) return `<span class="tag">제외: ${esc(o.exclude_reason)}</span>`;
+  if (!["수료","조기취업"].includes(o.status)) return "";
+  if (o.employed) return `<span class="tag ok">취업 ${(+o.weight).toFixed(1)}</span>`;
+  if (o.proof_pending) return `<span class="tag warn">승인 대기</span>`;
+  if (o.deadline && o.deadline < today()) return `<span class="tag bad">미취업 (기간 끝)</span>`;
+  return `<span class="tag">미취업 ${dday(o.deadline)}</span>`; }
+
+async function editEmployment(enrId, traineeId, id, pre={}){
+  let X = {insured:true, hired_on: today(), found_by: pre.found_by||"사후상담", proof_status:"해당없음"};
+  if (id) X = (await must(sb.from("employments").select("*").eq("id", id).single())).data;
+  modal(id?"취업 기록 수정":"취업 기록 추가", `
+   <div class="grid2"><div class="field"><label>회사명 *</label><input id="em_c" value="${esc(X.company||"")}"></div>
+     <div class="field"><label>직종·하는 일</label><input id="em_j" value="${esc(X.job_title||"")}" placeholder="예: 경리·회계사무"></div></div>
+   <div class="grid3"><div class="field"><label>취업일(입사일) *</label><input id="em_d" type="date" value="${esc(X.hired_on||"")}"></div>
+     <div class="field"><label>고용보험 *</label><select id="em_i">${opts([["1","가입"],["0","미가입"]], X.insured?"1":"0")}</select></div>
+     <div class="field"><label>어떻게 알았나</label><select id="em_f">${opts(FOUND_BY, X.found_by, "")}</select></div></div>
+   <div id="em_box"><div class="grid3"><div class="field"><label>고용센터 증빙</label><select id="em_p">${opts(PROOF, X.proof_status==="해당없음"?"서류 준비":X.proof_status)}</select></div>
+     <div class="field"><label>승인일</label><input id="em_a" type="date" value="${esc(X.approved_on||"")}"></div><div></div></div>
+     <p class="small muted">고용보험 미가입 취업은 근로계약서·재직증명서·사업자등록증을 고용센터에 내서 승인받아야 취업으로 인정됩니다 (가중치 0.5).</p></div>
+   <div class="grid2"><div class="field"><label style="font-weight:500;display:flex;gap:6px;align-items:center"><input type="checkbox" id="em_s" style="width:auto" ${X.special_weight?"checked":""}> 가중치 1.3 대상으로 표시 (국취Ⅱ 특정계층 등)</label>
+     <div class="small muted">만 40세 이상·국취1유형은 표시하지 않아도 1.3이 자동 적용됩니다 (고용보험 가입자).</div></div>
+     <div class="field"><label>퇴사일 (그만둔 경우)</label><input id="em_l" type="date" value="${esc(X.left_on||"")}"></div></div>
+   <div class="field"><label>메모</label><input id="em_m" value="${esc(X.memo||"")}"></div>
+   ${id?`<p class="small"><a href="#" id="em_del" style="color:var(--bad)">이 취업 기록 지우기</a></p>`:""}`, {
+   onOk: async () => {
+     const ins = val("em_i") === "1";
+     const row = {company: val("em_c"), job_title: val("em_j"), hired_on: val("em_d"), insured: ins, found_by: val("em_f"),
+       special_weight: $("#em_s").checked, left_on: val("em_l"), memo: val("em_m"),
+       proof_status: ins ? "해당없음" : val("em_p"), approved_on: ins ? null : val("em_a")};
+     if (!row.company) throw new Error("회사명을 적어 주세요.");
+     if (!row.hired_on) throw new Error("취업일을 적어 주세요.");
+     if (!ins && row.proof_status === "승인" && !row.approved_on) row.approved_on = today();
+     if (id) await must(sb.from("employments").update(row).eq("id", id));
+     else await must(sb.from("employments").insert({...row, academy_id: ACADEMY, enrollment_id: enrId, trainee_id: traineeId}));
+     toast(ins && !id ? "저장했습니다. 1·3·6개월 재직 확인 일정이 만들어졌습니다." : "저장했습니다."); route(); }});
+  const sync = () => { $("#em_box").style.display = $("#em_i").value==="1" ? "none" : ""; };
+  $("#em_i").onchange = sync; sync();
+  if ($("#em_del")) $("#em_del").onclick = async ev => { ev.preventDefault(); if (!confirm("이 취업 기록을 지울까요?")) return;
+    try { await must(sb.from("employments").delete().eq("id", id)); $("#modalRoot").innerHTML = ""; toast("지웠습니다."); route(); } catch(e){ toast(e.message); } };
+}
+
+async function doEmpCheck(checkId, month, company){
+  modal(`${month}개월 재직 확인 · ${company}`, `
+    <div class="field"><label>지금도 다니고 있나요?</label><select id="ck_s">${opts([["1","네, 재직 중"],["0","아니요, 그만둠"]],"1")}</select></div>
+    <div class="grid2"><div class="field"><label>확인일</label><input id="ck_d" type="date" value="${today()}"></div>
+      <div class="field" id="ck_lbox" style="display:none"><label>퇴사일</label><input id="ck_l" type="date"></div></div>
+    <div class="field"><label>메모</label><input id="ck_m" placeholder="통화 내용 등"></div>`, {
+    onOk: async () => {
+      const still = val("ck_s") === "1";
+      const r = await must(sb.from("employment_checks").update({done_at: val("ck_d")||today(), still_employed: still, memo: val("ck_m")}).eq("id", checkId).select("employment_id").single());
+      if (!still && val("ck_l")) await must(sb.from("employments").update({left_on: val("ck_l")}).eq("id", r.data.employment_id));
+      toast("저장했습니다."); route(); }});
+  $("#ck_s").onchange = e => { $("#ck_lbox").style.display = e.target.value==="0" ? "" : "none"; };
+}
+
+async function setEnr(enrId, patch){ try { await must(sb.from("enrollments").update(patch).eq("id", enrId)); toast("저장했습니다."); } catch(e){ toast(e.message); route(); } }
+async function setExclude(enrId, reason){
+  await setEnr(enrId, reason ? {exclude_reason: reason} : {exclude_reason: null, exclude_reported: false}); route(); }
+
+async function loadOutcomeCard(traineeId, E){
+  const el = $("#outCard"); if (!el) return;
+  const eids = E.filter(e => ["수료","조기취업","종강(확인전)"].includes(e.status)).map(e=>e.id);
+  if (!eids.length) { el.innerHTML = ""; return; }
+  const office = isOffice();
+  const [os, em] = await Promise.all([
+    sb.from("outcome_status").select("*").in("enrollment_id", eids),
+    sb.from("employments").select("*").in("enrollment_id", eids).order("hired_on", {ascending:false}) ]);
+  const O = Object.fromEntries((os.data||[]).map(o=>[o.enrollment_id,o])), M = em.data||[];
+  const ck = (isOffice()||ME.role==="auditor") && M.length ? (await sb.from("employment_checks").select("*").in("employment_id", M.map(m=>m.id)).order("due_date")).data || [] : [];
+  el.innerHTML = `<div class="card"><h3>수료·취업 <span class="muted small">수료 후 6개월 안 취업만 취업률에 들어갑니다</span></h3>
+    ${eids.map(eid => { const o = O[eid] || {}; const e = E.find(x=>x.id===eid); const ms = M.filter(m=>m.enrollment_id===eid);
+      return `<div style="border-top:1px solid var(--line);padding:10px 0">
+        <div class="row" style="justify-content:space-between"><div><b>${esc(e.courses?.name||"")}</b> <span class="small muted">${esc(e.courses?.round||"")}</span> ${statusTag(e.status)} ${empTag(o)}</div>
+          ${office && e.status!=="종강(확인전)"?`<button class="btn sm" onclick="editEmployment('${eid}','${traineeId}',null)">+ 취업 기록</button>`:""}</div>
+        ${e.status==="종강(확인전)"?`<div class="small muted">수료 처리하면 취업 관리가 시작됩니다.</div>`:`<div class="small muted">취업 인정 기간: ${fmtDate(o.done_date)} ~ ${fmtDate(o.deadline)} ${!o.employed&&!o.exclude_reason&&o.deadline>=today()?`<b>(${dday(o.deadline)})</b>`:""}</div>`}
+        ${ms.map(m => { const cs = ck.filter(c=>c.employment_id===m.id);
+          return `<div style="background:#f7f9fc;border-radius:8px;padding:8px 10px;margin-top:6px">
+            <div><b>${esc(m.company)}</b> ${m.job_title?`· ${esc(m.job_title)}`:""} · ${fmtDate(m.hired_on)} 입사
+              ${m.insured?'<span class="tag ok">고용보험</span>':`<span class="tag ${m.proof_status==="승인"?"ok":m.proof_status==="반려"?"bad":"warn"}">미가입 · ${esc(m.proof_status)}</span>`}
+              ${m.left_on?`<span class="tag bad">${fmtDate(m.left_on)} 퇴사</span>`:""}
+              ${o.employment_id===m.id?`<span class="tag blue">취업률 반영 ${(+o.weight).toFixed(1)}${o.special?" (1.3 대상)":""}</span>`:(o.employment_id?"":'<span class="tag">인정 기간 밖</span>')}
+              ${office?`<a href="#" class="small" onclick="editEmployment('${eid}','${traineeId}','${m.id}');return false">수정</a>`:""}</div>
+            ${m.memo?`<div class="small muted">${esc(m.memo)}</div>`:""}
+            ${cs.length?`<div class="small" style="margin-top:4px">재직 확인: ${cs.map(c => c.done_at
+               ? `<span class="tag ${c.still_employed?"ok":"bad"}">${c.month}개월 ${c.still_employed?"재직":"퇴사"}</span>`
+               : `<span class="tag ${c.due_date<=today()?"warn":""}">${c.month}개월 ${fmtDate(c.due_date)}</span>${office&&c.due_date<=today()?` <a href="#" onclick="doEmpCheck('${c.id}',${c.month},'${esc(m.company).replace(/'/g,"")}');return false">확인</a>`:""}`).join(" ")}</div>`:""}
+          </div>`; }).join("")}
+        ${e.status!=="종강(확인전)"?`<div class="row small" style="margin-top:8px;gap:14px">
+          <span>취업률 제외: ${office?`<select class="inp" style="width:auto;padding:3px 6px" onchange="setExclude('${eid}', this.value)">${opts(EXCL, o.exclude_reason, "해당 없음")}</select>`:esc(o.exclude_reason||"해당 없음")}
+            ${o.exclude_reason?` <label><input type="checkbox" ${o.exclude_reported?"checked":""} ${office?"":"disabled"} onchange="setEnr('${eid}',{exclude_reported:this.checked})"> HRD-Net 신고함</label>`:""}</span>
+          <label><input type="checkbox" ${o.hrd_survey_done?"checked":""} ${office?"":"disabled"} onchange="setEnr('${eid}',{hrd_survey_done:this.checked})"> HRD 만족도 응답함</label></div>`:""}
+      </div>`; }).join("")}</div>`;
+}
+
+/* ---------- 성과·통계 ---------- */
+const SG = {year: String(new Date().getFullYear()), by: "course"};
+async function pageStats(){
+  const st = (await sb.from("academy_settings").select("*").maybeSingle()).data || {};
+  $("#main").innerHTML = `
+  <div class="top"><div><h2>성과·통계</h2><div class="muted small">종강일 기준 연도별 · 취업률 = 취업자 ÷ (수료+조기취업 − 제외) · 가중 취업률은 고용보험 ${st.w_insured??1} / 미가입 승인 ${st.w_uninsured??0.5} / 40세 이상·국취1유형 ${st.w_special??1.3}</div></div>
+    <button class="btn" id="sgX">엑셀로 내려받기</button></div>
+  <div class="card" style="padding:14px 16px"><div class="row">
+    <select class="inp" id="sgY" style="width:auto">${opts(["2027","2026","2025","2024"], SG.year)}</select>
+    <div class="tabs" id="sgB" style="margin:0">${[["course","과정별"],["inst","강사별"],["ncs","직종(NCS)별"],["type","사업별"],["month","종강월별"]].map(([k,l])=>`<button data-k="${k}" class="${SG.by===k?"on":""}">${l}</button>`).join("")}</div>
+  </div></div>
+  <div id="sgSum"></div><div class="tablewrap" id="sgT"><div class="empty">계산 중…</div></div>
+  <p class="small muted">· 수료 처리 전(종강 확인 전) 인원은 취업 대상에 들어가지 않습니다. 과정 화면에서 수료 처리를 먼저 해 주세요.<br>· 진행 중인 과정은 빠집니다. 취업률은 수료 후 6개월이 지나야 확정됩니다.</p>`;
+  $("#sgY").onchange = e => { SG.year = e.target.value; pageStats(); };
+  document.querySelectorAll("#sgB button").forEach(b => b.onclick = () => { SG.by = b.dataset.k; pageStats(); });
+  const y = SG.year;
+  const O = await fetchAll(() => sb.from("outcome_status").select("*").gte("end_date", `${y}-01-01`).lte("end_date", `${y}-12-31`).lte("end_date", today()));
+  const eids = new Set(O.map(o=>o.enrollment_id));
+  const CE = (await fetchAll(() => sb.from("certifications").select("enrollment_id,result").not("enrollment_id","is",null))).filter(c => eids.has(c.enrollment_id));
+  const instName = id => INSTRUCTORS.find(i=>i.id===id)?.name || "미정";
+  const keyOf = o => SG.by==="course" ? [o.course_id, `${o.course_name} ${o.round||""}`] : SG.by==="inst" ? [o.instructor_id||"-", instName(o.instructor_id)]
+    : SG.by==="ncs" ? [o.ncs_code||"-", o.ncs_code||"코드 없음"] : SG.by==="type" ? [o.program_type, o.program_type] : [String(o.end_date).slice(0,7), String(o.end_date).slice(0,7)];
+  const G = {};
+  const blank = () => ({n:0, done:0, early:0, drop:0, pend:0, excl:0, target:0, emp:0, w:0, proof:0, survey:0, cpass:0, ctry:0, courses:new Set(), end:""});
+  const add = (g, o) => { g.n++; g.courses.add(o.course_id); if (o.end_date > g.end) g.end = o.end_date;
+    if (o.status==="수료") g.done++; if (o.status==="조기취업") g.early++; if (o.status==="중도탈락") g.drop++; if (o.status==="종강(확인전)") g.pend++;
+    if (o.exclude_reason) g.excl++; if (o.target) { g.target++; if (o.employed) { g.emp++; g.w += +o.weight; } if (o.proof_pending) g.proof++; }
+    if (o.hrd_survey_done) g.survey++; };
+  const ALL = blank();
+  O.forEach(o => { const [k, l] = keyOf(o); (G[k] = G[k] || {...blank(), label: l}); add(G[k], o); add(ALL, o); });
+  const ce = {}; CE.forEach(c => { ce[c.enrollment_id] = ce[c.enrollment_id] || []; ce[c.enrollment_id].push(c.result); });
+  O.forEach(o => { const r = ce[o.enrollment_id]; if (!r) return; const [k] = keyOf(o); const tried = r.some(x=>x==="합격"||x==="불합격"), ok = r.includes("합격");
+    if (tried) { G[k].ctry++; ALL.ctry++; } if (ok) { G[k].cpass++; ALL.cpass++; } });
+  const rows = Object.values(G).sort((a,b) => SG.by==="course"||SG.by==="month" ? String(b.end).localeCompare(String(a.end)) : b.n - a.n);
+  const COLS = ["구분","과정 수","인원","수료","조기취업","중도탈락","수료 확인 전","제외","취업 대상","취업자","취업률","가중 취업률","승인 대기","중도탈락률","자격증 합격률","HRD 만족도 응답"];
+  const line = g => [g.label, g.courses.size, g.n, g.done, g.early, g.drop, g.pend, g.excl, g.target, g.emp, pct(g.emp,g.target), pct(g.w,g.target), g.proof, pct(g.drop,g.n), g.ctry?`${pct(g.cpass,g.ctry)} (${g.cpass}/${g.ctry})`:"-", `${g.survey}/${g.done+g.early}`];
+  ALL.label = "합계";
+  $("#sgSum").innerHTML = `<div class="grid3" style="margin-bottom:16px">
+    <div class="stat"><b>${pct(ALL.emp, ALL.target)}</b><span>취업률 (${ALL.emp}/${ALL.target}명) · 가중 ${pct(ALL.w, ALL.target)}</span></div>
+    <div class="stat"><b>${pct(ALL.done+ALL.early, ALL.n)}</b><span>수료율 (조기취업 포함) · 중도탈락 ${pct(ALL.drop, ALL.n)}</span></div>
+    <div class="stat"><b>${ALL.ctry?pct(ALL.cpass, ALL.ctry):"-"}</b><span>자격증 합격률 (응시자 ${ALL.ctry}명 중 ${ALL.cpass}명)</span></div></div>`;
+  $("#sgT").innerHTML = O.length ? `<table class="t"><thead><tr>${COLS.map((c,i)=>`<th class="${[1,4,6,7,12,13,15].includes(i)?"hide-m":""}">${c}</th>`).join("")}</tr></thead><tbody>
+    ${[...rows, ALL].map(g => `<tr ${g===ALL?'style="font-weight:700;background:#f7f9fc"':""}>${line(g).map((v,i)=>`<td class="${[1,4,6,7,12,13,15].includes(i)?"hide-m":""} ${i?"small":""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+    : `<div class="empty">${y}년에 종강한 과정이 없습니다.</div>`;
+  $("#sgX").onclick = () => {
+    const ws = XLSX.utils.aoa_to_sheet([COLS, ...rows.map(line), line(ALL)]);
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "성과");
+    XLSX.writeFile(wb, `성과통계_${y}_${{course:"과정별",inst:"강사별",ncs:"직종별",type:"사업별",month:"월별"}[SG.by]}.xlsx`); };
 }
 
 boot();
