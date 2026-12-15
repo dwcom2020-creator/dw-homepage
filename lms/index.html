@@ -1787,11 +1787,16 @@ async function pageStats(){
     <div class="tabs" id="sgB" style="margin:0">${[["course","과정별"],["inst","강사별"],["ncs","직종(NCS)별"],["type","사업별"],["month","종강월별"]].map(([k,l])=>`<button data-k="${k}" class="${SG.by===k?"on":""}">${l}</button>`).join("")}</div>
   </div></div>
   <div id="sgSum"></div><div class="tablewrap" id="sgT"><div class="empty">계산 중…</div></div>
+  <p class="small muted" id="sgSrc"></p>
   <p class="small muted">· 수료 처리 전(종강 확인 전) 인원은 취업 대상에 들어가지 않습니다. 과정 화면에서 수료 처리를 먼저 해 주세요.<br>· 진행 중인 과정은 빠집니다. 취업률은 수료 후 6개월이 지나야 확정됩니다.</p>`;
   $("#sgY").onchange = e => { SG.year = e.target.value; pageStats(); };
   document.querySelectorAll("#sgB button").forEach(b => b.onclick = () => { SG.by = b.dataset.k; pageStats(); });
   const y = SG.year;
-  const O = await fetchAll(() => sb.from("outcome_status").select("*").gte("end_date", `${y}-01-01`).lte("end_date", `${y}-12-31`).lte("end_date", today()));
+  const O0 = await fetchAll(() => sb.from("outcome_status").select("*").gte("end_date", `${y}-01-01`).lte("end_date", `${y}-12-31`).lte("end_date", today()));
+  // HRD 명단을 올린 과정은 HRD 명단에 있는 사람만 셈 (LMS에만 있는 신청자·취소자는 뺌)
+  const hrdCourses = new Set(O0.filter(o => o.hrd_synced_at).map(o => o.course_id));
+  const O = O0.filter(o => !hrdCourses.has(o.course_id) || o.hrd_synced_at);
+  const nOff = O0.length - O.length, nHrdC = hrdCourses.size, nAllC = new Set(O0.map(o=>o.course_id)).size;
   const eids = new Set(O.map(o=>o.enrollment_id));
   const CE = (await fetchAll(() => sb.from("certifications").select("enrollment_id,result").not("enrollment_id","is",null))).filter(c => eids.has(c.enrollment_id));
   const instName = id => INSTRUCTORS.find(i=>i.id===id)?.name || "미정";
@@ -1816,6 +1821,7 @@ async function pageStats(){
   const COLS = ["구분","과정 수","인원","수료","조기취업","중도탈락","수료 확인 전","제외 (근로자 포함)","취업 대상","취업자","취업률","가중 취업률","승인 대기","중도탈락률","자격증 합격률","HRD 만족도 응답","수료율"];
   const line = g => [g.label, g.courses.size, g.n, g.done, g.early, g.drop, g.pend, g.worker ? `${g.excl+g.worker} (근로자 ${g.worker})` : g.excl, g.target, g.emp, pct(g.emp,g.target), pct(g.w,g.target), g.proof, pct(g.cdrop,g.cn), g.ctry?`${pct(g.cpass,g.ctry)} (${g.cpass}/${g.ctry})`:"-", `${g.survey}/${g.done+g.early}`, pct(g.cd,g.cn)];
   ALL.label = "합계";
+  $("#sgSrc").innerHTML = `<b>자료 기준:</b> ${y}년 종강 과정 ${nAllC}개 중 <b>${nHrdC}개는 HRD-Net 자료</b>(수료·중도탈락·취업 모두 HRD 판정)${nAllC>nHrdC?`, 나머지 ${nAllC-nHrdC}개는 기존 관리리스트·LMS 입력 자료`:""}입니다.${nOff?` HRD 명단에 없는 LMS 신청자 ${nOff}명은 뺐습니다.`:""}`;
   $("#sgSum").innerHTML = `<div class="grid3" style="margin-bottom:16px">
     <div class="stat"><b>${pct(ALL.emp, ALL.target)}</b><span>취업률 (${ALL.emp}/${ALL.target}명) · 가중 ${pct(ALL.w, ALL.target)}</span></div>
     <div class="stat"><b>${pct(ALL.cd, ALL.cn)}</b><span>수료율 (조기취업 포함, 제외자 빼고) · 중도탈락 ${pct(ALL.cdrop, ALL.cn)}</span></div>
