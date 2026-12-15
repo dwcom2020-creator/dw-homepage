@@ -1110,6 +1110,7 @@ async function pageForms(){
   <div class="card"><h3>취업률 계산 기준 ${isOwner()?'<button class="btn sm" id="wtEdit">수정</button>':""}</h3>
     <dl class="kv"><dt>취업 인정 기간</dt><dd>수료(종강) 후 ${ST.emp_months??6}개월 안 취업</dd>
     <dt>가중치</dt><dd>고용보험 가입 ${ST.w_insured??1} · 미가입(고용센터 승인) ${ST.w_uninsured??0.5} · 만 ${ST.special_age??40}세 이상·국취1유형·특정계층 ${ST.w_special??1.3}</dd>
+    <dt>조기취업 인정</dt><dd>HRD 출석률 ${ST.early_att_min??70}% 이상일 때만 수료·취업으로 셈</dd>
     <dt>고용센터 승인 마감</dt><dd>매년 ${esc(ST.approval_deadline||"07-31")} (해마다 공고 확인 후 바꿔 주세요)</dd></dl></div>
   <div class="card"><h3>전자서명 서류 <span class="muted small">원장만 수정 · 고치면 판(버전)이 올라가고, 이미 서명한 서류는 그때 문구 그대로 남습니다</span></h3>
     <table class="t"><thead><tr><th>순서</th><th>서류</th><th>확인 항목</th><th>판</th><th>사용</th><th></th></tr></thead><tbody>
@@ -1129,11 +1130,12 @@ async function pageForms(){
       <div class="grid3"><div class="field"><label>인정 기간 (개월)</label><input id="wt0" type="number" value="${ST.emp_months??6}"></div>
       <div class="field"><label>1.3 적용 나이 (만)</label><input id="wt4" type="number" value="${ST.special_age??40}"></div>
       <div class="field"><label>승인 마감 (월-일)</label><input id="wt5" value="${esc(ST.approval_deadline||"07-31")}"></div></div>
+      <div class="grid3"><div class="field"><label>조기취업 인정 출석률 (%)</label><input id="wt6" type="number" value="${ST.early_att_min??70}"></div></div>
       <div class="grid3"><div class="field"><label>고용보험 가입</label><input id="wt1" type="number" step="0.1" value="${ST.w_insured??1}"></div>
       <div class="field"><label>미가입(승인)</label><input id="wt2" type="number" step="0.1" value="${ST.w_uninsured??0.5}"></div>
       <div class="field"><label>특정계층</label><input id="wt3" type="number" step="0.1" value="${ST.w_special??1.3}"></div></div>`, {
       onOk: async () => { await must(sb.from("academy_settings").update({emp_months: +val("wt0")||6, w_insured: +val("wt1")||1, w_uninsured: +val("wt2")||0.5,
-        w_special: +val("wt3")||1.3, special_age: +val("wt4")||40, approval_deadline: val("wt5")||"07-31"}).eq("academy_id", ACADEMY)); route(); }});
+        w_special: +val("wt3")||1.3, special_age: +val("wt4")||40, approval_deadline: val("wt5")||"07-31", early_att_min: +val("wt6")||70}).eq("academy_id", ACADEMY)); route(); }});
   if ($("#rkEdit")) $("#rkEdit").onclick = () => modal("위험 알림 기준", `
       <div class="grid3"><div class="field"><label>연속 결석 (일)</label><input id="rk1" type="number" value="${ST.risk_absent_streak??2}"></div>
       <div class="field"><label>수료 기준 + 몇 %p 이하</label><input id="rk2" type="number" value="${ST.risk_rate_margin??5}"></div>
@@ -1679,6 +1681,7 @@ const pct = (a,b) => b ? (a*100/b).toFixed(1)+"%" : "-";
 function empTag(o){ if(!o) return "";
   if (o.exclude_reason) return `<span class="tag">제외: ${esc(o.exclude_reason)}</span>`;
   if ((o.trainee_kind||"").startsWith("근로자") && ["수료","조기취업"].includes(o.status)) return `<span class="tag">근로자 · 취업률 제외</span>`;
+  if (o.status==="조기취업" && o.early_ok===false) return `<span class="tag bad">조기취업 인정 안 됨 (출석 ${o.att_pct}%)</span>`;
   if (!["수료","조기취업"].includes(o.status)) return "";
   if (o.employed) return `<span class="tag ok">취업 ${(+o.weight).toFixed(1)}</span>`;
   if (o.proof_pending) return `<span class="tag warn">승인 대기</span>`;
@@ -1777,7 +1780,7 @@ const SG = {year: String(new Date().getFullYear()), by: "course"};
 async function pageStats(){
   const st = (await sb.from("academy_settings").select("*").maybeSingle()).data || {};
   $("#main").innerHTML = `
-  <div class="top"><div><h2>성과·통계</h2><div class="muted small">종강일 기준 연도별 · 취업률 = 취업자 ÷ (수료+조기취업 − 제외자 − 근로자) · 가중 취업률은 고용보험 ${st.w_insured??1} / 미가입 승인 ${st.w_uninsured??0.5} / 40세 이상·국취1유형 ${st.w_special??1.3}</div></div>
+  <div class="top"><div><h2>성과·통계</h2><div class="muted small">종강일 기준 연도별 · 취업률 = 취업자 ÷ (수료+조기취업 − 제외자 − 근로자) · 조기취업은 출석률 ${st.early_att_min??70}% 이상만 인정 · 가중 취업률은 고용보험 ${st.w_insured??1} / 미가입 승인 ${st.w_uninsured??0.5} / 40세 이상·국취1유형 ${st.w_special??1.3}</div></div>
     <button class="btn" id="sgX">엑셀로 내려받기</button></div>
   <div class="card" style="padding:14px 16px"><div class="row">
     <select class="inp" id="sgY" style="width:auto">${opts(["2027","2026","2025","2024"], SG.year)}</select>
@@ -1800,7 +1803,7 @@ async function pageStats(){
   const G = {};
   const blank = () => ({n:0, cn:0, cd:0, cdrop:0, done:0, early:0, drop:0, pend:0, excl:0, worker:0, target:0, emp:0, w:0, proof:0, survey:0, cpass:0, ctry:0, courses:new Set(), end:""});
   const add = (g, o) => { g.n++; g.courses.add(o.course_id); if (o.end_date > g.end) g.end = o.end_date;
-    if (!o.exclude_reason) { g.cn++; if (["수료","조기취업"].includes(o.status)) g.cd++; if (o.status==="중도탈락") g.cdrop++; }
+    if (!o.exclude_reason) { g.cn++; if (o.status==="수료" || (o.status==="조기취업" && o.early_ok!==false)) g.cd++; if (o.status==="중도탈락") g.cdrop++; }
     if (o.status==="수료") g.done++; if (o.status==="조기취업") g.early++; if (o.status==="중도탈락") g.drop++; if (o.status==="종강(확인전)") g.pend++;
     if (o.exclude_reason) g.excl++; if ((o.trainee_kind||"").startsWith("근로자") && ["수료","조기취업"].includes(o.status)) g.worker++; if (o.target) { g.target++; if (o.employed) { g.emp++; g.w += +o.weight; } if (o.proof_pending) g.proof++; }
     if (o.hrd_survey_done) g.survey++; };
