@@ -1671,7 +1671,7 @@ async function editCert(traineeId, id){
 /* =====================================================================
    5단계: 수료·취업·사후관리
    ===================================================================== */
-const EXCL = ["진학","입대","질병·부상(3주 이상)","임신·출산·육아","사망","해외 이주","기타"];
+const EXCL = ["진학","입대","질병·부상(3주 이상)","임신·출산·육아","사망","해외 이주","기타","HRD 제외 확인"];
 const PROOF = ["서류 준비","고용센터 제출","승인","반려"];
 const FOUND_BY = ["사후상담","훈련생 연락","HRD 확인","기타"];
 const dday = d => { if(!d) return ""; const n = Math.round((new Date(d) - new Date(today()))/864e5); return n===0?"D-day":n>0?`D-${n}`:`D+${-n}`; };
@@ -1798,8 +1798,9 @@ async function pageStats(){
   const keyOf = o => SG.by==="course" ? [o.course_id, `${o.course_name} ${o.round||""}`] : SG.by==="inst" ? [o.instructor_id||"-", instName(o.instructor_id)]
     : SG.by==="ncs" ? [o.ncs_code||"-", ncsLabel(o.ncs_code)] : SG.by==="type" ? [o.program_type, o.program_type] : [String(o.end_date).slice(0,7), String(o.end_date).slice(0,7)];
   const G = {};
-  const blank = () => ({n:0, done:0, early:0, drop:0, pend:0, excl:0, worker:0, target:0, emp:0, w:0, proof:0, survey:0, cpass:0, ctry:0, courses:new Set(), end:""});
+  const blank = () => ({n:0, cn:0, cd:0, cdrop:0, done:0, early:0, drop:0, pend:0, excl:0, worker:0, target:0, emp:0, w:0, proof:0, survey:0, cpass:0, ctry:0, courses:new Set(), end:""});
   const add = (g, o) => { g.n++; g.courses.add(o.course_id); if (o.end_date > g.end) g.end = o.end_date;
+    if (!o.exclude_reason) { g.cn++; if (["수료","조기취업"].includes(o.status)) g.cd++; if (o.status==="중도탈락") g.cdrop++; }
     if (o.status==="수료") g.done++; if (o.status==="조기취업") g.early++; if (o.status==="중도탈락") g.drop++; if (o.status==="종강(확인전)") g.pend++;
     if (o.exclude_reason) g.excl++; if ((o.trainee_kind||"").startsWith("근로자") && ["수료","조기취업"].includes(o.status)) g.worker++; if (o.target) { g.target++; if (o.employed) { g.emp++; g.w += +o.weight; } if (o.proof_pending) g.proof++; }
     if (o.hrd_survey_done) g.survey++; };
@@ -1809,12 +1810,12 @@ async function pageStats(){
   O.forEach(o => { const r = ce[o.enrollment_id]; if (!r) return; const [k] = keyOf(o); const tried = r.some(x=>x==="합격"||x==="불합격"), ok = r.includes("합격");
     if (tried) { G[k].ctry++; ALL.ctry++; } if (ok) { G[k].cpass++; ALL.cpass++; } });
   const rows = Object.values(G).sort((a,b) => SG.by==="course"||SG.by==="month" ? String(b.end).localeCompare(String(a.end)) : b.n - a.n);
-  const COLS = ["구분","과정 수","인원","수료","조기취업","중도탈락","수료 확인 전","제외 (근로자 포함)","취업 대상","취업자","취업률","가중 취업률","승인 대기","중도탈락률","자격증 합격률","HRD 만족도 응답"];
-  const line = g => [g.label, g.courses.size, g.n, g.done, g.early, g.drop, g.pend, g.worker ? `${g.excl+g.worker} (근로자 ${g.worker})` : g.excl, g.target, g.emp, pct(g.emp,g.target), pct(g.w,g.target), g.proof, pct(g.drop,g.n), g.ctry?`${pct(g.cpass,g.ctry)} (${g.cpass}/${g.ctry})`:"-", `${g.survey}/${g.done+g.early}`];
+  const COLS = ["구분","과정 수","인원","수료","조기취업","중도탈락","수료 확인 전","제외 (근로자 포함)","취업 대상","취업자","취업률","가중 취업률","승인 대기","중도탈락률","자격증 합격률","HRD 만족도 응답","수료율"];
+  const line = g => [g.label, g.courses.size, g.n, g.done, g.early, g.drop, g.pend, g.worker ? `${g.excl+g.worker} (근로자 ${g.worker})` : g.excl, g.target, g.emp, pct(g.emp,g.target), pct(g.w,g.target), g.proof, pct(g.cdrop,g.cn), g.ctry?`${pct(g.cpass,g.ctry)} (${g.cpass}/${g.ctry})`:"-", `${g.survey}/${g.done+g.early}`, pct(g.cd,g.cn)];
   ALL.label = "합계";
   $("#sgSum").innerHTML = `<div class="grid3" style="margin-bottom:16px">
     <div class="stat"><b>${pct(ALL.emp, ALL.target)}</b><span>취업률 (${ALL.emp}/${ALL.target}명) · 가중 ${pct(ALL.w, ALL.target)}</span></div>
-    <div class="stat"><b>${pct(ALL.done+ALL.early, ALL.n)}</b><span>수료율 (조기취업 포함) · 중도탈락 ${pct(ALL.drop, ALL.n)}</span></div>
+    <div class="stat"><b>${pct(ALL.cd, ALL.cn)}</b><span>수료율 (조기취업 포함, 제외자 빼고) · 중도탈락 ${pct(ALL.cdrop, ALL.cn)}</span></div>
     <div class="stat"><b>${ALL.ctry?pct(ALL.cpass, ALL.ctry):"-"}</b><span>자격증 합격률 (응시자 ${ALL.ctry}명 중 ${ALL.cpass}명)</span></div></div>`;
   $("#sgT").innerHTML = O.length ? `<table class="t"><thead><tr>${COLS.map((c,i)=>`<th class="${[1,4,6,7,12,13,15].includes(i)?"hide-m":""}">${c}</th>`).join("")}</tr></thead><tbody>
     ${[...rows, ALL].map(g => `<tr ${g===ALL?'style="font-weight:700;background:#f7f9fc"':""}>${line(g).map((v,i)=>`<td class="${[1,4,6,7,12,13,15].includes(i)?"hide-m":""} ${i?"small":""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`
