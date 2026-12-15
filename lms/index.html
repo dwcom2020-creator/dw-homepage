@@ -199,7 +199,7 @@ const sb = supabase.createClient(CFG.url, CFG.key);
 
 const ROLE_KO = {owner:"원장", staff:"직원", teacher:"강사", auditor:"감독관(읽기전용)", pending:"승인 대기"};
 const PROGRAM_TYPES = ["국가기간·전략산업","산대특","새일센터 위탁","일반 내일배움카드","방학특강","기타"];
-const ENR_STATUS = ["수강예정","수강중","종강(확인전)","수료","중도탈락","조기취업"];
+const ENR_STATUS = ["수강예정","수강중","종강(확인전)","수료","중도탈락","조기취업","미등록"];
 const KINDS = ["훈련상담","취업상담","사후상담","고충상담","중도탈락방지","입학전상담","기타"];
 const METHODS = ["전화","문자","카톡","방문(대면)","수업 중 면담","기타"];
 
@@ -659,7 +659,7 @@ async function pageCourse(id){
     <div class="row" style="margin-top:4px"><span class="tag blue">${esc(C.program_type)}</span><span class="tag">${fmtDate(C.start_date)} ~ ${fmtDate(C.end_date)}</span>${C.shift?`<span class="tag">${esc(C.shift)}</span>`:""}<span class="tag">강사 ${esc(C.instructor_name||"미정")}</span></div></div>
     <div class="row">${isOffice()?`<button class="btn" id="editC">과정 정보 수정</button><button class="btn" id="addS">수강생 추가</button>`:""}</div></div>
   <div class="grid3" style="margin-bottom:16px">
-    <div class="stat"><b>${E.length}</b><span>전체 인원${C.capacity?` / 정원 ${C.capacity}`:""}${C.hrd_reg_count!=null?`<br>고용24 신청 ${C.hrd_reg_count}명${C.hrd_satisfaction?` · 만족도 ${C.hrd_satisfaction}`:""}`:""}</span></div>
+    <div class="stat"><b>${E.filter(e=>e.status!=="미등록").length}</b><span>전체 인원${E.some(e=>e.status==="미등록")?` (미등록 ${E.filter(e=>e.status==="미등록").length}명 제외)`:""}${C.capacity?` / 정원 ${C.capacity}`:""}${C.hrd_reg_count!=null?`<br>고용24 신청 ${C.hrd_reg_count}명${C.hrd_satisfaction?` · 만족도 ${C.hrd_satisfaction}`:""}`:""}</span></div>
     <div class="stat"><b>${E.filter(e=>e.status==="수료").length}</b><span>수료 (기준 출석률 ${C.completion_rate}%)</span></div>
     <div class="stat"><b>${E.filter(e=>e.status==="중도탈락").length} / ${E.filter(e=>e.status==="조기취업").length}</b><span>중도탈락 / 조기취업</span></div>
   </div>
@@ -1903,7 +1903,8 @@ async function importHrdEmp(files){
       out.innerHTML = `<div class="card" style="background:#f0f7f2;margin:0"><b>반영했습니다.</b><div class="small" style="margin-top:6px">
         과정 ${data.courses}개 (새로 만든 과정 ${data.courses_new}개) · 훈련생 ${data.people}명<br>
         상태가 바뀐 수강 ${data.status_changed}건 · 새 고용보험 취업 기록 <b>${data.emp_new}건</b><br>
-        LMS에 없던 수강 ${data.enrollments_new}건 추가 (그중 새 훈련생 카드 ${data.trainees_new}장, 연락처 없음)</div></div>`;
+        LMS에 없던 수강 ${data.enrollments_new}건 추가 (그중 새 훈련생 카드 ${data.trainees_new}장, 연락처 없음)<br>
+        HRD 명단에 없어 '미등록'으로 바꾼 수강 ${data.unregistered||0}건</div></div>`;
     };
   } catch(e){ out.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
 }
