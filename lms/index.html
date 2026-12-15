@@ -1791,8 +1791,11 @@ async function pageStats(){
   const eids = new Set(O.map(o=>o.enrollment_id));
   const CE = (await fetchAll(() => sb.from("certifications").select("enrollment_id,result").not("enrollment_id","is",null))).filter(c => eids.has(c.enrollment_id));
   const instName = id => INSTRUCTORS.find(i=>i.id===id)?.name || "미정";
+  const NCSN = {"02030201":"회계·감사","02020101":"총무","20010204":"DB엔지니어링","15010201":"기계요소설계","08030204":"광고콘텐츠제작","02040305":"물류기획"};
+  ((await sb.from("courses").select("ncs_code,ncs_name").not("ncs_name","is",null)).data||[]).forEach(c => { if (c.ncs_code) NCSN[c.ncs_code] = c.ncs_name; });
+  const ncsLabel = cd => cd ? `${NCSN[cd] || "직종명 미등록"} (${cd})` : "직종 코드 없음";
   const keyOf = o => SG.by==="course" ? [o.course_id, `${o.course_name} ${o.round||""}`] : SG.by==="inst" ? [o.instructor_id||"-", instName(o.instructor_id)]
-    : SG.by==="ncs" ? [o.ncs_code||"-", o.ncs_code||"코드 없음"] : SG.by==="type" ? [o.program_type, o.program_type] : [String(o.end_date).slice(0,7), String(o.end_date).slice(0,7)];
+    : SG.by==="ncs" ? [o.ncs_code||"-", ncsLabel(o.ncs_code)] : SG.by==="type" ? [o.program_type, o.program_type] : [String(o.end_date).slice(0,7), String(o.end_date).slice(0,7)];
   const G = {};
   const blank = () => ({n:0, done:0, early:0, drop:0, pend:0, excl:0, target:0, emp:0, w:0, proof:0, survey:0, cpass:0, ctry:0, courses:new Set(), end:""});
   const add = (g, o) => { g.n++; g.courses.add(o.course_id); if (o.end_date > g.end) g.end = o.end_date;
@@ -1835,13 +1838,14 @@ function hrdKind(aoa){ const h = (aoa[0]||[]).map(cellTxt);
   return null; }
 function parseHrdList(aoa){
   const h = aoa[0].map(cellTxt), h2 = (aoa[1]||[]).map(cellTxt), f = (re, row=h) => row.findIndex(x => re.test(x));
-  const ci = {no:f(/^연번$/), name:f(/^훈련과정명/), round:f(/^실시회차$/), start:f(/^훈련시작일$/), n:f(/^훈련생수$/), done:f(/^수료인원$/),
+  const ci = {no:f(/^연번$/), ncs:f(/^NCS/), name:f(/^훈련과정명/), round:f(/^실시회차$/), start:f(/^훈련시작일$/), n:f(/^훈련생수$/), done:f(/^수료인원$/),
     drop:f(/^미수료/), emp:f(/^취\(창\)업인원$/), ins:f(/^고보가입$/, h2), unins:f(/^고보미가입$/, h2)};
   const out = [];
   for (let i = 2; i < aoa.length; i++){ const a = aoa[i]; if (typeof a[ci.no] !== "number") continue; const b = aoa[i+1] || [];
     out.push({no: String(a[ci.no]), name: String(a[ci.name]||"").trim(), trpr_id: String(b[ci.name]||"").trim(), round: String(a[ci.round]??"").replace(/\D/g,""),
       start: xlDate(a[ci.start]), end: xlDate(b[ci.start]), n: +a[ci.n]||0, done: +a[ci.done]||0, drop: +a[ci.drop]||0, emp: +a[ci.emp]||0,
-      ins: +a[ci.ins]||0, unins: +a[ci.unins]||0}); }
+      ins: +a[ci.ins]||0, unins: +a[ci.unins]||0,
+      ncs_name: ci.ncs>=0 ? String(a[ci.ncs]||"").trim() : "", ncs_code: ci.ncs>=0 ? String(b[ci.ncs]||"").replace(/\D/g,"") : ""}); }
   return out; }
 function parseHrdPeople(aoa, no){
   const h = aoa[0].map(cellTxt), f = re => h.findIndex(x => re.test(x));
