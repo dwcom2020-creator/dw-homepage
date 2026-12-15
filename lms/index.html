@@ -1678,6 +1678,7 @@ const dday = d => { if(!d) return ""; const n = Math.round((new Date(d) - new Da
 const pct = (a,b) => b ? (a*100/b).toFixed(1)+"%" : "-";
 function empTag(o){ if(!o) return "";
   if (o.exclude_reason) return `<span class="tag">제외: ${esc(o.exclude_reason)}</span>`;
+  if ((o.trainee_kind||"").startsWith("근로자") && ["수료","조기취업"].includes(o.status)) return `<span class="tag">근로자 · 취업률 제외</span>`;
   if (!["수료","조기취업"].includes(o.status)) return "";
   if (o.employed) return `<span class="tag ok">취업 ${(+o.weight).toFixed(1)}</span>`;
   if (o.proof_pending) return `<span class="tag warn">승인 대기</span>`;
@@ -1776,7 +1777,7 @@ const SG = {year: String(new Date().getFullYear()), by: "course"};
 async function pageStats(){
   const st = (await sb.from("academy_settings").select("*").maybeSingle()).data || {};
   $("#main").innerHTML = `
-  <div class="top"><div><h2>성과·통계</h2><div class="muted small">종강일 기준 연도별 · 취업률 = 취업자 ÷ (수료+조기취업 − 제외) · 가중 취업률은 고용보험 ${st.w_insured??1} / 미가입 승인 ${st.w_uninsured??0.5} / 40세 이상·국취1유형 ${st.w_special??1.3}</div></div>
+  <div class="top"><div><h2>성과·통계</h2><div class="muted small">종강일 기준 연도별 · 취업률 = 취업자 ÷ (수료+조기취업 − 제외자 − 근로자) · 가중 취업률은 고용보험 ${st.w_insured??1} / 미가입 승인 ${st.w_uninsured??0.5} / 40세 이상·국취1유형 ${st.w_special??1.3}</div></div>
     <button class="btn" id="sgX">엑셀로 내려받기</button></div>
   <div class="card" style="padding:14px 16px"><div class="row">
     <select class="inp" id="sgY" style="width:auto">${opts(["2027","2026","2025","2024"], SG.year)}</select>
@@ -1797,10 +1798,10 @@ async function pageStats(){
   const keyOf = o => SG.by==="course" ? [o.course_id, `${o.course_name} ${o.round||""}`] : SG.by==="inst" ? [o.instructor_id||"-", instName(o.instructor_id)]
     : SG.by==="ncs" ? [o.ncs_code||"-", ncsLabel(o.ncs_code)] : SG.by==="type" ? [o.program_type, o.program_type] : [String(o.end_date).slice(0,7), String(o.end_date).slice(0,7)];
   const G = {};
-  const blank = () => ({n:0, done:0, early:0, drop:0, pend:0, excl:0, target:0, emp:0, w:0, proof:0, survey:0, cpass:0, ctry:0, courses:new Set(), end:""});
+  const blank = () => ({n:0, done:0, early:0, drop:0, pend:0, excl:0, worker:0, target:0, emp:0, w:0, proof:0, survey:0, cpass:0, ctry:0, courses:new Set(), end:""});
   const add = (g, o) => { g.n++; g.courses.add(o.course_id); if (o.end_date > g.end) g.end = o.end_date;
     if (o.status==="수료") g.done++; if (o.status==="조기취업") g.early++; if (o.status==="중도탈락") g.drop++; if (o.status==="종강(확인전)") g.pend++;
-    if (o.exclude_reason) g.excl++; if (o.target) { g.target++; if (o.employed) { g.emp++; g.w += +o.weight; } if (o.proof_pending) g.proof++; }
+    if (o.exclude_reason) g.excl++; if ((o.trainee_kind||"").startsWith("근로자") && ["수료","조기취업"].includes(o.status)) g.worker++; if (o.target) { g.target++; if (o.employed) { g.emp++; g.w += +o.weight; } if (o.proof_pending) g.proof++; }
     if (o.hrd_survey_done) g.survey++; };
   const ALL = blank();
   O.forEach(o => { const [k, l] = keyOf(o); (G[k] = G[k] || {...blank(), label: l}); add(G[k], o); add(ALL, o); });
@@ -1808,8 +1809,8 @@ async function pageStats(){
   O.forEach(o => { const r = ce[o.enrollment_id]; if (!r) return; const [k] = keyOf(o); const tried = r.some(x=>x==="합격"||x==="불합격"), ok = r.includes("합격");
     if (tried) { G[k].ctry++; ALL.ctry++; } if (ok) { G[k].cpass++; ALL.cpass++; } });
   const rows = Object.values(G).sort((a,b) => SG.by==="course"||SG.by==="month" ? String(b.end).localeCompare(String(a.end)) : b.n - a.n);
-  const COLS = ["구분","과정 수","인원","수료","조기취업","중도탈락","수료 확인 전","제외","취업 대상","취업자","취업률","가중 취업률","승인 대기","중도탈락률","자격증 합격률","HRD 만족도 응답"];
-  const line = g => [g.label, g.courses.size, g.n, g.done, g.early, g.drop, g.pend, g.excl, g.target, g.emp, pct(g.emp,g.target), pct(g.w,g.target), g.proof, pct(g.drop,g.n), g.ctry?`${pct(g.cpass,g.ctry)} (${g.cpass}/${g.ctry})`:"-", `${g.survey}/${g.done+g.early}`];
+  const COLS = ["구분","과정 수","인원","수료","조기취업","중도탈락","수료 확인 전","제외 (근로자 포함)","취업 대상","취업자","취업률","가중 취업률","승인 대기","중도탈락률","자격증 합격률","HRD 만족도 응답"];
+  const line = g => [g.label, g.courses.size, g.n, g.done, g.early, g.drop, g.pend, g.worker ? `${g.excl+g.worker} (근로자 ${g.worker})` : g.excl, g.target, g.emp, pct(g.emp,g.target), pct(g.w,g.target), g.proof, pct(g.drop,g.n), g.ctry?`${pct(g.cpass,g.ctry)} (${g.cpass}/${g.ctry})`:"-", `${g.survey}/${g.done+g.early}`];
   ALL.label = "합계";
   $("#sgSum").innerHTML = `<div class="grid3" style="margin-bottom:16px">
     <div class="stat"><b>${pct(ALL.emp, ALL.target)}</b><span>취업률 (${ALL.emp}/${ALL.target}명) · 가중 ${pct(ALL.w, ALL.target)}</span></div>
@@ -1849,14 +1850,15 @@ function parseHrdList(aoa){
   return out; }
 function parseHrdPeople(aoa, no){
   const h = aoa[0].map(cellTxt), f = re => h.findIndex(x => re.test(x));
-  const ci = {no:f(/^연번$/), name:f(/^성명$/), att:f(/^출석률/), st:f(/^훈련생상태/), emp:f(/^취업여부$/), excl:f(/^제외신청상태$/)};
+  const ci = {no:f(/^연번$/), name:f(/^성명$/), kind:f(/^훈련생유형$/), target:f(/^훈련대상구분$/), att:f(/^출석률/), st:f(/^훈련생상태/), emp:f(/^취업여부$/), excl:f(/^제외신청상태$/)};
   const out = [];
   for (let i = 1; i < aoa.length; i++){ const a = aoa[i]; if (typeof a[ci.no] !== "number") continue; const b = aoa[i+1] || [];
     const st = String(a[ci.st]||""), em = String(a[ci.emp]||"");
     const status = /미수료/.test(st) ? "미수료" : /수료/.test(st) ? "수료" : /중도탈락/.test(st) ? "중도탈락" : /조기취업/.test(st) ? "조기취업" : /훈련중/.test(st) ? "훈련중" : st.split("\n")[0].trim();
     out.push({no: String(no), name: String(a[ci.name]||"").trim(), birth: rrnBirth(b[ci.name]), status, sdate: xlDate(st),
       emp: /^\s*Y/.test(em) ? "Y" : "N", edate: xlDate(em), daily: /일용/.test(em), emp_raw: em.replace(/\s+/g," ").trim(),
-      excl: String(a[ci.excl]||"").trim(), att: String(a[ci.att]||"").trim()}); }
+      excl: String(a[ci.excl]||"").trim(), att: String(a[ci.att]||"").trim(),
+      kind: ci.kind>=0 ? String(a[ci.kind]||"").trim() : "", target: ci.target>=0 ? String(a[ci.target]||"").trim() : ""}); }
   return out; }
 
 async function importHrdEmp(files){
