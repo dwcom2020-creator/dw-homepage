@@ -245,6 +245,7 @@ fbq('init','1826516651718640');fbq('track','PageView');
  .form .safe{background:#f3f7f4;border:1px solid #cfe5d6;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.55;color:var(--ink)}.form .safe b{display:block;font-size:16px;color:#0d7a3d;margin-bottom:2px}.form .safe p{margin:0}
 .form .safe-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.form .safe-b a{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:9px;font-weight:800;font-size:14.5px;text-decoration:none}
 .form .safe-b .sk{background:#fee500;color:#3c1e1e;border:1px solid #e6cf00}.form .safe-b .st{background:#fff;color:var(--navy2);border:1.5px solid var(--navy2)}
+.form .pv{margin:-6px 0 0 30px;font-size:13.5px;color:var(--mute)}.form .pv summary{cursor:pointer;text-decoration:underline;color:var(--navy2);font-weight:600}.form .pv ul{margin:8px 0 0;padding:10px 12px 10px 26px;background:var(--gray);border-radius:8px;line-height:1.55}.form .pv b{color:var(--ink);margin-right:6px}
 .form .lead1{margin:0;padding:12px 14px;border-radius:10px;background:#fff7d6;border:1px solid #f5d76e;font-size:16px;font-weight:700;line-height:1.5;color:var(--ink)}.form .lead1 b{color:#c62828}
 .form .row2,.form label.f.mm{border-top:1px dashed var(--line);padding-top:16px}
 .opts input:checked+span::before{content:'✓ ';font-weight:800}
@@ -272,6 +273,7 @@ fbq('init','1826516651718640');fbq('track','PageView');
     <label class="f mm"><span><span class="ic">✏️</span>문의 내용<span class="lg-sub">선택</span></span><textarea id="mm" rows="3" maxlength="500" style="font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)" placeholder="예) 내일배움카드가 아직 없어요"></textarea></label>
     <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <label class="agree"><input type="checkbox" id="ag"> 상담을 위한 개인정보 수집·이용에 동의합니다.<em class="req">필수</em></label>
+    <details class="pv"><summary>개인정보 수집·이용 안내 자세히 보기</summary><ul><li><b>수집 항목</b> 이름, 연락처, 현재 상태, 희망 분야, 연락받을 방법·시간, 문의 내용</li><li><b>이용 목적</b> 수강 상담 연락</li><li><b>보관 기간</b> 신청일로부터 6개월 보관 후 삭제 (요청하시면 즉시 삭제)</li><li><b>동의 거부</b> 동의하지 않으실 수 있으며, 이 경우 신청서 접수는 어렵지만 전화·카톡으로 상담하실 수 있습니다.</li></ul></details>
     <div class="safe"><b>🔒 안심하세요</b><p>남겨 주신 정보는 상담 연락에만 쓰입니다.</p><p>정보 남기기가 부담되시면 👉</p><div class="safe-b"><a href="https://pf.kakao.com/_XUDlxb/chat" target="_blank" rel="noopener" class="sk">💬 카톡으로 물어보기</a><a href="tel:0553276022" class="st">📞 전화하기 055-327-6022</a></div></div>
     <button class="btn p" type="submit">상담 신청하기</button>
     <div class="msg" id="msg" role="status"></div>
