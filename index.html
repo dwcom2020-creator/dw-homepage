@@ -242,6 +242,9 @@ fbq('init','1826516651718640');fbq('track','PageView');
 .form .ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#eef2fb;margin-right:8px;font-size:17px;vertical-align:middle}
 .form .lg-sub{font-weight:500;font-size:13.5px;color:var(--mute);margin-left:4px}
 .form .req{font-style:normal;font-weight:800;font-size:12px;color:#fff;background:#d32f2f;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+ .form .safe{background:#f3f7f4;border:1px solid #cfe5d6;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.55;color:var(--ink)}.form .safe b{display:block;font-size:16px;color:#0d7a3d;margin-bottom:2px}.form .safe p{margin:0}
+.form .safe-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.form .safe-b a{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:9px;font-weight:800;font-size:14.5px;text-decoration:none}
+.form .safe-b .sk{background:#fee500;color:#3c1e1e;border:1px solid #e6cf00}.form .safe-b .st{background:#fff;color:var(--navy2);border:1.5px solid var(--navy2)}
 .form .lead1{margin:0;padding:12px 14px;border-radius:10px;background:#fff7d6;border:1px solid #f5d76e;font-size:16px;font-weight:700;line-height:1.5;color:var(--ink)}.form .lead1 b{color:#c62828}
 .form .row2,.form label.f.mm{border-top:1px dashed var(--line);padding-top:16px}
 .opts input:checked+span::before{content:'✓ ';font-weight:800}
@@ -269,6 +272,7 @@ fbq('init','1826516651718640');fbq('track','PageView');
     <label class="f mm"><span><span class="ic">✏️</span>문의 내용<span class="lg-sub">선택</span></span><textarea id="mm" rows="3" maxlength="500" style="font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)" placeholder="예) 내일배움카드가 아직 없어요"></textarea></label>
     <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <label class="agree"><input type="checkbox" id="ag"> 상담을 위한 개인정보 수집·이용에 동의합니다.<em class="req">필수</em></label>
+    <div class="safe"><b>🔒 안심하세요</b><p>남겨 주신 정보는 상담 연락에만 쓰입니다.</p><p>정보 남기기가 부담되시면 👉</p><div class="safe-b"><a href="https://pf.kakao.com/_XUDlxb/chat" target="_blank" rel="noopener" class="sk">💬 카톡으로 물어보기</a><a href="tel:0553276022" class="st">📞 전화하기 055-327-6022</a></div></div>
     <button class="btn p" type="submit">상담 신청하기</button>
     <div class="msg" id="msg" role="status"></div>
   </form>
