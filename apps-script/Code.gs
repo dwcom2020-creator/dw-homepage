@@ -36,25 +36,31 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (d.hp) return json_({ ok: true }); // 스팸 로봇 걸러내기
     const name = clean_(d.name, 30), phone = clean_(d.phone, 30);
+    // 숨은 칸(hp)이 채워졌어도 전화번호 형식이 맞으면 사람(자동완성)일 수 있으니 저장하고 표시만 남김
+    const realPhone = /^0\d{8,10}$/.test(String(phone).replace(/\D/g, ''));
+    if (d.hp && !realPhone) return json_({ ok: true, saved: false }); // 스팸 로봇 걸러내기
     if (!name || !phone) return json_({ ok: false, error: 'missing' });
 
     const ss = book_();
     const sh = ss.getSheetByName(SHEET_CONSULT) || ss.insertSheet(SHEET_CONSULT);
     if (sh.getLastRow() === 0) sh.appendRow(['접수일시', '이름', '연락처', '현재상태', '희망분야', '문의내용', '처리상태', '메모']);
     if (sh.getRange(1, 9).getValue() !== '연락방법') sh.getRange(1, 9, 1, 2).setValues([['연락방법', '가능시간']]);
-    const row = [new Date(), name, phone, clean_(d.status, 30), clean_(d.fields, 100), clean_(d.msg, 500), '미처리', '', clean_(d.contact || '전화', 30), clean_(d.times || '', 100)];
+    if (sh.getRange(1, 11).getValue() !== '카드보유') sh.getRange(1, 11, 1, 2).setValues([['카드보유', '수업가능시간']]);
+    const row = [new Date(), name, phone, clean_(d.status, 30), clean_(d.fields, 100), clean_(d.msg, 500),
+      '미처리', d.hp ? '자동입력 확인필요' : '', clean_(d.contact || '-', 30), clean_(d.times || '-', 100),
+      clean_(d.card || '', 20), clean_(d.slot || '', 20)];
     sh.appendRow(row);
 
     const to = NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
     const body =
       '홈페이지로 상담신청이 들어왔습니다.\n\n' +
-      '이름: ' + name + '\n연락처: ' + phone + '\n현재상태: ' + row[3] +
-      '\n희망분야: ' + row[4] + '\n연락방법: ' + row[8] + '\n가능시간: ' + (row[9] || '-') + '\n문의내용: ' + (row[5] || '-') +
-      '\n\n전체 목록: ' + ss.getUrl();
-    MailApp.sendEmail(to, '[홈페이지 상담신청] ' + name + ' / ' + phone, body);
-    return json_({ ok: true });
+      '이름: ' + name + '\n연락처: ' + phone + '\n희망분야: ' + (row[4] || '-') +
+      '\n내일배움카드: ' + (row[10] || '-') + '\n수업 가능 시간: ' + (row[11] || '-') +
+      '\n현재상태: ' + (row[3] || '-') + '\n문의내용: ' + (row[5] || '-') +
+      '\n\n※ 연락은 문자 먼저 → 전화 순서로 해 주세요.\n전체 목록: ' + ss.getUrl();
+    try { MailApp.sendEmail(to, '[홈페이지 상담신청] ' + name + ' / ' + phone, body); } catch (mailErr) {}
+    return json_({ ok: true, saved: true });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally {
@@ -247,4 +253,11 @@ function addFullColumn() {
   const rules = sh.getConditionalFormatRules().filter(r => !r.getBooleanCondition() || String(r.getBooleanCondition().getCriteriaValues()[0]).indexOf('$' + L + '2=TRUE') < 0);
   rules.push(rule);
   sh.setConditionalFormatRules(rules);
+}
+
+/* 테스트 신청 줄 지우기 (이름이 '테스트'인 줄) */
+function deleteTestRows() {
+  const sh = book_().getSheetByName(SHEET_CONSULT);
+  const v = sh.getRange(1, 2, sh.getLastRow(), 1).getValues();
+  for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]).trim() === '테스트') sh.deleteRow(i + 1);
 }
