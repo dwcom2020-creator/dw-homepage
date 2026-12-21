@@ -48,6 +48,20 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 </script>
 <style>
 /* ===== 일정표 시안 (시험용) ===== */
+/* D 표+사진 */
+.vd{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.vd .mo{background:var(--gray);font-weight:800;font-size:15px;padding:10px 14px;border-top:1px solid var(--line)}.vd .mo:first-child{border-top:0}
+.vd .rw{position:relative;display:grid;grid-template-columns:92px 1fr auto;gap:12px;align-items:center;padding:12px 12px 12px 14px;border-top:1px solid var(--line);box-shadow:inset 4px 0 0 var(--k);cursor:pointer}
+.vd .rw:hover{background:#f8faff}
+.vd .th{position:relative;width:92px;height:92px;border-radius:10px;overflow:hidden;background:#dde3f0}.vd .th img{width:100%;height:100%;object-fit:cover;display:block}
+.vd .th .dd{position:absolute;left:5px;bottom:5px;font-size:11.5px;font-weight:800;border-radius:5px;padding:2px 6px;background:#fff;color:var(--navy2)}.vd .th .dd.hot{background:#c62828;color:#fff}.vd .th .dd.now{background:#0d7a3d;color:#fff}
+.vd .tx{min-width:0;display:grid;gap:3px}.vd .dt{font-weight:900;color:var(--navy);font-size:15.5px}.vd .dt small{font-weight:600;color:var(--mute)}
+.vd h4{margin:0;font-size:15.5px;line-height:1.35}.vd .meta{font-size:13px;color:var(--mute)}.vd .pill{display:inline-block;background:var(--k);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:5px}
+.vd .fee{font-size:13.5px;font-weight:700;color:#0d7a3d}.vd .fee.ask{color:var(--mute);font-weight:600}
+.vd .go{font-weight:800;color:var(--navy2);font-size:13.5px;white-space:nowrap}
+.vd .stamp{right:12px;top:12px;font-size:15px;padding:1px 9px;background:rgba(255,255,255,.9)}
+@media(max-width:500px){.vd .rw{grid-template-columns:84px 1fr;gap:10px}.vd .th{width:84px;height:84px}.vd .go{display:none}}
+
 .svbr{flex-basis:100%;height:0}
 .tabs i,.tabs small,.tabs em{display:none}
 /* ① 밑줄형: 한 줄, 옆으로 밀기 */
@@ -254,7 +268,7 @@ body.sv-on .stbl{display:none}
   <span class="kick">📅 이번 달 개강</span><h2><span class="hl">개강 일정표</span></h2>
   <p class="sub">다닐 수 있는 시간대를 골라 보세요. 줄을 누르면 자세한 안내가 열립니다.</p>
   <span class="dn" aria-hidden="true">아래에서 확인하세요<i>⌄</i></span>
-  <div class="svsw" id="svsw"><b>시안 보기</b><a data-sv="">지금(표)</a><a data-sv="a">A 카드형</a><a data-sv="b">B 타임라인형</a><a data-sv="c">C 사진 카드형</a><span class="svbr"></span><b>탭 시안</b><a data-tv="">지금</a><a data-tv="1">① 밑줄형</a><a data-tv="2">② 색깔 칩</a><a data-tv="3">③ 아이콘 타일</a></div>
+  <div class="svsw" id="svsw"><b>시안 보기</b><a data-sv="">지금(표)</a><a data-sv="a">A 카드형</a><a data-sv="b">B 타임라인형</a><a data-sv="c">C 사진 카드형</a><a data-sv="d">D 표+사진</a><span class="svbr"></span><b>탭 시안</b><a data-tv="">지금</a><a data-tv="1">① 밑줄형</a><a data-tv="2">② 색깔 칩</a><a data-tv="3">③ 아이콘 타일</a></div>
   <div class="tabs" role="tablist" id="stabs" aria-label="시간대별 보기"></div>
   <table class="stbl"><thead><tr><th>개강일</th><th>반</th><th>과정명</th><th>요일 · 시간</th><th></th></tr></thead><tbody id="sbody"></tbody></table>
   <div id="svar"></div>
@@ -660,6 +674,7 @@ function drawV(){if(!svBox)return;if(!SV){svBox.innerHTML='';return}
  if(!CS.length){svBox.innerHTML='<p class="feet">새 개강 일정을 준비하고 있습니다.</p>';return}
  if(SV==='a'){svBox.innerHTML='<div class="va">'+CS.map(c=>`<div class="cd" data-open="${c.i}" style="--k:${G[c.g].c}"><div class="db"><small>${c.s.getMonth()+1}월</small><b>${c.s.getDate()}</b><i>${W[c.s.getDay()]}요일</i></div><div class="bd"><h4>${esc(c.name)}${svNg(c)}</h4><div class="meta"><span class="pill">${G[c.g].n}</span>${esc(c.days)} ${esc(c.time)}</div><div class="meta">${per(c)}</div>${svFee(c)}</div><span class="go">›</span>${svDd(c)}${svSt(c)}</div>`).join('')+'</div>';}
  if(SV==='b'){let m='';svBox.innerHTML='<div class="vb">'+CS.map(c=>{const mm=`${c.s.getFullYear()}년 ${c.s.getMonth()+1}월`;const h=mm!==m?(m=mm,`<div class="mo">📅 ${mm} 개강</div>`):'';return h+`<div class="it" data-open="${c.i}" style="--k:${G[c.g].c}"><div class="top">${c.s.getMonth()+1}.${c.s.getDate()} <span class="w">(${W[c.s.getDay()]})</span>${svDd(c)}</div><h4>${esc(c.name)}${svNg(c)}</h4><div class="meta"><span class="pill">${G[c.g].n}</span>${esc(c.days)} ${esc(c.time)}</div>${svFee(c)}${svSt(c)}</div>`}).join('')+'</div>';}
+ if(SV==='d'){let m='';svBox.innerHTML='<div class="vd">'+CS.map(c=>{const mm=`${c.s.getFullYear()}년 ${c.s.getMonth()+1}월`;const h=mm!==m?(m=mm,`<div class="mo">${mm} 개강</div>`):'';return h+`<div class="rw" data-open="${c.i}" style="--k:${G[c.g].c}"><div class="th"><img src="${esc(imgOf(c,300))}" alt="" loading="lazy">${svDd(c)}</div><div class="tx"><div class="dt">${c.s.getMonth()+1}.${c.s.getDate()} <small>(${W[c.s.getDay()]})</small> 개강</div><h4>${esc(c.name)}${svNg(c)}</h4><div class="meta">${per(c)}</div>${svFee(c)}<div class="meta"><span class="pill">${G[c.g].n}</span>${esc(c.days)} ${esc(c.time)}</div></div><span class="go">자세히 ›</span>${svSt(c)}</div>`}).join('')+'</div>'}
  if(SV==='c'){svBox.innerHTML='<p class="vc-hint">← 옆으로 넘겨 보세요 →</p><div class="vc">'+CS.map(c=>`<div class="pc" data-open="${c.i}" style="--k:${G[c.g].c}"><div class="ph"><img src="${esc(imgOf(c,600))}" alt="" loading="lazy">${svDd(c)}<span class="pill">${G[c.g].n}</span>${svSt(c)}</div><div class="tx"><div class="dt">${c.s.getMonth()+1}.${c.s.getDate()}(${W[c.s.getDay()]}) 개강</div><h4>${esc(c.name)}${svNg(c)}</h4><div class="meta">${esc(c.days)} ${esc(c.time)}</div>${svFee(c)}<div class="go">자세히 보기</div></div></div>`).join('')+'</div>';}
 }
 svSw.addEventListener('click',e=>{const t=e.target.closest('a[data-tv]');if(t){const u2=new URL(location);t.dataset.tv?u2.searchParams.set('tv',t.dataset.tv):u2.searchParams.delete('tv');history.replaceState(null,'',u2);drawSched();svMark();return}const a=e.target.closest('a[data-sv]');if(!a)return;SV=a.dataset.sv;const svU=new URL(location);SV?svU.searchParams.set('sv',SV):svU.searchParams.delete('sv');history.replaceState(null,'',svU);svMark();drawV()});
