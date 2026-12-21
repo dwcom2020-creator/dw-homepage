@@ -248,6 +248,7 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 .okbox .ob a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:10px;font-weight:800;font-size:16px;text-decoration:none}
 .okbox .ob .sk{background:#fee500;color:#3c1e1e;border:1px solid #e6cf00}.okbox .ob .st{background:var(--navy);color:#fff}
 .okbox .night{background:#fff7d6;border-radius:8px;padding:10px;color:var(--ink);font-size:14.5px}.okbox .mine{font-size:14px}.okbox .redo{background:none;border:0;color:var(--navy2);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:4px}
+.form .safe2{margin:-6px 0 0;text-align:center;font-size:13.5px;line-height:1.7;color:var(--mute)}.form .safe2 a{color:var(--navy2);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .form .lead1{margin:0;padding:12px 14px;border-radius:10px;background:#fff7d6;border:1px solid #f5d76e;font-size:16px;font-weight:700;line-height:1.5;color:var(--ink)}.form .lead1 b{color:#c62828}
 .form .row2,.form label.f.mm{border-top:1px dashed var(--line);padding-top:16px}
 .opts input:checked+span::before{content:'✓ ';font-weight:800}
@@ -278,8 +279,8 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
     <div style="display:none" aria-hidden="true"><input type="text" id="hp" name="dw_chk_x" tabindex="-1" autocomplete="off"></div>
     <label class="agree"><input type="checkbox" id="ag"> 상담을 위한 개인정보 수집·이용에 동의합니다.<em class="req">필수</em></label>
     <details class="pv"><summary>개인정보 수집·이용 안내 자세히 보기</summary><ul><li><b>수집 항목</b> 이름, 연락처, 내일배움카드 보유 여부, 수업 가능 시간, 현재 상태, 희망 분야, 문의 내용</li><li><b>이용 목적</b> 수강 상담 연락</li><li><b>보관 기간</b> 상담 및 수강 관리 목적이 끝날 때까지 보관하며, 삭제를 요청하시면 즉시 삭제합니다.</li><li><b>동의 거부</b> 동의하지 않으실 수 있으며, 이 경우 신청서 접수는 어렵지만 전화·카톡으로 상담하실 수 있습니다.</li></ul></details>
-    <div class="safe"><b>🔒 안심하세요</b><p>남겨 주신 정보는 상담 연락에만 쓰입니다.</p><p>정보 남기기가 부담되시면 👉</p><div class="safe-b"><a href="https://pf.kakao.com/_XUDlxb/chat" target="_blank" rel="noopener" class="sk">💬 카톡으로 물어보기</a><a href="tel:0553276022" class="st">📞 전화하기 055-327-6022</a></div></div>
     <button class="btn p" type="submit">무료 상담 신청하기</button>
+    <p class="safe2">🔒 남겨 주신 정보는 상담 연락에만 쓰입니다.<br>부담되시면 <a href="https://pf.kakao.com/_XUDlxb/chat" target="_blank" rel="noopener">카톡으로 물어보기</a> · <a href="tel:0553276022">전화 055-327-6022</a></p>
     <div class="msg" id="msg" role="status"></div>
   </form>
   </template>
