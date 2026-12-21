@@ -242,6 +242,8 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 .okbox .ob .sk{background:#fee500;color:#3c1e1e;border:1px solid #e6cf00}.okbox .ob .st{background:var(--navy);color:#fff}
 .okbox .night{background:#fff7d6;border-radius:8px;padding:10px;color:var(--ink);font-size:14.5px}.okbox .mine{font-size:14px}.okbox .redo{background:none;border:0;color:var(--navy2);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:4px}
 .form .safe2{margin:-6px 0 0;text-align:center;font-size:13.5px;line-height:1.7;color:var(--mute)}.form .safe2 a{color:var(--navy2);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#cd{display:grid;grid-template-columns:auto auto auto 1fr;gap:6px}#cd label{display:flex}#cd span{width:100%;justify-content:center;text-align:center;padding:0 9px;font-size:14px;line-height:1.2;white-space:nowrap;flex-direction:column}#cd span small{font-size:11.5px;opacity:.85}
+#cd input:checked+span::before{content:none}
 .form .lead1{margin:0;padding:12px 14px;border-radius:10px;background:#fff7d6;border:1px solid #f5d76e;font-size:16px;font-weight:700;line-height:1.5;color:var(--ink)}.form .lead1 b{color:#c62828}
 .form .row2,.form label.f.mm{border-top:1px dashed var(--line);padding-top:16px}
 .opts input:checked+span::before{content:'✓ ';font-weight:800}
@@ -263,7 +265,7 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
     <p class="lead1">✅ 이름과 연락처만 남기시면 담당 선생님이 연락드려요 <b>(1분)</b></p>
     <div class="row2"><label class="f"><span><span class="ic">🙋</span>이름<em class="req">필수</em></span><input type="text" id="nm" autocomplete="name"></label><label class="f"><span><span class="ic">📱</span>연락처<em class="req">필수</em></span><input type="tel" id="ph" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></label></div>
     <fieldset><legend><span class="ic">💳</span>내일배움카드가 있으신가요?<span class="lg-sub">선택</span></legend><div class="opts" id="cd"></div></fieldset>
-    <details class="moreq"><summary><span>➕ 나에게 맞는 반 추천받기<span class="mq-sub">수업 시간 · 희망 과정 체크 (선택 · 10초)</span></span><i>▾</i></summary><div class="mq">
+    <details class="moreq"><summary><span>➕ 나에게 맞는 과정 추천받기<span class="mq-sub">수업 시간 · 희망 과정 체크 (선택 · 10초)</span></span><i>▾</i></summary><div class="mq">
       <fieldset><legend><span class="ic">🕒</span>수업 가능 시간</legend><div class="opts" id="sl"></div></fieldset>
       <fieldset><legend><span class="ic">👤</span>현재 상태</legend><div class="opts" id="st"></div></fieldset>
       <fieldset><legend><span class="ic">🎯</span>희망 분야<span class="lg-sub">여러 개 선택 가능</span></legend><div class="opts" id="fd"></div></fieldset>
@@ -574,6 +576,8 @@ document.getElementById('sbody').addEventListener('keydown',e=>{const r=e.target
 const jumpTo=el=>{const h=document.documentElement,o=h.style.scrollBehavior;h.style.scrollBehavior='auto';el.scrollIntoView({behavior:'auto',block:'start'});h.style.scrollBehavior=o};
 let userMoved=false,userPressed=false;['wheel','touchmove','keydown'].forEach(t=>addEventListener(t,()=>{userMoved=true},{passive:true,capture:true}));['touchstart','pointerdown'].forEach(t=>addEventListener(t,()=>{userPressed=true},{passive:true,capture:true}));
 function secJump(){if(userMoved)return;const h=decodeURIComponent(location.hash.slice(1));if(!h||isCH())return;const el=document.getElementById(h);if(el&&el.matches('section.sec,section.hero'))jumpTo(el)}
+function cdGen(){const g=document.querySelector('input[name=cd][value="일반 수강(국비 없이)"]');if(g&&!document.querySelector('input[name=cd]:checked'))g.checked=true}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-f]');if(a&&a.dataset.f==='방학특강')setTimeout(()=>{if(form)cdGen()},50)},true);
 function prefillFd(){const f=dlg.dataset.f;if(!f)return;for(const x of document.querySelectorAll('input[name=fd]'))if(x.value===f)x.checked=true}
 function chFix(){if(userMoved||!isCH())return;const cs=document.getElementById('schedule');if(cs)jumpTo(cs);if(!dlg.open){try{route()}catch(e){}}}
 function backPos(){if(userMoved)return;if(isCH())chFix();else if(location.hash)secJump()}
@@ -591,12 +595,13 @@ if(SCRIPT_URL){fetch(SCRIPT_URL).then(r=>r.json()).then(d=>{if(d&&d.courses){if(
 
 /* 상담 */
 const ST=['실업자(구직 중)','직장인(재직 중)','학생','기타'],FD=['ERP','회계·세무','컴활','ITQ','CAD','AI','방학특강','잘 모르겠어요'];
-const CD=['있음','없음','잘 모르겠음'],SLT=['평일 낮','저녁','상담 후 결정'];
+const CD=['있음','없음','잘 모르겠음','일반 수강(국비 없이)'],SLT=['평일 낮','저녁','상담 후 결정'];
 let form=null,msg=null,sbtn=null;
 const radios=(id,nm,L)=>{document.getElementById(id).innerHTML=L.map(s=>`<label><input type="radio" name="${nm}" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('')};
 function openForm(){if(form)return form;
 document.getElementById('formSlot').replaceChildren(document.getElementById('formTpl').content.cloneNode(true));
-radios('cd','cd',CD);radios('sl','sl',SLT);radios('st','st',ST);
+document.getElementById('cd').innerHTML=CD.map(s=>`<label><input type="radio" name="cd" value="${esc(s)}"><span>${s==='일반 수강(국비 없이)'?'일반 수강<small>(국비 없이)</small>':esc(s)}</span></label>`).join('');
+form=document.getElementById('form');if(dlg.dataset.f==='방학특강')cdGen();form.addEventListener('change',e=>{if(e.target.name==='fd'&&e.target.value==='방학특강'&&e.target.checked)cdGen()});radios('sl','sl',SLT);radios('st','st',ST);
 document.getElementById('fd').innerHTML=FD.map(s=>`<label><input type="checkbox" name="fd" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('');
 form=document.getElementById('form');msg=document.getElementById('msg');sbtn=form.querySelector('button[type=submit]');
 const rv=n=>(form.querySelector(`input[name=${n}]:checked`)||{}).value||'';
