@@ -48,6 +48,33 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 </script>
 <style>
 /* ===== 일정표 시안 (시험용) ===== */
+.svbr{flex-basis:100%;height:0}
+.tabs i,.tabs small,.tabs em{display:none}
+/* ① 밑줄형: 한 줄, 옆으로 밀기 */
+.tabs.tv1{flex-wrap:nowrap;justify-content:flex-start;gap:0;overflow-x:auto;border-bottom:2px solid var(--line);margin-bottom:18px;scrollbar-width:none}
+.tabs.tv1::-webkit-scrollbar{display:none}
+.tabs.tv1 button{flex:none;border:0;border-radius:0;background:none;min-height:46px;padding:0 14px;color:var(--mute);font-weight:700;position:relative;display:flex;align-items:center;gap:5px}
+.tabs.tv1 button b{font-weight:800}.tabs.tv1 button em{display:inline;font-style:normal;font-size:12px;background:#eef2fb;color:var(--navy2);border-radius:999px;padding:0 7px}
+.tabs.tv1 button[aria-selected=true]{background:none;color:var(--navy);border:0}
+.tabs.tv1 button[aria-selected=true]::after{content:'';position:absolute;left:8px;right:8px;bottom:-2px;height:3px;background:var(--navy);border-radius:3px}
+@media(min-width:700px){.tabs.tv1{justify-content:center}}
+/* ② 색깔 칩: 반 색 점 + 개수 */
+.tabs.tv2{gap:8px}
+.tabs.tv2 button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);padding:0 14px 0 12px}
+.tabs.tv2 button::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--k)}
+.tabs.tv2 button em{display:inline;font-style:normal;font-size:12.5px;color:var(--mute);font-weight:600}
+.tabs.tv2 button[aria-selected=true]{background:var(--k);border-color:var(--k);color:#fff}
+.tabs.tv2 button[aria-selected=true]::before{background:#fff}.tabs.tv2 button[aria-selected=true] em{color:#fff;opacity:.85}
+/* ③ 아이콘 타일: 3칸 x 2줄, 수업 시간까지 */
+.tabs.tv3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:560px;margin:0 auto 20px}
+@media(min-width:700px){.tabs.tv3{grid-template-columns:repeat(6,1fr);max-width:860px}}
+.tabs.tv3 button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;border-radius:14px;border:1.5px solid var(--line);padding:8px 4px}
+.tabs.tv3 i{display:block;font-style:normal;font-size:22px;line-height:1}.tabs.tv3 b{font-size:15px}
+.tabs.tv3 small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.tabs.tv3 em{display:block;position:absolute;top:6px;right:8px;font-style:normal;font-size:11.5px;font-weight:800;color:var(--k)}
+.tabs.tv3 button[aria-selected=true]{background:var(--k);border-color:var(--k);color:#fff}
+.tabs.tv3 button[aria-selected=true] small,.tabs.tv3 button[aria-selected=true] em{color:#fff}
+
 .svsw{position:sticky;top:64px;z-index:20;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:0 auto 16px;padding:8px;background:#fff7d6;border:2px dashed #f5b400;border-radius:12px;max-width:640px}
 .svsw b{font-size:13px;margin-right:4px}.svsw a{cursor:pointer;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none}.svsw a.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 body.sv-on .stbl{display:none}
@@ -227,7 +254,7 @@ body.sv-on .stbl{display:none}
   <span class="kick">📅 이번 달 개강</span><h2><span class="hl">개강 일정표</span></h2>
   <p class="sub">다닐 수 있는 시간대를 골라 보세요. 줄을 누르면 자세한 안내가 열립니다.</p>
   <span class="dn" aria-hidden="true">아래에서 확인하세요<i>⌄</i></span>
-  <div class="svsw" id="svsw"><b>시안 보기</b><a data-sv="">지금(표)</a><a data-sv="a">A 카드형</a><a data-sv="b">B 타임라인형</a><a data-sv="c">C 사진 카드형</a></div>
+  <div class="svsw" id="svsw"><b>시안 보기</b><a data-sv="">지금(표)</a><a data-sv="a">A 카드형</a><a data-sv="b">B 타임라인형</a><a data-sv="c">C 사진 카드형</a><span class="svbr"></span><b>탭 시안</b><a data-tv="">지금</a><a data-tv="1">① 밑줄형</a><a data-tv="2">② 색깔 칩</a><a data-tv="3">③ 아이콘 타일</a></div>
   <div class="tabs" role="tablist" id="stabs" aria-label="시간대별 보기"></div>
   <table class="stbl"><thead><tr><th>개강일</th><th>반</th><th>과정명</th><th>요일 · 시간</th><th></th></tr></thead><tbody id="sbody"></tbody></table>
   <div id="svar"></div>
@@ -612,14 +639,18 @@ const dday=c=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((c.s-t)/
 const ddB=c=>{if(c.full)return'';const n=dday(c);return n<0?'<span class="dd now">모집 중</span>':n===0?'<span class="dd hot">오늘 개강</span>':n<=7?`<span class="dd hot">D-${n}<br>마감임박</span>`:`<span class="dd">D-${n}</span>`};
 const feeL=c=>{if(c.g==='sp')return'<em class="fee ask">💬 수강료 문의</em>';const a=(c.fee.match(/^[^(·]*원/)||[''])[0].trim();return a?`<em class="fee">💰 본인부담 ${esc(a)}</em>`:''};
 let curS='all';const SK=['fd','am','pm','ev','sp'];
-function drawSTabs(){const el=document.getElementById('stabs');if(!el)return;const ks=SK.filter(k=>C.some(c=>c.g===k));if(curS!=='all'&&!ks.includes(curS))curS='all';el.innerHTML=['all',...ks].map(k=>`<button type="button" role="tab" aria-selected="${k===curS}" data-k="${k}">${k==='all'?'전체':G[k].n}</button>`).join('')}
+function drawSTabs(){const el=document.getElementById('stabs');if(!el)return;const ks=SK.filter(k=>C.some(c=>c.g===k));if(curS!=='all'&&!ks.includes(curS))curS='all';const TV=new URLSearchParams(location.search).get('tv')||'';el.className='tabs'+(TV?' tv'+TV:'');
+const IC={all:'📋',fd:'🏫',am:'☀️',pm:'🌤️',ev:'🌙',sp:'🎒'},NM={all:'전체',fd:'종일반',am:'오전반',pm:'오후반',ev:'저녁반',sp:'방학특강'};
+const hr=k=>{const L=C.filter(c=>k==='all'||c.g===k).map(c=>(c.time.match(/(\d{1,2}):\d{2}\s*~\s*(\d{1,2}):\d{2}/)||[]).slice(1).map(Number)).filter(x=>x.length);if(!L.length||k==='all')return '';return Math.min(...L.map(x=>x[0]))+'~'+Math.max(...L.map(x=>x[1]))+'시'};
+const cnt=k=>C.filter(c=>k==='all'||c.g===k).length;
+el.innerHTML=['all',...ks].map(k=>`<button type="button" role="tab" aria-selected="${k===curS}" data-k="${k}" style="--k:${k==='all'?'var(--navy)':G[k].c}">`+(TV?`<i>${IC[k]}</i><b>${NM[k]}</b><small>${k==='all'?'모든 과정':hr(k)}</small><em>${cnt(k)}</em>`:`${k==='all'?'전체':G[k].n}`)+`</button>`).join('')}
 function drawSched(){drawSTabs();queueMicrotask(()=>{try{drawV()}catch(e){}});let m='';const CS=C.filter(c=>curS==='all'||c.g===curS);document.getElementById('sbody').innerHTML=CS.map(c=>{const mm=`${c.s.getFullYear()}년 ${c.s.getMonth()+1}월`;const head=mm!==m?(m=mm,`<tr class="mo"><td colspan="5">${mm} 개강</td></tr>`):'';return head+`<tr class="r${c.full?' full':''}" data-open="${c.i}" tabindex="0" style="--k:${G[c.g].c}"><td class="dt">${c.s.getMonth()+1}.${c.s.getDate()}<small>(${W[c.s.getDay()]})</small>${ddB(c)}</td><td class="bn"><span class="ban" style="background:${G[c.g].c}">${G[c.g].n}</span></td><td class="nmc"><b>${esc(c.name)}${c.g==='sp'?'<span class="nogov">국비 미지원</span>':''}</b><span>${per(c)}</span>${feeL(c)}</td><td class="tm" data-b="${G[c.g].n}">${esc(c.days)} ${esc(c.time)}${c.full?'<span class="stamp">정원마감</span>':''}</td><td class="go">자세히 ›</td></tr>`}).join('')||'<tr><td colspan="5">새 개강 일정을 준비하고 있습니다.</td></tr>'}
 {const st=document.getElementById('stabs');if(st)st.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;curS=b.dataset.k;drawSched();gt('schedule_tab',{tab:curS})})}
 if(location.hash==='#courses')history.replaceState(null,'','#schedule');
 /* 시안 */
 const svP=new URLSearchParams(location.search);let SV=svP.get('sv')||'';
 const svSw=document.getElementById('svsw'),svBox=document.getElementById('svar');
-const svMark=()=>{svSw.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.sv===SV));document.body.classList.toggle('sv-on',!!SV)};
+const svMark=()=>{const tvv=new URLSearchParams(location.search).get('tv')||'';svSw.querySelectorAll('a[data-sv]').forEach(a=>a.classList.toggle('on',a.dataset.sv===SV));svSw.querySelectorAll('a[data-tv]').forEach(a=>a.classList.toggle('on',a.dataset.tv===tvv));document.body.classList.toggle('sv-on',!!SV)};
 const svDd=c=>{if(c.full)return'';const n=dday(c);return n<0?'<span class="dd now">모집 중</span>':n===0?'<span class="dd hot">오늘 개강</span>':n<=7?`<span class="dd hot">D-${n} 마감임박</span>`:`<span class="dd">D-${n}</span>`};
 const svFee=c=>{if(c.g==='sp')return'<span class="fee ask">💬 수강료 문의</span>';const a=(c.fee.match(/^[^(·]*원/)||[''])[0].trim();return a?`<span class="fee">💰 본인부담 ${esc(a)}</span>`:''};
 const svSt=c=>c.full?'<span class="stamp">정원마감</span>':'';
@@ -631,7 +662,7 @@ function drawV(){if(!svBox)return;if(!SV){svBox.innerHTML='';return}
  if(SV==='b'){let m='';svBox.innerHTML='<div class="vb">'+CS.map(c=>{const mm=`${c.s.getFullYear()}년 ${c.s.getMonth()+1}월`;const h=mm!==m?(m=mm,`<div class="mo">📅 ${mm} 개강</div>`):'';return h+`<div class="it" data-open="${c.i}" style="--k:${G[c.g].c}"><div class="top">${c.s.getMonth()+1}.${c.s.getDate()} <span class="w">(${W[c.s.getDay()]})</span>${svDd(c)}</div><h4>${esc(c.name)}${svNg(c)}</h4><div class="meta"><span class="pill">${G[c.g].n}</span>${esc(c.days)} ${esc(c.time)}</div>${svFee(c)}${svSt(c)}</div>`}).join('')+'</div>';}
  if(SV==='c'){svBox.innerHTML='<p class="vc-hint">← 옆으로 넘겨 보세요 →</p><div class="vc">'+CS.map(c=>`<div class="pc" data-open="${c.i}" style="--k:${G[c.g].c}"><div class="ph"><img src="${esc(imgOf(c,600))}" alt="" loading="lazy">${svDd(c)}<span class="pill">${G[c.g].n}</span>${svSt(c)}</div><div class="tx"><div class="dt">${c.s.getMonth()+1}.${c.s.getDate()}(${W[c.s.getDay()]}) 개강</div><h4>${esc(c.name)}${svNg(c)}</h4><div class="meta">${esc(c.days)} ${esc(c.time)}</div>${svFee(c)}<div class="go">자세히 보기</div></div></div>`).join('')+'</div>';}
 }
-svSw.addEventListener('click',e=>{const a=e.target.closest('a[data-sv]');if(!a)return;SV=a.dataset.sv;const svU=new URL(location);SV?svU.searchParams.set('sv',SV):svU.searchParams.delete('sv');history.replaceState(null,'',svU);svMark();drawV()});
+svSw.addEventListener('click',e=>{const t=e.target.closest('a[data-tv]');if(t){const u2=new URL(location);t.dataset.tv?u2.searchParams.set('tv',t.dataset.tv):u2.searchParams.delete('tv');history.replaceState(null,'',u2);drawSched();svMark();return}const a=e.target.closest('a[data-sv]');if(!a)return;SV=a.dataset.sv;const svU=new URL(location);SV?svU.searchParams.set('sv',SV):svU.searchParams.delete('sv');history.replaceState(null,'',svU);svMark();drawV()});
 svMark();drawV();
 
 addEventListener('hashchange',()=>{if(location.hash==='#courses')location.replace('#schedule')});
