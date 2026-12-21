@@ -232,7 +232,7 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 .form .pv{margin:-6px 0 0 30px;font-size:13.5px;color:var(--mute)}.form .pv summary{cursor:pointer;text-decoration:underline;color:var(--navy2);font-weight:600}.form .pv ul{margin:8px 0 0;padding:10px 12px 10px 26px;background:var(--gray);border-radius:8px;line-height:1.55}.form .pv b{color:var(--ink);margin-right:6px}
 .form .moreq{border:1px solid var(--line);border-radius:10px;background:var(--gray)}
 .form .moreq>summary{list-style:none;cursor:pointer;padding:13px 14px;font-weight:800;font-size:16px;color:var(--navy2);display:flex;align-items:center;gap:6px}
-.form .moreq>summary::-webkit-details-marker{display:none}.form .moreq .mq-sub{font-weight:500;font-size:13.5px;color:var(--mute)}
+.form .moreq>summary::-webkit-details-marker{display:none}.form .moreq .mq-sub{display:block;font-weight:500;font-size:13.5px;color:var(--mute);margin-top:2px}
 .form .moreq>summary i{font-style:normal;margin-left:auto;transition:transform .2s}.form .moreq[open]>summary i{transform:rotate(180deg)}
 .form .mq{display:grid;gap:16px;padding:4px 14px 16px;background:var(--bg);border-radius:0 0 10px 10px}
 .form.done>:not(.msg){display:none!important}.form.done .msg{display:block;background:none;padding:0}
@@ -262,8 +262,8 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
   <form class="form" id="form" novalidate>
     <p class="lead1">✅ 이름과 연락처만 남기시면 담당 선생님이 연락드려요 <b>(1분)</b></p>
     <div class="row2"><label class="f"><span><span class="ic">🙋</span>이름<em class="req">필수</em></span><input type="text" id="nm" autocomplete="name"></label><label class="f"><span><span class="ic">📱</span>연락처<em class="req">필수</em></span><input type="tel" id="ph" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></label></div>
-    <details class="moreq"><summary>더 알려주시면 더 빨리 안내해요 <span class="mq-sub">(선택)</span><i>▾</i></summary><div class="mq">
-      <fieldset><legend><span class="ic">💳</span>내일배움카드</legend><div class="opts" id="cd"></div></fieldset>
+    <fieldset><legend><span class="ic">💳</span>내일배움카드가 있으신가요?<span class="lg-sub">선택</span></legend><div class="opts" id="cd"></div></fieldset>
+    <details class="moreq"><summary><span>➕ 나에게 맞는 반 추천받기<span class="mq-sub">수업 시간 · 희망 과정 체크 (선택 · 10초)</span></span><i>▾</i></summary><div class="mq">
       <fieldset><legend><span class="ic">🕒</span>수업 가능 시간</legend><div class="opts" id="sl"></div></fieldset>
       <fieldset><legend><span class="ic">👤</span>현재 상태</legend><div class="opts" id="st"></div></fieldset>
       <fieldset><legend><span class="ic">🎯</span>희망 분야<span class="lg-sub">여러 개 선택 가능</span></legend><div class="opts" id="fd"></div></fieldset>
