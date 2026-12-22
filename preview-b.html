@@ -94,13 +94,10 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 .arr{width:44px;height:44px;font-size:22px}
 @media(max-width:760px){.slide{padding:22px 0 58px}.eyb{display:none}.kind{font-size:13px;padding:4px 10px;margin-bottom:10px}.slide h1,.slide h2{font-size:clamp(23px,6.6vw,28px);margin-bottom:6px}.slide .s{font-size:14.5px;margin-bottom:12px}.spec{font-size:14px}.spec th,.spec td{padding:7px 12px}.spec tr.pd{display:none}.hcta{margin-top:14px}.hcta .btn{min-height:44px;font-size:15px}.ctrl{bottom:10px}.slide .wrap{grid-template-columns:1fr}.ph{display:none}.hero::after{background:linear-gradient(180deg,rgba(9,16,48,.70),rgba(9,16,48,.90))}.slide{min-height:auto}}
 </style>
-<section class="hero hb" id="top" data-c="2" aria-label="학원 소개">
-  <div class="csw" id="csw"><span>배치</span><button data-l="1">1 숫자</button><button data-l="2">2 과정 카드</button><button data-l="3">3 후기</button><i></i><span>문구</span><button data-c="1">①</button><button data-c="2">②</button><button data-c="3">③</button><button data-c="4">④</button><button data-c="5">⑤</button></div>
-  <div class="wrap hbw"><div class="hbt"><p class="loc0">김해 어방동 · 교재·주차 무료</p><h1 id="hh">내 일이 되는 배움,<br>여기서 시작하세요</h1><p class="hk">컴활 · ITQ · 회계 · 세무 · ERP · 캐드 · GTQ · AI</p><p class="hs">내일배움카드로 수강료 55~92% 지원.<br>국민취업지원제도 1유형·기초생활수급자는 본인부담 0원입니다.</p>
+<section class="hero hb" id="top" data-c="2" data-l="1" aria-label="학원 소개">
+  <div class="wrap hbw"><div class="hbt"><p class="loc0">김해 어방동 · 교재·주차 무료</p><h1 id="hh">자격증부터 실무까지,<br>내 일이 되는 배움</h1><p class="hk">컴활 · ITQ · 회계 · 세무 · ERP · 캐드 · GTQ · AI</p><p class="hs">내일배움카드로 수강료 55~92% 지원.<br>국민취업지원제도 1유형·기초생활수급자는 본인부담 0원입니다.</p>
   <div class="hc"><a class="btn hy" href="#schedule">모집 과정 보기</a><a class="btn hw" href="#consult">무료 상담 신청</a></div></div>
-  <div class="hcard" id="hcard"></div><figure class="hrev" id="hrev"></figure>
   <div class="hbp"><div class="pn"><a href="#reviews"><b>4.8<i>/5</i></b><span>평균 별점</span></a><a href="#reviews"><b>151<i>건</i></b><span>수강후기</span></a><a href="#reviews"><b>66.7<i>%</i></b><span>취업률<em>경남 평균 56.6%</em></span></a></div><small>고용24 공시 · 2026년 과정 기준</small></div></div>
-  <script>(function(){var T={1:'내 일이 되는 배움,<br>여기서 시작하세요',2:'오늘의 배움이<br>내일, 내 일이 되도록',3:'자격증부터 실무까지,<br>내 일이 되는 배움',4:'배워서 바로,<br>내 일에 쓰는 실무',5:'내일이 달라지는 배움,<br>오늘 시작하세요'},h=document.getElementById('hh'),b=document.querySelectorAll('#csw button[data-c]'),lb=document.querySelectorAll('#csw button[data-l]'),tp=document.getElementById('top');function g(l){tp.dataset.l=l;lb.forEach(function(x){x.classList.toggle('on',x.dataset.l===l)})}var l0=new URLSearchParams(location.search).get('l');g(/^[123]$/.test(l0||'')?l0:'2');lb.forEach(function(x){x.onclick=function(){g(x.dataset.l);var u=new URL(location);u.searchParams.set('l',x.dataset.l);history.replaceState(null,'',u)}});function f(c){h.innerHTML=T[c];b.forEach(function(x){x.classList.toggle('on',x.dataset.c===c)})}var t=new URLSearchParams(location.search).get('t');f(T[t]?t:'1');b.forEach(function(x){x.onclick=function(){f(x.dataset.c);var u=new URL(location);u.searchParams.delete('c');u.searchParams.set('t',x.dataset.c);history.replaceState(null,'',u)}})})();</script>
   <video class="bgv" id="bgv" autoplay muted loop playsinline preload="auto" poster="https://images.pexels.com/videos/4629085/pexels-photo-4629085.jpeg?auto=compress&cs=tinysrgb&w=1600" aria-hidden="true"></video>
   <script>(function(){var v=document.getElementById('bgv');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;v.src=innerWidth<760?'https://videos.pexels.com/video-files/4629085/4629085-sd_640_360_25fps.mp4':'https://videos.pexels.com/video-files/4629085/4629085-sd_960_540_25fps.mp4';var p=v.play();if(p&&p.catch)p.catch(function(){})})();</script>
   <div class="slides" id="slides"></div>
@@ -246,7 +243,7 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
   </div>
   <div class="tabs" role="tablist" id="rvtabs"></div>
   <div class="rvgrid" id="rvgrid"></div>
-  <details class="rvmore"><summary>별점 분포와 취업률 비교 보기</summary>  <div class="panels">
+  <details class="rvmore"><summary>별점 분포와 취업률 자세히 보기</summary>  <div class="panels">
   <div class="dist">
     <p class="lead3"><b>별점 분포 (2026년 과정 151건)</b>좋은 후기만이 아니라 고용24에 등록된 전체 후기의 별점을 그대로 보여 드립니다.</p>
     <div class="bars">
@@ -265,8 +262,9 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
     <p class="gap"><b>+10.1%p</b> 경남 평균보다 높습니다</p>
   </div>
   </div>
-</details>
   <p class="src">후기는 고용24에 수료생이 남긴 글을 맞춤법까지 그대로 옮겼습니다. 각 후기의 [고용24 원문]을 누르면 해당 과정의 전체 후기를 직접 확인할 수 있습니다. 2026년에 운영한 17개 과정의 후기이며, 취업률은 고용24에 공시된 훈련기관 취업률입니다(경남 지역 평균 56.6%). (2026년 12월 기준)</p>
+</details>
+  <p class="src">고용24 후기를 맞춤법까지 그대로 옮겼습니다 · 2026년 과정, 12월 기준</p>
 </div></section>
 
 <section class="sec" id="tour"><div class="wrap">
@@ -288,11 +286,14 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
   <span class="kick">💳 내일배움카드</span><h2><span class="hl">국비지원 신청 방법</span></h2>
   <p class="sub">국민내일배움카드로 수강료 대부분을 지원받습니다.</p>
   <div class="sp2">
+  <div class="spc"><h3>지원 혜택</h3>
   <div class="benefit">
     <div><b>본인부담 무료 대상</b><span>국민취업지원제도 1유형 참여자, 기초생활수급자</span></div>
     <div><b>훈련장려금</b><span>취업집중과정(국가기간) 매월 최대 20만원, 국취 1유형은 매월 최대 60만원 추가</span></div>
     <div><b>신청이 어렵다면</b><span>학원에 오시면 고용24 신청을 같이 도와드립니다</span></div>
   </div>
+  </div>
+  <div class="spc"><h3>신청 순서</h3>
   <ol class="steps">
     <li><b>고용24 가입</b><p>고용24 누리집 또는 앱에서 회원가입</p></li>
     <li><b>카드 신청</b><p>고용24에서 국민내일배움카드 발급 신청</p></li>
@@ -300,6 +301,7 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
     <li><b>학원 상담</b><p>과정·시간·본인부담금 확인</p></li>
     <li><b>수강신청</b><p>고용24에서 과정 검색 후 신청</p></li>
   </ol>
+  </div>
   </div>
   <p style="text-align:center;margin-top:20px"><a class="btn p" href="https://www.work24.go.kr" target="_blank" rel="noopener">고용24 바로가기 ↗</a></p>
 </div></section>
@@ -425,35 +427,34 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 .hero.hb[data-c="3"]{--t:#fff;--ln:#ffffff80;--v:rgba(29,82,184,.74);--v2:rgba(29,82,184,.84);--b1:#fff;--b1t:#163f94;--b2:#ffffff22;--b2t:#fff;--n:#fff;background:#1d52b8}
 .hero.hb .bgv{opacity:1;object-position:62% 30%}.hero.hb::after{background:linear-gradient(100deg,var(--v2) 0%,var(--v2) 35%,var(--v) 100%)}
 @media(max-width:760px){.hero.hb::after{background:linear-gradient(180deg,var(--v) 0%,var(--v2) 100%)}.hero.hb .bgv{object-position:59% 50%}}
-.csw{position:relative;z-index:3;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;background:#111;color:#fff;font-size:13px}.csw button{font:inherit;font-weight:700;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #fff6;background:none;color:#fff;cursor:pointer}.csw button.on{background:#fff;color:#111}
 .hb .slides,.hb .ctrl{display:none!important}.q0{display:none!important}
 .hbw{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:end;padding-block:64px 56px}
 .hb .loc0{margin:0 0 12px;font-weight:700;font-size:16px}.hb h1{margin:0 0 16px;font-size:clamp(28px,3.7vw,50px);line-height:1.14;letter-spacing:-.035em;font-weight:900;color:var(--t);word-break:keep-all}
 .hb .hk{margin:0 0 10px;font-weight:800;font-size:clamp(15px,1.7vw,20px);line-height:1.5;color:var(--n);word-break:keep-all}.hb .hs{margin:0 0 24px;font-size:clamp(15.5px,1.5vw,18px);line-height:1.6;color:var(--t);word-break:keep-all}.hc{display:flex;gap:10px;flex-wrap:wrap}.hc .btn{min-height:52px;font-size:16.5px;font-weight:800;padding:0 22px;border-radius:10px}.hy{background:var(--b1)!important;color:var(--b1t)!important;border-color:var(--b1)!important}.hw{background:var(--b2)!important;color:var(--b2t)!important;border:1.5px solid var(--ln)!important}
 .hbp .pn{display:grid;gap:0}.hbp a{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--t);text-decoration:none;border-top:2px solid var(--ln);padding:10px 0}.hbp b{color:var(--n);font-size:clamp(34px,4vw,52px);line-height:1;font-weight:900;letter-spacing:-.03em}.hbp i{font-style:normal;font-size:.42em;margin-left:3px;letter-spacing:0}.hbp span{text-align:right;font-weight:700;font-size:15.5px}.hbp em{display:block;font-style:normal;font-weight:500;font-size:13.5px}.hbp small{display:block;font-size:13px;padding-top:8px;border-top:2px solid var(--ln)}
 
-.csw i{flex-basis:0;width:14px}
-.hcard,.hrev{display:none;margin:0}.hb[data-l="2"] .hcard{display:block}.hb[data-l="3"] .hrev{display:block}
-.hcard{background:#fff;color:#1a1d26;border-radius:14px;overflow:hidden}.hcard .ht{display:flex;justify-content:space-between;align-items:center;background:#f5b400;color:#111;font-weight:800;font-size:15px;padding:10px 18px}.hcard .hb2{padding:16px 18px 18px}.hcard h2{margin:0 0 10px;font-size:21px;line-height:1.35;color:#14205a;word-break:keep-all}
-.hcard dl{margin:0 0 14px;display:grid;grid-template-columns:76px 1fr;gap:7px 10px;font-size:15px;line-height:1.45}.hcard dt{color:#5b6274}.hcard dd{margin:0;font-weight:700}.hcard button{width:100%;min-height:46px;border:0;border-radius:9px;background:#1c2c6b;color:#fff;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer}
-.hrev{border-left:4px solid #ffd54a;padding:4px 0 4px 22px}.hrev .stars{font-size:19px;font-weight:800;color:#ffd54a}.hrev .stars small{font-size:14px;font-weight:500;color:#c9d3f5;margin-left:6px}.hrev blockquote{margin:8px 0 12px;font-size:clamp(16px,1.45vw,19px);line-height:1.7;font-weight:600;word-break:keep-all}.hrev figcaption{font-size:14px;color:#c9d3f5}
-.hb[data-l="2"] .hbw,.hb[data-l="3"] .hbw{align-items:center;row-gap:30px;padding-block:48px 26px}.hb[data-l="2"] .hbp,.hb[data-l="3"] .hbp{grid-column:1/-1}.hb[data-l="2"] .hbp .pn,.hb[data-l="3"] .hbp .pn{grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ln)}.hb[data-l="2"] .hbp a,.hb[data-l="3"] .hbp a{border:0;justify-content:flex-start;align-items:center;gap:14px;padding:16px 0 8px}.hb[data-l="2"] .hbp a+a,.hb[data-l="3"] .hbp a+a{border-left:1px solid var(--ln);padding-left:24px}.hb[data-l="2"] .hbp span,.hb[data-l="3"] .hbp span{text-align:left}.hb[data-l="2"] .hbp small,.hb[data-l="3"] .hbp small{border:0}.hb[data-l="2"] .hbp b,.hb[data-l="3"] .hbp b{font-size:40px}
-@media(max-width:760px){.hb[data-l] .hbw{row-gap:20px;padding-block:22px 18px!important}.hb[data-l] .hbp a{display:block!important;padding:12px 0 4px!important}.hb[data-l] .hbp a+a{padding-left:12px!important}.hb[data-l] .hbp b{font-size:27px!important}.hb[data-l="2"] .hs,.hb[data-l="3"] .hs{margin-bottom:16px}.hcard h2{font-size:18.5px}.hrev{padding-left:16px}}
+@media(max-width:760px){.hb[data-l] .hbw{row-gap:20px;padding-block:22px 18px!important}.hb[data-l] .hbp a{display:block!important;padding:12px 0 4px!important}.hb[data-l] .hbp a+a{padding-left:12px!important}.hb[data-l] .hbp b{font-size:27px!important}}
 .kick{display:none}.sec h2{text-align:left;font-size:clamp(27px,3.4vw,38px);font-weight:900;color:var(--navy);margin-bottom:6px}.sec h2 .hl{background:none;padding:0}.sec .sub{text-align:left}#stabs,#rvtabs{justify-content:flex-start}
 #consult h2,#consult .sub{text-align:center}.rvsum{display:none}
 @media(max-width:760px){.hb h1{font-size:clamp(25px,7.6vw,46px)}.hbw{grid-template-columns:1fr;gap:26px;padding-block:30px 22px}.hbp .pn{grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ln)}.hbp a{display:block;border:0;padding:12px 0 6px}.hbp a+a{border-left:1px solid var(--ln);padding-left:12px}.hbp b{font-size:29px}.hbp span{display:block;text-align:left;font-size:13.5px;margin-top:4px}.hbp em{font-size:12px}.hbp small{border:0;padding-top:2px}.hc .btn{flex:1;padding:0 10px}}
-.tour figure,.way figure{margin:0;position:relative}.tour img,.way img{display:block;width:100%;height:100%;object-fit:cover}
+.tour figure{margin:0;position:relative}.tour img{display:block;width:100%;height:100%;object-fit:cover}
 .tourw{position:relative}.tour{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.tour::-webkit-scrollbar{display:none}
 .tour figure{flex:0 0 calc((100% - 36px)/4);scroll-snap-align:start}.tour .tph{aspect-ratio:273/190;border-radius:12px;overflow:hidden;background:#dfe3ee}
 .tour figcaption{padding:10px 2px 0;font-weight:700;font-size:16px;line-height:1.45;color:#14205a}
 .tb{position:absolute;top:0;margin-top:calc((100% - 36px)/4*.348 - 22px);width:44px;height:44px;border:1px solid #d5daea;border-radius:50%;background:#fff;color:#14205a;font-size:26px;line-height:1;padding:0 0 4px;cursor:pointer;box-shadow:0 3px 10px rgba(20,32,90,.18)}.pv{left:-22px}.nx{right:-22px}
-.way{display:grid;grid-template-columns:2.05fr 1fr;gap:12px;margin-bottom:22px}.way figure{border-radius:0;background:none}.way img{height:340px;border-radius:12px}.way figcaption{padding-top:9px;font-weight:700;font-size:15.5px}.way figure+figure img{object-position:0 100%}
-@media(max-width:760px){.tour{gap:10px;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}.tour figure{flex-basis:62%}.tb{display:none}.way{grid-template-columns:1fr;gap:18px}.way img{height:auto;aspect-ratio:1145/505}.way figure+figure img{aspect-ratio:756/620}}
+@media(max-width:760px){.tour{gap:10px;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}.tour figure{flex-basis:62%}.tb{display:none}}
+</style>
+<style>
+#reviews{padding-block:44px 30px}#reviews .rv .q{-webkit-line-clamp:3;font-size:15px}#reviews .rv.open .q{-webkit-line-clamp:unset}#reviews .rv{gap:6px;padding:15px 18px}#reviews .rv .who{margin-top:auto;padding-top:8px}#reviews .rv .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#reviews .rvgrid{align-items:stretch}#reviews .rvmore{margin-top:4px}#reviews>.wrap>.src{margin:6px 0 0}
+#reviews .rv:has(.more) .q{display:-webkit-box}#reviews .rv.open .q{display:block}
+.sp2{grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}.spc{background:var(--gray);border-radius:14px;padding:22px 26px 14px;display:flex;flex-direction:column}.spc h3{margin:0 0 10px;padding-bottom:12px;border-bottom:3px solid var(--navy);font-size:20px;color:var(--navy)}
+.spc .benefit{flex:1;display:grid;grid-auto-rows:1fr}.spc .benefit div,.spc .benefit div:first-child{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:12px 0}.spc .benefit div:first-child{border-top:0}.spc .benefit b{display:block}.spc .steps{background:none!important;padding:0!important;margin:0}
+#map .loc{align-items:stretch}#map .loc .info{margin:0;display:flex;flex-direction:column;justify-content:center}
+@media(max-width:760px){#reviews{padding-block:32px 22px}.spc .benefit{grid-auto-rows:auto}#map .loc .info{margin-top:0}#reviews .rv .who{flex-direction:row;align-items:center}.sp2{grid-template-columns:1fr;gap:14px}.spc{padding:18px 18px 8px}}
 </style>
 <section class="sec" id="map"><div class="wrap">
   <span class="kick">📍 김해 어방동</span><h2><span class="hl">오시는 길</span></h2>
   <p class="sub">동원아파트 맞은편, 버스정류장이 있는 큰길 옆입니다.</p>
-  <div class="way"><figure><img src="img/building.jpg" width="1145" height="505" loading="lazy" alt="2층에 동원컴퓨터학원 간판이 걸린 건물"><figcaption>큰길에서 파란 간판을 찾으세요</figcaption></figure><figure><img src="img/alley.jpg" width="756" height="690" loading="lazy" alt="동원컴퓨터학원 세로 간판 옆 골목 입구"><figcaption>화살표 쪽 골목으로 들어오세요</figcaption></figure></div>
   <div class="loc">
     <div class="mapbox"><div><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><b>김해시 활천로178번길 1, 2층</b><a class="btn p" href="https://map.naver.com/p/entry/place/19372044" target="_blank" rel="noopener">네이버 지도에서 길찾기 ↗</a></div></div>
     <dl class="info">
@@ -656,7 +657,7 @@ const RVC={all:'대표 후기',xls:'컴활',itq:'ITQ',acc:'회계·세무',erp:'
 const RVP={all:[0,1,2],xls:[3,4,5],itq:[2,6,7],acc:[1,8,9],erp:[10,11,12],etc:[13,14,15]};
 const rvUrl=(id,t)=>`https://www.work24.go.kr/hr/a/a/3300/selectStdgEmrt.do?tracseId=${id}&tracseTme=${t||1}&ncsCd=&trainstCstmrId=500020055471&crseTracseSe=C0061&mainTracseSe=&prtcmpSeqNo=`;
 let rvCur='all';const rvtabs=document.getElementById('rvtabs'),rvgrid=document.getElementById('rvgrid');
-const rvCard=r=>`<article class="rv"><div class="stars" aria-label="별점 5점">★★★★★ <small>5.0</small></div><p class="q">${esc(r[2])}</p>${r[2].length>150?'<button class="more" type="button">더보기</button>':''}<div class="who"><b>${esc(r[1].replace(/^\[[^\]]*\]\s*|^\([^)]*\)\s*/,''))}</b><a href="${rvUrl(r[3],r[4])}" target="_blank" rel="noopener">고용24 원문 ↗</a></div></article>`;
+const rvCard=r=>`<article class="rv"><div class="stars" aria-label="별점 5점">★★★★★ <small>5.0</small></div><p class="q">${esc(r[2])}</p>${r[2].length>70?'<button class="more" type="button">더보기</button>':''}<div class="who"><b>${esc(r[1].replace(/^\[[^\]]*\]\s*|^\([^)]*\)\s*/,''))}</b><a href="${rvUrl(r[3],r[4])}" target="_blank" rel="noopener">고용24 원문 ↗</a></div></article>`;
 function drawRv(){rvtabs.innerHTML=Object.entries(RVC).map(([k,n])=>`<button role="tab" aria-selected="${k===rvCur}" data-r="${k}">${n}</button>`).join('');rvgrid.innerHTML=(RVP[rvCur]||[]).map(i=>rvCard(RV[i])).join('')}
 rvtabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){rvCur=b.dataset.r;drawRv()}});
 rvgrid.addEventListener('click',e=>{const b=e.target.closest('.more');if(b){const c=b.closest('.rv');c.classList.toggle('open');b.textContent=c.classList.contains('open')?'접기':'더보기'}});
@@ -758,11 +759,6 @@ w.querySelector('.pv').onclick=function(){go(-1);run()};w.querySelector('.nx').o
 l.addEventListener('touchstart',function(){hold=true},{passive:true});l.addEventListener('touchend',function(){hold=false;run()},{passive:true});
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting},{threshold:.5}).observe(w);run();
 })();
-(function(){var hc=document.getElementById('hcard'),hr=document.getElementById('hrev');
-function card(){var c=C.find(function(x){return x.g==='fd'&&!x.full})||C.find(function(x){return !x.full&&x.g!=='sp'});if(!c){hc.innerHTML='';return}var n=dday(c),fee=(c.fee.match(/^[^(·]*원/)||[''])[0].trim();
-hc.innerHTML='<div class="ht"><span>'+G[c.g].n+' 모집 중</span><span>'+(n>0?'D-'+n:n===0?'오늘 개강':'')+'</span></div><div class="hb2"><h2>'+esc(c.name)+'</h2><dl><dt>개강일</dt><dd>'+(c.s.getMonth()+1)+'월 '+c.s.getDate()+'일 ('+W[c.s.getDay()]+')</dd><dt>수업시간</dt><dd>'+esc(c.days)+' '+esc(c.time)+'</dd>'+(fee?'<dt>본인부담</dt><dd>'+esc(fee)+'</dd>':'')+(/훈련장려금[^·]*/.test(c.fee)?'<dt>장려금</dt><dd>'+esc(c.fee.match(/훈련장려금([^·]*)/)[1].trim())+'</dd>':'')+'</dl><button type="button">과정 자세히 보기</button></div>';hc.querySelector('button').onclick=function(){openC(c.i)}}
-card();new MutationObserver(card).observe(document.getElementById('sbody'),{childList:true});
-var r=RV.find(function(x){return x[2].length<=150})||RV[0];hr.innerHTML='<div class="stars">★ 평균 4.8 <small>수강후기 151건</small></div><blockquote>'+esc(r[2])+'</blockquote><figcaption>'+esc(r[1].replace(/^\[[^\]]*\]\s*/,''))+' 수료생 · 고용24 수강후기</figcaption>'})();
 }
 </script>
 <script>
