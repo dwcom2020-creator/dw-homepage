@@ -524,6 +524,8 @@ html,body{overflow-anchor:none}
 @media(prefers-reduced-motion:reduce){.dt .more{animation:none}}
 @media(max-width:600px){.dt .key{grid-template-columns:1fr 1fr}.dt .key div:last-child{grid-column:1/-1}.dt .more{bottom:calc(80px + env(safe-area-inset-bottom))}}
 @media(max-width:600px){dialog.dt{margin:auto 0 0;max-width:100%;width:100%;border-radius:18px 18px 0 0;max-height:94vh}.dt .wrapd{max-height:94vh}.dt .dinfo{grid-template-columns:1fr}.dt .hdimg{aspect-ratio:5/2}}
+/* 안내창이 열려 있는 동안 뒤 화면 고정 */
+html:has(dialog.dt[open]){overflow:hidden;scrollbar-gutter:stable}.dt .body{overscroll-behavior:contain}
 /* PC 과정 안내창: 사진 줄이고 글 자리 넓게 */
 @media(min-width:601px){dialog.dt{width:min(860px,96vw);max-height:94vh}.dt .wrapd{max-height:94vh}.dt .hdimg{aspect-ratio:auto;height:132px}.dt .hdimg img{object-position:50% 32%}.dt .hdimg::after{background:linear-gradient(90deg,rgba(9,16,48,.95),rgba(9,16,48,.6) 55%,rgba(9,16,48,.2))}.dt .hdt{padding:0 70px 16px 24px}.dt .hdt h3{font-size:25px}.dt .body{padding:16px 24px 8px}.dt .hook{margin-bottom:12px}.dt .hook .hk{margin-bottom:8px;font-size:20px}.dt .key div{padding:8px 14px}.dt .foot{padding-block:10px}.dt .more{left:auto;right:24px;transform:none;animation:none;padding:5px 12px}}
 </style>
@@ -658,6 +660,7 @@ function openC(i){const c=C[i];if(!c)return;const k=IMG[c.img]?c.img:keyOf(c),d=
 function closeC(){if(dlg.open)dlg.close()}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();const h='course-'+o.dataset.open;if(location.hash!=='#'+h){pushed=true;location.hash=h}else openC(+o.dataset.open)}});
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]')){const f=e.target.closest('a[data-f]');e.preventDefault();if(f){openForm();for(const x of document.querySelectorAll('input[name=fd]'))x.checked=x.value===f.dataset.f}closeC();if(f){const cs=document.getElementById('consult');setTimeout(()=>cs.scrollIntoView({behavior:'smooth'}),120);setTimeout(()=>{if(!userMoved&&Math.abs(cs.getBoundingClientRect().top-116)>40)jumpTo(cs)},1100)}}});
+['wheel','touchmove'].forEach(t=>dlg.addEventListener(t,e=>{if(e.cancelable&&!(e.touches&&e.touches.length>1)&&!e.ctrlKey&&!e.target.closest('.body'))e.preventDefault()},{passive:false}));
 dlg.addEventListener('close',()=>{if(isCH()){if(pushed){pushed=false;history.back()}else history.replaceState(null,'',location.pathname+location.search)}});
 function hIdx(){const h=decodeURIComponent(location.hash.slice(1)).toLowerCase();const m=h.match(/^course-(\d+)$/);if(m)return +m[1];if(!h)return -1;return C.findIndex(c=>slugOf(c)===h)}
 function isCH(){return hIdx()>=0}
