@@ -271,17 +271,16 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 
 <section class="sec" id="tour"><div class="wrap">
   <h2><span class="hl">우리 학원 둘러보기</span></h2>
-  <p class="sub">실제 수업 모습과 학원 내부입니다.</p>
-  <div class="csw tsw"><span>설명</span><button data-d="1">A 사진 아래</button><button data-d="2">B 이름표</button><button data-d="3">C 없음</button></div>
-  <div class="tourw" id="tourw" data-d="1"><div class="tour" id="tourl" tabindex="0" role="group" aria-label="학원 사진, 옆으로 넘겨 보기">
-    <figure><div class="tph"><img src="img/class1.jpg" width="1200" height="900" loading="lazy" alt="수업 모습 - 강사 화면을 보며 따라 합니다"></div><figcaption><b>수업 모습</b><span>강사 화면을 보며 따라 합니다</span></figcaption></figure>
-    <figure><div class="tph"><img src="img/lobby.jpg" width="619" height="459" loading="lazy" alt="로비 - 들어오시면 안내 데스크가 있습니다"></div><figcaption><b>로비</b><span>들어오시면 안내 데스크가 있습니다</span></figcaption></figure>
-    <figure><div class="tph"><img src="img/consult-room.jpg" width="549" height="412" loading="lazy" alt="상담실 - 과정과 국비지원을 상담합니다"></div><figcaption><b>상담실</b><span>과정과 국비지원을 상담합니다</span></figcaption></figure>
-    <figure><div class="tph"><img src="img/room1.jpg" width="900" height="675" loading="lazy" alt="실습 강의실 - 컴퓨터와 빔프로젝터로 수업합니다"></div><figcaption><b>실습 강의실</b><span>컴퓨터와 빔프로젝터로 수업합니다</span></figcaption></figure>
-    <figure><div class="tph"><img src="img/class2.jpg" width="1000" height="750" loading="lazy" alt="실습 시간 - 교재로 배우고 바로 연습합니다"></div><figcaption><b>실습 시간</b><span>교재로 배우고 바로 연습합니다</span></figcaption></figure>
-    <figure><div class="tph"><img src="img/room2.jpg" width="900" height="675" loading="lazy" alt="큰 강의실 - 컴퓨터가 여러 줄로 놓여 있습니다"></div><figcaption><b>큰 강의실</b><span>컴퓨터가 여러 줄로 놓여 있습니다</span></figcaption></figure>
-    <figure><div class="tph"><img src="img/room4.jpg" width="621" height="462" loading="lazy" alt="제4강의실 - 창이 있어 환한 강의실입니다"></div><figcaption><b>제4강의실</b><span>창이 있어 환한 강의실입니다</span></figcaption></figure>
-    <figure><div class="tph"><img src="img/lounge.jpg" width="620" height="454" loading="lazy" alt="휴게실 - 정수기와 전자레인지가 있습니다"></div><figcaption><b>휴게실</b><span>정수기와 전자레인지가 있습니다</span></figcaption></figure>
+  <p class="sub">상담실부터 강의실, 휴게실까지 미리 보세요.</p>
+  <div class="tourw" id="tourw"><div class="tour" id="tourl" tabindex="0" role="group" aria-label="학원 사진, 옆으로 넘겨 보기">
+    <figure><div class="tph"><img src="img/lobby.jpg" width="619" height="459" loading="lazy" alt="동원컴퓨터학원 로비"></div><figcaption>로비</figcaption></figure>
+    <figure><div class="tph"><img src="img/consult-room.jpg" width="549" height="412" loading="lazy" alt="동원컴퓨터학원 상담실"></div><figcaption>상담실</figcaption></figure>
+    <figure><div class="tph"><img src="img/hall.jpg" width="619" height="463" loading="lazy" alt="동원컴퓨터학원 1·4강의실 입구"></div><figcaption>1·4강의실 입구</figcaption></figure>
+    <figure><div class="tph"><img src="img/room1.jpg" width="900" height="675" loading="lazy" alt="동원컴퓨터학원 강의실 1"></div><figcaption>강의실 1</figcaption></figure>
+    <figure><div class="tph"><img src="img/room2.jpg" width="900" height="675" loading="lazy" alt="동원컴퓨터학원 강의실 2"></div><figcaption>강의실 2</figcaption></figure>
+    <figure><div class="tph"><img src="img/room3.jpg" width="900" height="675" loading="lazy" alt="동원컴퓨터학원 강의실 3"></div><figcaption>강의실 3</figcaption></figure>
+    <figure><div class="tph"><img src="img/room4.jpg" width="621" height="462" loading="lazy" alt="동원컴퓨터학원 강의실 4"></div><figcaption>강의실 4</figcaption></figure>
+    <figure><div class="tph"><img src="img/lounge.jpg" width="620" height="454" loading="lazy" alt="동원컴퓨터학원 휴게실"></div><figcaption>휴게실</figcaption></figure>
   </div><button class="tb pv" type="button" aria-label="이전 사진">‹</button><button class="tb nx" type="button" aria-label="다음 사진">›</button></div>
 </div></section>
 
@@ -446,10 +445,8 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 .tour figure,.way figure{margin:0;position:relative}.tour img,.way img{display:block;width:100%;height:100%;object-fit:cover}
 .tourw{position:relative}.tour{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.tour::-webkit-scrollbar{display:none}
 .tour figure{flex:0 0 calc((100% - 36px)/4);scroll-snap-align:start}.tour .tph{aspect-ratio:273/190;border-radius:12px;overflow:hidden;background:#dfe3ee}
-.tour figcaption{padding:10px 2px 0;line-height:1.45;word-break:keep-all}.tour figcaption b{display:block;font-size:16px;color:#14205a}.tour figcaption span{font-size:14px;color:#5b6274}
-.tourw[data-d="2"] figcaption{position:absolute;left:10px;top:10px;padding:4px 11px;border-radius:99px;background:rgba(255,255,255,.94)}.tourw[data-d="2"] figcaption b{font-size:13.5px}.tourw[data-d="2"] figcaption span,.tourw[data-d="3"] figcaption{display:none}
+.tour figcaption{padding:10px 2px 0;font-weight:700;font-size:16px;line-height:1.45;color:#14205a}
 .tb{position:absolute;top:0;margin-top:calc((100% - 36px)/4*.348 - 22px);width:44px;height:44px;border:1px solid #d5daea;border-radius:50%;background:#fff;color:#14205a;font-size:26px;line-height:1;padding:0 0 4px;cursor:pointer;box-shadow:0 3px 10px rgba(20,32,90,.18)}.pv{left:-22px}.nx{right:-22px}
-.tsw{margin-bottom:14px;border-radius:8px}.way figcaption{}
 .way{display:grid;grid-template-columns:2.05fr 1fr;gap:12px;margin-bottom:22px}.way figure{border-radius:0;background:none}.way img{height:340px;border-radius:12px}.way figcaption{padding-top:9px;font-weight:700;font-size:15.5px}.way figure+figure img{object-position:0 100%}
 @media(max-width:760px){.tour{gap:10px;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}.tour figure{flex-basis:62%}.tb{display:none}.way{grid-template-columns:1fr;gap:18px}.way img{height:auto;aspect-ratio:1145/505}.way figure+figure img{aspect-ratio:756/620}}
 </style>
@@ -760,7 +757,7 @@ w.querySelector('.pv').onclick=function(){go(-1);run()};w.querySelector('.nx').o
 ['mouseenter','focusin'].forEach(function(e){w.addEventListener(e,function(){hold=true})});['mouseleave','focusout'].forEach(function(e){w.addEventListener(e,function(){hold=false})});
 l.addEventListener('touchstart',function(){hold=true},{passive:true});l.addEventListener('touchend',function(){hold=false;run()},{passive:true});
 if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting},{threshold:.5}).observe(w);run();
-var b=document.querySelectorAll('.tsw button');function f(d){w.dataset.d=d;b.forEach(function(x){x.classList.toggle('on',x.dataset.d===d)})}b.forEach(function(x){x.onclick=function(){f(x.dataset.d)}});var q=new URLSearchParams(location.search).get('d');f(/^[123]$/.test(q||'')?q:'1')})();
+})();
 (function(){var hc=document.getElementById('hcard'),hr=document.getElementById('hrev');
 function card(){var c=C.find(function(x){return x.g==='fd'&&!x.full})||C.find(function(x){return !x.full&&x.g!=='sp'});if(!c){hc.innerHTML='';return}var n=dday(c),fee=(c.fee.match(/^[^(·]*원/)||[''])[0].trim();
 hc.innerHTML='<div class="ht"><span>'+G[c.g].n+' 모집 중</span><span>'+(n>0?'D-'+n:n===0?'오늘 개강':'')+'</span></div><div class="hb2"><h2>'+esc(c.name)+'</h2><dl><dt>개강일</dt><dd>'+(c.s.getMonth()+1)+'월 '+c.s.getDate()+'일 ('+W[c.s.getDay()]+')</dd><dt>수업시간</dt><dd>'+esc(c.days)+' '+esc(c.time)+'</dd>'+(fee?'<dt>본인부담</dt><dd>'+esc(fee)+'</dd>':'')+(/훈련장려금[^·]*/.test(c.fee)?'<dt>장려금</dt><dd>'+esc(c.fee.match(/훈련장려금([^·]*)/)[1].trim())+'</dd>':'')+'</dl><button type="button">과정 자세히 보기</button></div>';hc.querySelector('button').onclick=function(){openC(c.i)}}
