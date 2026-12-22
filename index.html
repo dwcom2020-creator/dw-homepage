@@ -524,6 +524,8 @@ html,body{overflow-anchor:none}
 @media(prefers-reduced-motion:reduce){.dt .more{animation:none}}
 @media(max-width:600px){.dt .key{grid-template-columns:1fr 1fr}.dt .key div:last-child{grid-column:1/-1}.dt .more{bottom:calc(80px + env(safe-area-inset-bottom))}}
 @media(max-width:600px){dialog.dt{margin:auto 0 0;max-width:100%;width:100%;border-radius:18px 18px 0 0;max-height:94vh}.dt .wrapd{max-height:94vh}.dt .dinfo{grid-template-columns:1fr}.dt .hdimg{aspect-ratio:5/2}}
+/* PC 과정 안내창: 사진 줄이고 글 자리 넓게 */
+@media(min-width:601px){dialog.dt{width:min(860px,96vw);max-height:94vh}.dt .wrapd{max-height:94vh}.dt .hdimg{aspect-ratio:auto;height:132px}.dt .hdimg img{object-position:50% 32%}.dt .hdimg::after{background:linear-gradient(90deg,rgba(9,16,48,.95),rgba(9,16,48,.6) 55%,rgba(9,16,48,.2))}.dt .hdt{padding:0 70px 16px 24px}.dt .hdt h3{font-size:25px}.dt .body{padding:16px 24px 8px}.dt .hook{margin-bottom:12px}.dt .hook .hk{margin-bottom:8px;font-size:20px}.dt .key div{padding:8px 14px}.dt .foot{padding-block:10px}.dt .more{left:auto;right:24px;transform:none;animation:none;padding:5px 12px}}
 </style>
 <dialog class="dt" id="dlg" aria-labelledby="dlgT"><div class="wrapd" id="dlgIn"></div></dialog>
 
