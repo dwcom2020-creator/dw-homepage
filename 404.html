@@ -6,6 +6,7 @@
 <script>
 (function(){
   var p=decodeURIComponent(location.pathname+location.search).toLowerCase();
+  if(/privacy|개인정보/.test(p)){location.replace('/privacy.html');return}
   var t='';
   if(/consult|counsel|online|apply|reserv|접수|상담|문의|신청/.test(p))t='#consult';
   else if(/map|location|way|오시는|찾아오|위치|약도/.test(p))t='#map';
