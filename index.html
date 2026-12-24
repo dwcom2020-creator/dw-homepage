@@ -313,7 +313,7 @@ fbq('init','1826516651718640');fbq('track','PageView');
   </ol>
   </div>
   </div>
-  <p style="text-align:center;margin-top:20px"><a class="btn p" href="https://www.work24.go.kr" target="_blank" rel="noopener">고용24 바로가기 ↗</a></p>
+  <p style="text-align:center;margin-top:20px"><a class="btn p w24s" href="https://www.work24.go.kr" target="_blank" rel="noopener">고용24 바로가기 ↗</a></p>
 </div></section>
 
 <style>
@@ -561,7 +561,10 @@ const SCRIPT_URL='https://script.google.com/macros/s/AKfycbz9MNNq11enmHZfKTFT9pd
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const W24='https://www.work24.go.kr';
-const W24S=(()=>{const f=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');const g=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const a=new Date(),b=new Date();b.setMonth(b.getMonth()+6);const q=new URLSearchParams({dghtSe:'A',traingMthCd:'A',trng_prd:'A',pageSize:'50',pageRow:'50',totamtSuptYn:'A',keyword:'동원컴퓨터학원',area:'00|전국 전체',orderKey:'2',srchType:'all_type',crseTracseSe:'A|훈련유형 전체',trng_type:'A',pageId:'2',noTrngPay:'Y',pageOrder:'2ASC',orderBy:'ASC',currentTab:'1',keywordType:'1',totTraingTime:'A',i2:'A',programMenuIdentification:'EBG020000510010',pageIndex:'1',chkNoTrngPay:'Y',startDate:f(a),endDate:f(b),startDate_datepicker:g(a),endDate_datepicker:g(b),action:'trnnCrsInfPost.do'});return 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?'+q.toString()})();
+const w24Url=()=>{const f=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');const g=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const a=new Date(),b=new Date();b.setMonth(b.getMonth()+6);const q=new URLSearchParams({dghtSe:'A',traingMthCd:'A',trng_prd:'A',pageSize:'50',pageRow:'50',totamtSuptYn:'A',keyword:'동원컴퓨터학원',area:'00|전국 전체',orderKey:'2',srchType:'all_type',crseTracseSe:'A|훈련유형 전체',trng_type:'A',pageId:'2',noTrngPay:'Y',pageOrder:'2ASC',orderBy:'ASC',currentTab:'1',keywordType:'1',totTraingTime:'A',i2:'A',programMenuIdentification:'EBG020000510010',pageIndex:'1',chkNoTrngPay:'Y',startDate:f(a),endDate:f(b),startDate_datepicker:g(a),endDate_datepicker:g(b),action:'trnnCrsInfPost.do'});return 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?'+q.toString()};
+const W24S=w24Url();
+/* 창을 오래 열어 두어도 누르는 날짜 기준으로 검색 */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="/1100/trnnCrsInf.do"]');if(a)a.href=w24Url()},true);
 const W24L={'ERP물류':['AIG20250000533874',3],'ITQ':['AIG20260000544864',4],'전산세무':['AIG20250000521884',1],'2급 (필기':['AIG20260000571142',1],'관리소':['AIG20250000519929',4],'1급 (필기':['AIG20260000571553',1],'오토캐드':['AIG20260000572487',1]};
 function w24Of(n){const k=Object.keys(W24L).find(k=>String(n).includes(k));return k?'https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?crseTracseSe=C0061&trainstCstmrId=500020055471&tracseId='+W24L[k][0]+'&tracseTme='+W24L[k][1]:W24S}
 document.querySelectorAll('.w24s').forEach(a=>a.href=W24S);
