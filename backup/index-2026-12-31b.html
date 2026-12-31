@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" data-theme="light">
 <head>
-<meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>동원컴퓨터학원</title>
@@ -42,12 +41,20 @@ html{scroll-padding-top:116px;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 <!-- Google 태그 (구글 애널리틱스) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QQTLS7T26T"></script>
 <script>try{history.scrollRestoration='manual'}catch(e){}</script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  gtag('config', 'G-QQTLS7T26T');
 </script>
+<!-- Meta Pixel (동원컴퓨터 1826516651718640) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1826516651718640');fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1826516651718640&ev=PageView&noscript=1"></noscript>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mk" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#15213f"/><circle cx="50" cy="50" r="42.5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="50" cy="50" r="38.6" fill="none" stroke="#fff" stroke-width=".9"/><g transform="translate(50 50) scale(1.5) translate(-49 -13)"><path d="M33.5 0v26h5.5a13 13 0 0 0 0-26z" fill="none" stroke="#2f5cb4" stroke-width="3.4" stroke-linejoin="round"/><path d="M32 1.5v23" stroke="#a9c1f0" stroke-width=".8"/><path d="M45.5 6l5.2 20 4.9-14.5 4.9 14.5 5.2-20" fill="none" stroke="#5a86d6" stroke-width="2.2" stroke-linejoin="round"/><path d="M47.6 6l4.4 17.2 4.3-12.7 4.3 12.7 4.4-17.2" fill="none" stroke="#fff" stroke-width=".9" stroke-linejoin="round"/></g></symbol><symbol id="mkf" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#15213f"/><circle cx="50" cy="50" r="42.5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="50" cy="50" r="38.6" fill="none" stroke="#fff" stroke-width=".9"/><g transform="translate(0 27)"><path d="M33.5 0v26h5.5a13 13 0 0 0 0-26z" fill="none" stroke="#2f5cb4" stroke-width="3.4" stroke-linejoin="round"/><path d="M32 1.5v23" stroke="#a9c1f0" stroke-width=".8"/><path d="M45.5 6l5.2 20 4.9-14.5 4.9 14.5 5.2-20" fill="none" stroke="#5a86d6" stroke-width="2.2" stroke-linejoin="round"/><path d="M47.6 6l4.4 17.2 4.3-12.7 4.3 12.7 4.4-17.2" fill="none" stroke="#fff" stroke-width=".9" stroke-linejoin="round"/></g><text x="50" y="70" text-anchor="middle" font-family="IBM Plex Sans KR,Pretendard,sans-serif" font-weight="700" font-size="8.4" fill="#fff" letter-spacing="-.2">동원컴퓨터학원</text></symbol></defs></svg>
@@ -579,7 +586,7 @@ const shown=r=>String(r.표시||'O').trim().toUpperCase()!=='X';
 const today=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
 let C=[],N=[];
 function load(data){
- C=(data.courses||[]).filter(shown).map(r=>{const k=Object.keys(GK).find(x=>String(r.반||'').includes(x));return{g:GK[k]||'am',tag:r.구분||'',name:r.과정명||'',s:pd(r.개강일),e:pd(r.종료일),days:r.요일||'',time:r.시간||'',fee:r.지원||'',f:/산대특/.test(r.구분||'')&&/방산/.test(r.과정명||'')?'산대특(방산)':r.분야||'',ban:String(r.배너||'').trim().toUpperCase()==='O',bt:r.배너제목||r.과정명||'',bs:r.배너문구||'',img:(r.이미지||'').trim(),feat:(r.특징||'').trim(),intro:r.소개||'',who:r.대상||'',learn:r.내용||'',cert:r.자격증||'',hours:r.총시간||'',cost:r.훈련비||'',link:(r.고용24링크||'').trim(),slug:String(r.slug||'').trim().toLowerCase(),full:/^(TRUE|O|Y|마감)$/i.test(String(r.마감||'').trim()),op:pd(r.상시모집)||pd(OPENTO[String(r.slug||'').trim().toLowerCase()]||(/2026 겨울방학/.test(r.과정명||'')?OPENTO.winter:''))}})
+ C=(data.courses||[]).filter(shown).map(r=>{const k=Object.keys(GK).find(x=>String(r.반||'').includes(x));return{g:GK[k]||'am',tag:r.구분||'',name:r.과정명||'',s:pd(r.개강일),e:pd(r.종료일),days:r.요일||'',time:r.시간||'',fee:r.지원||'',f:r.분야||'',ban:String(r.배너||'').trim().toUpperCase()==='O',bt:r.배너제목||r.과정명||'',bs:r.배너문구||'',img:(r.이미지||'').trim(),feat:(r.특징||'').trim(),intro:r.소개||'',who:r.대상||'',learn:r.내용||'',cert:r.자격증||'',hours:r.총시간||'',cost:r.훈련비||'',link:(r.고용24링크||'').trim(),slug:String(r.slug||'').trim().toLowerCase(),full:/^(TRUE|O|Y|마감)$/i.test(String(r.마감||'').trim()),op:pd(r.상시모집)||pd(OPENTO[String(r.slug||'').trim().toLowerCase()]||(/2026 겨울방학/.test(r.과정명||'')?OPENTO.winter:''))}})
   .filter(c=>c.name&&c.s&&(c.op?c.op>=today:c.g==='sp'?(!c.e||c.e>=today):c.s>=today)).sort((a,b)=>a.s-b.s);C.forEach((c,i)=>c.i=i);
  N=(data.notices||[]).filter(shown).filter(n=>n.제목).map(n=>({h:n.머리말||'',t:n.제목,d:pd(n.날짜),b:n.내용||''})).sort((a,b)=>(b.d||0)-(a.d||0));
 }
@@ -715,7 +722,7 @@ render(first);route();
 if(SCRIPT_URL){fetch(SCRIPT_URL).then(r=>r.json()).then(d=>{if(d&&d.courses){if(dj(d)!==lastJ){render(d);if(dlg.open||isCH())route()}try{localStorage.setItem('dw_data',JSON.stringify(d))}catch(e){}backPos()}}).catch(()=>{})}
 
 /* 상담 */
-const ST=['실업자(구직 중)','직장인(재직 중)','학생','기타'],FD=['ERP','회계·세무','컴활','ITQ','CAD','AI','산대특(방산)','방학특강','잘 모르겠어요'];
+const ST=['실업자(구직 중)','직장인(재직 중)','학생','기타'],FD=['ERP','회계·세무','컴활','ITQ','CAD','AI','방학특강','잘 모르겠어요'];
 const CD=['있음','없음','잘 모르겠음','일반 수강(국비 없이)'],SLT=['평일 낮','저녁','상담 후 결정'];
 let form=null,msg=null,sbtn=null;
 const radios=(id,nm,L)=>{document.getElementById(id).innerHTML=L.map(s=>`<label><input type="radio" name="${nm}" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('')};
@@ -779,6 +786,13 @@ return function(d){go(d);run()}}
 (function(){var w=document.getElementById('tourw'),mv=autoSlide(w,document.getElementById('tourl'),3000);w.querySelector('.pv').onclick=function(){mv(-1)};w.querySelector('.nx').onclick=function(){mv(1)};
 var g=document.getElementById('rvgrid'),rm=autoSlide(g,g,3500),rn=document.getElementById('rvnav');rn.querySelector('.pv').onclick=function(){rm(-1)};rn.querySelector('.nx').onclick=function(){rm(1)};document.getElementById('rvtabs').addEventListener('click',function(){g.scrollTo({left:0,behavior:'instant'})})})();
 }
+</script>
+<!-- 네이버 애널리틱스 -->
+<script src="https://wcs.pstatic.net/wcslog.js"></script>
+<script>
+if(!wcs_add) var wcs_add = {};
+wcs_add["wa"] = "e04b0111ae949";
+if(window.wcs) { wcs_do(); }
 </script>
 <script>
 (function(){var H=document.querySelectorAll('.sec h2');if(!('IntersectionObserver' in window)){H.forEach(function(h){h.classList.add('on')});return}
